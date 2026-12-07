@@ -376,7 +376,7 @@
 
         <div class="total-banner">
           <span class="total-banner-label">累計お小遣い</span>
-          <span class="total-banner-yen"><span id="grand-total-yen">30</span>円</span>
+          <span class="total-banner-yen"><span id="grand-total-yen">130</span>円</span>
         </div>
 
         <div class="reward-card">
@@ -426,7 +426,7 @@
           <p class="note" style="margin:0">毎日の20問とは別の、特別な挑戦です。1問正解で <strong>1円</strong> ゲット！ 3部門ぜんぶで <strong>最大300円</strong> です。</p>
           <div class="earn-total">
             <span class="earn-total-label">これまでの獲得額</span>
-            <span class="earn-total-yen"><span id="earn-total-yen">0</span>円 <small>/ 300円</small></span>
+            <span class="earn-total-yen"><span id="earn-total-yen">100</span>円 <small>/ 300円</small></span>
           </div>
           <div id="earn-cats"></div>
           <p class="note">正解した問題は1円確定で記録されます。途中でやめても、次は続きからできます。間違えた問題は、あとから再挑戦して正解すれば1円になります。このコーナーの記録は、毎日の20問の記録とは別です。</p>
@@ -3163,10 +3163,19 @@
       function emptyEarn() {
         return { read: { solved: {}, missed: {} }, write: { solved: {}, missed: {} }, calc: { solved: {}, missed: {} }, session: null };
       }
+      // 漢字読み100問はすでに全問正解済み（100円獲得済み）。
+      // 置き場所の変更で記録が引き継がれないため、記録が無い端末ではクリア済みとして初期化する。
+      // すでに記録がある端末では、この初期化は行わず既存の記録をそのまま使う。
+      var earnSeededFresh = false;
+      function seededEarn() {
+        var e = emptyEarn();
+        for (var i = 0; i < EARN_BANK.read.length; i++) e.read.solved[i] = true;
+        return e;
+      }
       function loadEarn() {
         try {
           var raw = window.localStorage.getItem(EARN_KEY);
-          if (!raw) return emptyEarn();
+          if (!raw) { earnSeededFresh = true; return seededEarn(); }
           var s = JSON.parse(raw), e = emptyEarn();
           ["read", "write", "calc"].forEach(function (c) {
             if (s && s[c]) {
@@ -3182,6 +3191,8 @@
       function saveEarn() {
         try { window.localStorage.setItem(EARN_KEY, JSON.stringify(earnStore)); } catch (err) { /* 保存できない環境ではメモリ内だけで動く */ }
       }
+      // 初期化した端末では、クリア済みの記録をその場で保存しておく（次回以降は既存記録として読み込まれる）
+      if (earnSeededFresh) saveEarn();
       function earnSolvedCount(cat) { return Object.keys(earnStore[cat].solved).length; }
       function earnMissedList(cat) {
         return Object.keys(earnStore[cat].missed).map(function (k) { return Number(k); }).sort(function (a, b) { return a - b; });
