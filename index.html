@@ -111,6 +111,11 @@
         margin: 16px 0;
       }
       .reward-card h2 { margin: 0 0 6px; font-size: 19px; color: var(--gold); }
+      .today-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .today-head h2 { margin: 0; }
+      .today-yen { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 22px; color: var(--gold); white-space: nowrap; line-height: 1.2; }
+      .today-yen small { font-size: 15px; color: var(--ink-soft); font-weight: 700; }
+      .today-rate { margin: 6px 0 0; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
       .reward-steps { display: grid; gap: 6px; margin: 10px 0 4px; }
       .reward-step {
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -379,10 +384,6 @@
           <span class="total-banner-yen"><span id="grand-total-yen">130</span>円</span>
         </div>
 
-        <div class="reward-card">
-          <h2 style="margin:0">1問2円　最大40円</h2>
-        </div>
-
         <div class="card hidden" id="home-resume-card">
           <h2>さっきの続き</h2>
           <p class="note" style="margin:0" id="home-resume-note"></p>
@@ -390,7 +391,11 @@
         </div>
 
         <div class="card">
-          <h2>今日の20問</h2>
+          <div class="today-head">
+            <h2>今日の20問</h2>
+            <span class="today-yen"><span id="today-yen">0</span>円<small>／40円</small></span>
+          </div>
+          <p class="today-rate">1問2円</p>
           <div class="dist">
             <span class="chip"><span class="dot" style="background:var(--ja)"></span>国語 4問</span>
             <span class="chip"><span class="dot" style="background:var(--ma)"></span>算数 5問</span>
@@ -3564,6 +3569,14 @@
         if (typeof refreshEarn === "function") refreshEarn();
         refreshResumeCard();
         refreshTotalUI();
+        var todayYenEl = $("today-yen");
+        if (todayYenEl) {
+          var todayYenVal = 0;
+          if (store.dateKey === todayKey()) {
+            todayYenVal = store.missCleared ? 40 : (rewardFor(store.bestCorrect, 20) || 0);
+          }
+          todayYenEl.textContent = todayYenVal;
+        }
         var cardEl = $("home-done-card");
         if (!cardEl) return;
         if (store.dateKey === todayKey() && store.completed && store.first) {
