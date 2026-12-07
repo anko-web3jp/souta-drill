@@ -208,6 +208,22 @@
         border: 1.5px solid var(--gold-line); background: var(--gold-bg); border-radius: 999px;
         padding: 0 8px; margin-left: 6px; vertical-align: 2px; white-space: nowrap;
       }
+      /* ---------- まだ習ってない（解説） ---------- */
+      .notyet-area { margin-top: 14px; }
+      .notyet-btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--surface); color: var(--ink);
+        border: 1.5px solid var(--line); border-radius: 999px;
+        font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 15px;
+        padding: 8px 18px; cursor: pointer; min-height: 44px;
+      }
+      .notyet-btn:disabled { opacity: 0.55; cursor: default; }
+      .notyet-box {
+        margin-top: 10px; border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 12px 14px 14px; background: var(--surface);
+      }
+      .notyet-label { display: block; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 13px; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 4px; }
+      .notyet-box .exp { border: none; padding: 0; margin: 0; }
       .sum-hint { margin-top: 12px; }
       .sum-hint h3 { font-size: 15px; margin: 0 0 4px; }
       .sum-hint-count { color: var(--gold); font-size: 14px; margin-left: 6px; }
@@ -462,6 +478,15 @@
             <p id="q-hint-text"></p>
           </div>
           <p class="note" style="margin-top:6px">ヒントを使った問題は、結果カードに印が付きます。</p>
+        </div>
+        <div class="notyet-area" id="q-notyet-area">
+          <button class="notyet-btn" id="btn-notyet" type="button">まだ習ってない</button>
+          <p class="note" style="margin-top:6px">まだ習ってない問題は、解説を見てから同じ問題を解けます。</p>
+          <div class="notyet-box hidden" id="q-notyet-box">
+            <span class="notyet-label">解説</span>
+            <div class="exp" id="q-notyet-exp"></div>
+            <button class="btn btn-primary" id="btn-notyet-close" type="button" style="margin-top:12px">解説をとじて問題をとく</button>
+          </div>
         </div>
         <div id="q-feedback" class="hidden">
           <p class="verdict" id="q-verdict"></p>
@@ -2261,7 +2286,41 @@
       /* ================= 動作 ================= */
       var MIX_PLAN = { ja: 4, ma: 5, sc: 3, so: 3, en: 5 };
       var LETTERS = ["ア", "イ", "ウ", "エ"];
-      var state = { list: [], idx: 0, answered: false, picked: null, results: [], lastList: [], runDate: "", kind: null, restoring: false, restoredWasFirst: false, hintFlags: {} };
+      var state = { list: [], idx: 0, answered: false, picked: null, results: [], lastList: [], runDate: "", kind: null, restoring: false, restoredWasFirst: false, hintFlags: {}, notYetFlags: {} };
+      /* ---------- 「まだ習ってない」解説の利用記録（端末に保存し、日付が変わっても残す） ---------- */
+      var NOTYET_KEY = "souta-g6-notyet-v1";
+      function loadNotYetStore() {
+        var d = { total: 0, items: {} };
+        try {
+          var raw = window.localStorage.getItem(NOTYET_KEY);
+          if (raw) {
+            var s = JSON.parse(raw);
+            if (s && typeof s === "object") {
+              if (typeof s.total === "number") d.total = s.total;
+              if (s.items && typeof s.items === "object") d.items = s.items;
+            }
+          }
+        } catch (err) { /* 保存できない環境では初期値で動く */ }
+        return d;
+      }
+      var notYetStore = loadNotYetStore();
+      function saveNotYetStore() {
+        try { window.localStorage.setItem(NOTYET_KEY, JSON.stringify(notYetStore)); } catch (err) { /* 保存できない環境ではメモリ内だけで動く */ }
+      }
+      function recordNotYet(q) {
+        var key = q.s + "|" + q.f;
+        var it = notYetStore.items[key];
+        if (!it) { it = { s: q.s, f: q.f, count: 0 }; notYetStore.items[key] = it; }
+        it.count++;
+        notYetStore.total++;
+        saveNotYetStore();
+      }
+      function notYetList() {
+        return Object.keys(notYetStore.items).map(function (k) {
+          var it = notYetStore.items[k];
+          return { s: it.s, f: it.f, count: it.count };
+        });
+      }
       // ヒント：答えそのものは出さず、考え方・着眼点（基礎のポイント）だけを示す
       function hintFor(q) {
         if (q.s === "en") {
@@ -2280,6 +2339,36 @@
         $("btn-hint").disabled = true;
         $("btn-hint").textContent = "ヒントを表示中";
         saveProgress();
+      }
+      // 「まだ習ってない」：その問題の解説を表示する。閉じてから同じ問題を解き、結果は通常どおり採点する。
+      // 使った回数と教科・分野を記録し、進捗同期のスナップショットに含める。1問につき1回まで。
+      function openNotYet() {
+        if (state.answered) return;
+        var q = state.list[state.idx];
+        if (!q) return;
+        if (!state.notYetFlags) state.notYetFlags = {};
+        if (state.notYetFlags[state.idx]) return;
+        state.notYetFlags[state.idx] = true;
+        recordNotYet(q);
+        $("q-notyet-exp").innerHTML = expHTML(q);
+        $("q-notyet-box").classList.remove("hidden");
+        $("btn-notyet").disabled = true;
+        $("btn-notyet").textContent = "解説を表示中";
+        $("btn-hint").disabled = true;
+        var buttons = $("q-choices").querySelectorAll(".choice");
+        buttons.forEach(function (b) { b.disabled = true; });
+        saveProgress();
+        sendProgress(true);
+      }
+      function closeNotYet() {
+        $("q-notyet-box").classList.add("hidden");
+        if (state.answered) return;
+        var buttons = $("q-choices").querySelectorAll(".choice");
+        buttons.forEach(function (b) { b.disabled = false; });
+        var nyBtn = $("btn-notyet");
+        nyBtn.disabled = true;
+        nyBtn.textContent = "解説を見ました";
+        if (!(state.hintFlags && state.hintFlags[state.idx])) $("btn-hint").disabled = false;
       }
 
       function $(id) { return document.getElementById(id); }
@@ -2360,7 +2449,7 @@
       }
       function start(list, kind) {
         ensureToday();
-        state = { list: list, idx: 0, answered: false, picked: null, results: [], lastList: list, runDate: todayKey(), kind: kind || "mix", restoring: false, restoredWasFirst: false, hintFlags: {} };
+        state = { list: list, idx: 0, answered: false, picked: null, results: [], lastList: list, runDate: todayKey(), kind: kind || "mix", restoring: false, restoredWasFirst: false, hintFlags: {}, notYetFlags: {} };
         saveProgress();
         show("screen-quiz");
         renderQuestion();
@@ -2371,7 +2460,7 @@
         store.progress = {
           list: state.list, idx: state.idx, results: state.results,
           answered: state.answered, picked: state.picked,
-          kind: state.kind, runDate: state.runDate, hintFlags: state.hintFlags || {}
+          kind: state.kind, runDate: state.runDate, hintFlags: state.hintFlags || {}, notYetFlags: state.notYetFlags || {}
         };
         saveStore();
       }
@@ -2409,6 +2498,21 @@
           $("btn-hint").textContent = "ヒントを見る";
         }
         $("q-hint-area").classList.remove("hidden");
+        // 「まだ習ってない」表示のリセット（対象は今日の20問と教科べつ練習のみ。ふり返り・やり直しでは出さない）
+        $("q-notyet-box").classList.add("hidden");
+        if (state.kind === "miss" || state.kind === "retry") {
+          $("q-notyet-area").classList.add("hidden");
+        } else {
+          $("q-notyet-area").classList.remove("hidden");
+          var nyBtn = $("btn-notyet");
+          if (state.notYetFlags && state.notYetFlags[state.idx]) {
+            nyBtn.disabled = true;
+            nyBtn.textContent = "解説を見ました";
+          } else {
+            nyBtn.disabled = false;
+            nyBtn.textContent = "まだ習ってない";
+          }
+        }
         state.answered = false;
         var box = $("q-choices");
         box.innerHTML = "";
@@ -2430,7 +2534,7 @@
         state.picked = i;
         var q = state.list[state.idx];
         var ok = (i === q.a);
-        state.results.push({ q: q, picked: i, ok: ok, hint: !!(state.hintFlags && state.hintFlags[state.idx]) });
+        state.results.push({ q: q, picked: i, ok: ok, hint: !!(state.hintFlags && state.hintFlags[state.idx]), notYet: !!(state.notYetFlags && state.notYetFlags[state.idx]) });
         paintAnswered(i);
         saveProgress();
       }
@@ -2451,6 +2555,8 @@
         $("q-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[q.a] + "：" + q.choices[q.a] + "</p>" + expHTML(q);
         $("btn-next").textContent = (state.idx + 1 >= state.list.length) ? "結果を見る" : "つぎの問題へ";
         $("btn-hint").disabled = true;
+        $("btn-notyet").disabled = true;
+        $("q-notyet-box").classList.add("hidden");
         $("q-feedback").classList.remove("hidden");
         $("q-bar").style.width = ((state.idx + 1) / state.list.length * 100) + "%";
       }
@@ -3496,6 +3602,8 @@
       $("btn-start-mix").addEventListener("click", function () { start(getTodayMix(), "mix"); });
       $("btn-next").addEventListener("click", next);
       $("btn-hint").addEventListener("click", showHint);
+      $("btn-notyet").addEventListener("click", openNotYet);
+      $("btn-notyet-close").addEventListener("click", closeNotYet);
       $("btn-retry-same").addEventListener("click", function () {
         start(state.lastList.map(reprepare), "retry");
       });
@@ -3524,7 +3632,7 @@
         ensureToday();
         var c = store.completed;
         if (!c || !c.results) return;
-        state = { list: c.list, idx: Math.max(0, c.list.length - 1), answered: true, picked: null, results: c.results, lastList: c.list, runDate: c.runDate, kind: c.kind, restoring: true, restoredWasFirst: !!c.wasFirst, hintFlags: {} };
+        state = { list: c.list, idx: Math.max(0, c.list.length - 1), answered: true, picked: null, results: c.results, lastList: c.list, runDate: c.runDate, kind: c.kind, restoring: true, restoredWasFirst: !!c.wasFirst, hintFlags: {}, notYetFlags: {} };
         renderResult();
       });
 
@@ -3594,7 +3702,7 @@
         ensureToday();
         var p = store.progress;
         if (!p || p.runDate !== todayKey() || !p.list || !p.list.length || p.idx >= p.list.length) return false;
-        state = { list: p.list, idx: p.idx, answered: false, picked: null, results: p.results || [], lastList: p.list, runDate: p.runDate, kind: p.kind, restoring: false, restoredWasFirst: false, hintFlags: p.hintFlags || {} };
+        state = { list: p.list, idx: p.idx, answered: false, picked: null, results: p.results || [], lastList: p.list, runDate: p.runDate, kind: p.kind, restoring: false, restoredWasFirst: false, hintFlags: p.hintFlags || {}, notYetFlags: p.notYetFlags || {} };
         show("screen-quiz");
         renderQuestion();
         if (p.answered && p.picked !== null && p.picked !== undefined) {
@@ -3674,6 +3782,7 @@
             missCleared: day ? !!day.missCleared : false
           },
           earn: earnInfo,
+          notYet: { total: notYetStore.total, items: notYetList() },
           datetime: new Date().toISOString()
         };
       }
@@ -3681,8 +3790,12 @@
         var todayPart = (day && day.first)
           ? "初回 " + day.first.correct + "/" + day.first.total + "問・ベスト " + day.bestCorrect + "問・今日のご褒美 " + dayYen() + "円"
           : "未挑戦";
+        var nyItems = notYetList();
+        var nyPart = nyItems.length
+          ? "／まだ習ってない解説 " + notYetStore.total + "回（" + nyItems.map(function (it) { return SUBJECTS[it.s].name + "・" + it.f + " " + it.count + "回"; }).join("、") + "）"
+          : "";
         return "爽太 累計お小遣い " + total + "円（毎日のご褒美 " + dailyTotalYen() + "円 ＋ お小遣い稼ぎ " + earnTotalYen() + "円）／今日の20問：" + todayPart +
-          "／漢字読み " + earnSolvedCount("read") + "円・漢字書き " + earnSolvedCount("write") + "円・計算 " + earnSolvedCount("calc") + "円";
+          "／漢字読み " + earnSolvedCount("read") + "円・漢字書き " + earnSolvedCount("write") + "円・計算 " + earnSolvedCount("calc") + "円" + nyPart;
       }
       // コード未入力の間は送信しない。送信に失敗しても画面には何も出さない。
       function sendProgress(force) {
