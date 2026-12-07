@@ -1,0 +1,3736 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>爽太用小6ドリル</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary { min-height: 2.75rem; }
+    </style>
+    <style>
+      :root {
+        --bg: #faf8f3;
+        --surface: #ffffff;
+        --surface-2: #f2eee4;
+        --ink: #22303c;
+        --ink-soft: #55636e;
+        --line: #ddd5c4;
+        --accent: #c8432b;
+        --accent-ink: #ffffff;
+        --good: #1e7d4f;
+        --good-bg: #e4f3ea;
+        --bad: #b3372a;
+        --bad-bg: #fae9e6;
+        --gold: #9a6b00;
+        --gold-bg: #fdf3d0;
+        --gold-line: #e3c964;
+        --ja: #9d2c4a;
+        --ma: #0f766e;
+        --sc: #4d7c0f;
+        --so: #b45309;
+        --en: #2b5ea7;
+        --shadow: 0 2px 10px rgba(34, 48, 60, 0.08);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161a1e;
+          --surface: #20262c;
+          --surface-2: #2a3138;
+          --ink: #eef1f3;
+          --ink-soft: #a9b4bc;
+          --line: #3a434b;
+          --accent: #e0654a;
+          --good: #4cc084;
+          --good-bg: #173528;
+          --bad: #f08a7d;
+          --bad-bg: #3d2320;
+          --gold: #f0c94e;
+          --gold-bg: #3a3212;
+          --gold-line: #7a6a24;
+          --ja: #e07a96;
+          --ma: #4cc2b4;
+          --sc: #9cc45e;
+          --so: #e8a34e;
+          --en: #7aa7e0;
+          --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        line-height: 1.75;
+        font-size: 16px;
+      }
+      .wrap { max-width: 680px; margin: 0 auto; padding: 20px 16px 56px; }
+      h1, h2, h3 { font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif; line-height: 1.4; }
+      .hidden { display: none !important; }
+      .hero-title { font-size: 30px; font-weight: 900; margin: 6px 0 8px; letter-spacing: 0.02em; }
+      .hero-title .accent { color: var(--accent); }
+      .hero-sub { margin: 0 0 4px; color: var(--ink-soft); font-size: 14.5px; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 18px;
+        margin: 16px 0;
+      }
+      .card h2 { margin: 0 0 8px; font-size: 19px; }
+      .dist { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        border: 1.5px solid var(--line); border-radius: 999px;
+        padding: 4px 12px; font-size: 14px; font-weight: 700; background: var(--surface-2);
+      }
+      .chip .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+      .btn {
+        display: block; width: 100%;
+        border: none; border-radius: 12px;
+        font-family: inherit; font-size: 17px; font-weight: 700;
+        padding: 14px 18px; cursor: pointer; text-align: center;
+        min-height: 52px;
+      }
+      .btn-primary { background: var(--accent); color: var(--accent-ink); }
+      .btn-primary:active { transform: scale(0.99); }
+      .btn-ghost { background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); }
+      .note { font-size: 13.5px; color: var(--ink-soft); margin: 10px 0 0; }
+      .reward-card {
+        background: var(--gold-bg);
+        border: 1.5px solid var(--gold-line);
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin: 16px 0;
+      }
+      .reward-card h2 { margin: 0 0 6px; font-size: 19px; color: var(--gold); }
+      .reward-steps { display: grid; gap: 6px; margin: 10px 0 4px; }
+      .reward-step {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        background: var(--surface); border: 1px solid var(--gold-line); border-radius: 10px;
+        padding: 8px 14px; font-weight: 700; font-size: 15.5px;
+      }
+      .reward-step .yen { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 19px; color: var(--gold); white-space: nowrap; }
+      .subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+      .subject-btn {
+        border: 1.5px solid var(--line); background: var(--surface);
+        border-radius: 12px; padding: 12px 14px; cursor: pointer;
+        font-family: inherit; text-align: left; min-height: 64px;
+      }
+      .subject-btn .sname { font-weight: 900; font-size: 17px; font-family: "Zen Maru Gothic", sans-serif; }
+      .subject-btn .scount { display: block; font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+      /* ---------- quiz ---------- */
+      .quiz-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+      .badge {
+        font-weight: 900; font-size: 14px; color: #fff;
+        border-radius: 8px; padding: 3px 12px; font-family: "Zen Maru Gothic", sans-serif;
+        flex: none;
+      }
+      @media (prefers-color-scheme: dark) { .badge { color: #14181c; } }
+      .badge.ja { background: var(--ja); } .badge.ma { background: var(--ma); }
+      .badge.sc { background: var(--sc); } .badge.so { background: var(--so); }
+      .badge.en { background: var(--en); }
+      .qcount { font-weight: 700; font-size: 15px; }
+      .qfield { margin-left: auto; font-size: 13px; color: var(--ink-soft); text-align: right; }
+      .bar { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+      .bar > div { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+      .passage {
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 10px; padding: 12px 14px; margin: 14px 0 4px;
+        font-size: 15px; white-space: pre-wrap;
+      }
+      .qins {
+        font-family: "Zen Maru Gothic", sans-serif; font-weight: 900;
+        font-size: 15.5px; color: var(--accent); margin: 12px 0 0; line-height: 1.6;
+      }
+      .qtext { font-size: 18px; font-weight: 700; margin: 16px 0 14px; line-height: 1.7; white-space: pre-wrap; }
+      .choices { display: grid; gap: 10px; }
+      .choice {
+        display: flex; align-items: flex-start; gap: 10px;
+        width: 100%; text-align: left; cursor: pointer;
+        background: var(--surface); color: var(--ink);
+        border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 13px 14px; font-family: inherit; font-size: 16.5px; line-height: 1.6;
+        min-height: 52px;
+      }
+      .choice .mark {
+        flex: none; width: 26px; height: 26px; border-radius: 50%;
+        border: 2px solid var(--line); display: grid; place-items: center;
+        font-weight: 900; font-size: 15px; margin-top: 1px;
+      }
+      .choice:disabled { cursor: default; opacity: 1; }
+      .choice.correct { border-color: var(--good); background: var(--good-bg); }
+      .choice.correct .mark { border-color: var(--good); color: var(--good); }
+      .choice.wrong { border-color: var(--bad); background: var(--bad-bg); }
+      .choice.wrong .mark { border-color: var(--bad); color: var(--bad); }
+      .choice.dim { opacity: 0.55; }
+      .verdict { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 21px; margin: 18px 0 4px; }
+      .verdict.ok { color: var(--good); } .verdict.ng { color: var(--bad); }
+      .exp {
+        border: 1px solid var(--line); border-radius: 12px;
+        background: var(--surface); padding: 6px 16px 12px; margin-top: 10px;
+      }
+      .exp h3 { font-size: 15px; margin: 14px 0 4px; color: var(--accent); }
+      .exp p { margin: 4px 0 8px; font-size: 15px; }
+      .exp .ans { font-weight: 700; }
+      .next-row { margin-top: 16px; }
+      /* ---------- hint ---------- */
+      .hint-area { margin-top: 14px; }
+      .hint-btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--gold-bg); color: var(--gold);
+        border: 1.5px solid var(--gold-line); border-radius: 999px;
+        font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 15px;
+        padding: 8px 18px; cursor: pointer; min-height: 44px;
+      }
+      .hint-btn:disabled { opacity: 0.55; cursor: default; }
+      .hint-box {
+        margin-top: 10px; background: var(--gold-bg);
+        border: 1.5px solid var(--gold-line); border-radius: 12px;
+        padding: 10px 14px 12px;
+      }
+      .hint-label { display: block; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 13px; letter-spacing: 0.06em; color: var(--gold); }
+      .hint-box p { margin: 2px 0 0; font-size: 15px; line-height: 1.65; }
+      .hint-used-tag {
+        display: inline-block; font-size: 11.5px; font-weight: 900; color: var(--gold);
+        border: 1.5px solid var(--gold-line); background: var(--gold-bg); border-radius: 999px;
+        padding: 0 8px; margin-left: 6px; vertical-align: 2px; white-space: nowrap;
+      }
+      .sum-hint { margin-top: 12px; }
+      .sum-hint h3 { font-size: 15px; margin: 0 0 4px; }
+      .sum-hint-count { color: var(--gold); font-size: 14px; margin-left: 6px; }
+      .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+      .again-note { text-align: center; margin-top: 2px; }
+      /* ---------- お小遣い稼ぎコーナー ---------- */
+      .earn-total {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        background: var(--gold-bg); border: 1.5px solid var(--gold-line); border-radius: 12px;
+        padding: 10px 16px; margin: 12px 0;
+      }
+      .earn-total-label { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 14px; color: var(--gold); }
+      .earn-total-yen { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 30px; color: var(--gold); white-space: nowrap; line-height: 1.1; }
+      .earn-total-yen small { font-size: 15px; color: var(--ink-soft); }
+      .earn-cat { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+      .earn-cat-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .earn-cat-name { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 18px; }
+      .earn-cat-yen { margin-left: auto; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 18px; color: var(--gold); white-space: nowrap; }
+      .clear-badge { background: var(--good); color: #fff; font-weight: 900; font-size: 12.5px; border-radius: 999px; padding: 2px 10px; }
+      @media (prefers-color-scheme: dark) { .clear-badge { color: #14181c; } }
+      .earn-cat-info { font-size: 14px; color: var(--ink-soft); margin: 2px 0 4px; }
+      .earn-cat .bar { margin: 6px 0 12px; }
+      .earn-cat .bar > div { background: var(--gold); }
+      .earn-cat-btns { display: grid; gap: 8px; }
+      .earn-cat-btns .btn { font-size: 15.5px; padding: 11px 14px; min-height: 48px; }
+      .earn-qtext { font-size: 21px; }
+      /* ---------- お小遣い稼ぎコーナー スクショ用カード ---------- */
+      .esc-session { font-size: 15px; font-weight: 700; margin: 8px 0 0; line-height: 1.6; }
+      .esc-session b { font-family: "Zen Maru Gothic", sans-serif; font-size: 19px; color: var(--gold); }
+      .esc-total { margin: 10px 0 0; padding: 9px 12px 10px; background: var(--gold-bg); border: 1.5px solid var(--gold-line); border-radius: 10px; }
+      .esc-total-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      /* ---------- 累計お小遣い・コード ---------- */
+      .total-banner {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        background: var(--gold-bg); border: 1.5px solid var(--gold-line); border-radius: 14px;
+        padding: 14px 18px; margin: 16px 0 4px;
+      }
+      .total-banner-label { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 17px; color: var(--gold); }
+      .total-banner-yen { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 42px; color: var(--gold); white-space: nowrap; line-height: 1.1; }
+      .code-box { display: flex; align-items: center; gap: 10px; margin: 18px 2px 0; }
+      .code-box label { font-size: 13px; font-weight: 700; color: var(--ink-soft); flex: none; }
+      .code-box input {
+        flex: 1; min-width: 0; min-height: 44px;
+        border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--surface); color: var(--ink);
+        font-family: inherit; font-size: 15px; padding: 8px 12px;
+      }
+      .code-send-btn {
+        flex: none; border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--surface-2); color: var(--ink);
+        font-family: inherit; font-size: 15px; font-weight: 700;
+        padding: 8px 18px; cursor: pointer; min-height: 44px;
+      }
+      .code-done { font-size: 13.5px; font-weight: 700; color: var(--ink-soft); }
+      .code-sent-note { font-size: 13px; font-weight: 700; color: var(--good); margin: 6px 2px 0; text-align: right; }
+      .esc-total .r-yen small { font-size: 15px; color: var(--ink-soft); }
+      /* ---------- result ---------- */
+      .sum-card { padding: 14px 16px 16px; margin-top: 4px; }
+      .sum-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .sum-label { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 19px; }
+      .sum-date { font-weight: 700; font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .sum-score { display: flex; align-items: center; gap: 16px; margin: 2px 0; }
+      .sum-num { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 46px; line-height: 1.1; white-space: nowrap; }
+      .sum-num small { font-size: 20px; color: var(--ink-soft); }
+      .sum-side { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+      .sum-pct { font-size: 16.5px; font-weight: 700; white-space: nowrap; }
+      .sum-pct b { font-size: 23px; color: var(--accent); }
+      .score-msg { font-size: 13.5px; font-weight: 700; color: var(--ink-soft); line-height: 1.5; }
+      .reward-box {
+        margin: 12px 0 4px; padding: 12px 14px;
+        background: var(--gold-bg); border: 1.5px solid var(--gold-line); border-radius: 10px;
+      }
+      .reward-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .reward-best {
+        margin-top: 9px; padding-top: 9px; border-top: 1.5px dashed var(--gold-line);
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      }
+      .reward-best .r-best-txt { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 16.5px; color: var(--gold); text-align: right; }
+      .first-tag {
+        display: inline-block; font-size: 12px; font-weight: 900; color: var(--accent);
+        border: 1.5px solid var(--accent); border-radius: 999px; padding: 1px 10px; margin-left: 6px; vertical-align: 3px;
+      }
+      .this-run {
+        margin: 10px 0 2px; padding: 9px 12px; border-radius: 10px;
+        background: var(--surface-2); border: 1.5px solid var(--line);
+        font-weight: 700; font-size: 15px;
+      }
+      .this-run b { font-family: "Zen Maru Gothic", sans-serif; font-size: 18px; }
+      .reward-box .r-label { display: block; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 13px; letter-spacing: 0.06em; color: var(--gold); }
+      .reward-box .r-next { display: block; font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+      .reward-box .r-yen { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 32px; color: var(--gold); white-space: nowrap; line-height: 1.1; }
+      .papa-box { margin: 12px 0 4px; padding: 12px 14px; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 10px; }
+      .papa-label { display: block; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 13px; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 2px; }
+      .papa-msg { margin: 0; font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 20px; line-height: 1.45; color: var(--ink); }
+      .breakdown { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 15px; }
+      .breakdown th, .breakdown td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+      .dot-inline { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
+      .sum-miss { margin-top: 12px; }
+      .sum-miss h3 { font-size: 15px; margin: 0 0 4px; }
+      .sum-miss-count { color: var(--bad); font-size: 14px; margin-left: 6px; }
+      .miss-brief { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 1.55; }
+      .miss-brief li { display: flex; gap: 8px; padding: 1px 0; }
+      .shot-area { margin-top: 14px; }
+      .shot-area img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+      .shot-dl { display: block; margin-top: 10px; text-decoration: none; }
+      /* ---------- スクショ用カード（画面表示専用・1画面に収まるコンパクト版） ---------- */
+      .sc-card { padding: 14px 16px 12px; margin-top: 2px; }
+      .sc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      .sc-label { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 18px; }
+      .sc-date { font-weight: 700; font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .sc-score { display: flex; align-items: center; gap: 14px; margin: 2px 0 0; }
+      .sc-num { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 40px; line-height: 1.15; white-space: nowrap; }
+      .sc-num small { font-size: 17px; color: var(--ink-soft); }
+      .sc-pct { font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+      .sc-pct b { font-size: 21px; color: var(--accent); }
+      .sc-reward { margin: 10px 0 0; padding: 9px 12px 10px; background: var(--gold-bg); border: 1.5px solid var(--gold-line); border-radius: 10px; }
+      .sc-reward-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .sc-r-label { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 13px; letter-spacing: 0.06em; color: var(--gold); }
+      .sc-r-yen { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 27px; color: var(--gold); white-space: nowrap; line-height: 1.1; }
+      .sc-r-best { margin: 3px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-soft); line-height: 1.5; }
+      .sc-papa { margin: 10px 0 0; padding: 9px 12px; }
+      .sc-papa .papa-label { font-size: 12px; }
+      .sc-papa .papa-msg { font-size: 18px; }
+      .sc-table { font-size: 13.5px; margin-top: 8px; }
+      .sc-table th, .sc-table td { padding: 3px 4px; }
+      .sc-miss { margin-top: 10px; }
+      .sc-miss h3 { font-size: 14px; margin: 0 0 3px; }
+      .sc-miss .miss-brief { font-size: 12.5px; line-height: 1.5; }
+      .sc-miss .miss-brief.cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+      .sc-send { text-align: center; font-weight: 900; font-size: 13.5px; margin: 12px 0 2px; }
+      .miss-brief .n { color: var(--ink-soft); font-variant-numeric: tabular-nums; flex: none; min-width: 1.7em; text-align: right; }
+      .miss-brief .s { font-weight: 900; flex: none; }
+      .miss-brief .none { color: var(--good); font-weight: 700; }
+      .breakdown td.num, .breakdown th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      .miss-item { border-top: 1px solid var(--line); padding: 12px 0 4px; }
+      .miss-item:first-of-type { border-top: none; }
+      .miss-item summary { cursor: pointer; font-weight: 700; padding: 6px 0; font-size: 15.5px; }
+      .miss-item .exp { margin-bottom: 12px; }
+      .btn-stack { display: grid; gap: 10px; margin-top: 16px; }
+      @media (max-width: 480px) {
+        .wrap { padding: 14px 12px 44px; }
+        .sum-card { padding: 12px 13px 13px; }
+        .sum-label { font-size: 17px; }
+        .sum-date { font-size: 13px; }
+        .sum-score { gap: 12px; }
+        .sum-num { font-size: 38px; }
+        .sum-num small { font-size: 17px; }
+        .sum-pct { font-size: 15px; }
+        .sum-pct b { font-size: 20px; }
+        .score-msg { font-size: 12.5px; }
+        .reward-box .r-yen { font-size: 27px; }
+        .papa-box { margin: 10px 0 2px; padding: 9px 12px; }
+        .papa-label { font-size: 12px; }
+        .papa-msg { font-size: 17px; }
+        .breakdown { font-size: 13.5px; margin-top: 4px; }
+        .breakdown th, .breakdown td { padding: 4px 4px; }
+        .sum-miss { margin-top: 10px; }
+        .sum-miss h3 { font-size: 14px; }
+        .miss-brief { font-size: 13px; line-height: 1.5; }
+        .shot-area img { border-radius: 10px; }
+      }
+      @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <!-- ホーム -->
+      <section id="screen-home">
+        <h1 class="hero-title">爽太の <span class="accent">小6ドリル</span></h1>
+        <p class="hero-sub">小学6年生の5教科を、毎日20問ずつ練習しよう。</p>
+
+        <div class="total-banner">
+          <span class="total-banner-label">累計お小遣い</span>
+          <span class="total-banner-yen"><span id="grand-total-yen">30</span>円</span>
+        </div>
+
+        <div class="reward-card">
+          <h2>がんばれば毎日30円ゲット！</h2>
+          <p class="note" style="margin:0">今日の20問の正解数で、お小遣いが決まります。</p>
+          <div class="reward-steps">
+            <div class="reward-step"><span>10問正解</span><span class="yen">10円ゲット</span></div>
+            <div class="reward-step"><span>15問正解</span><span class="yen">20円ゲット</span></div>
+            <div class="reward-step"><span>20問 全問正解</span><span class="yen">30円ゲット</span></div>
+            <div class="reward-step"><span>間違えた問題のふり返り全問正解</span><span class="yen">30円ゲット</span></div>
+          </div>
+          <p class="note">9問以下は0円。毎日全問正解をねらおう！</p>
+          <p class="note">お小遣いは、その日のベスト結果で決まります。やり直して記録を上げれば、お小遣いも上がります（1日30円まで）。間違えた問題だけを集めたふり返りで、間違えた問題を全部正解できたときも、その日のお小遣いは30円になります。ふり返りは何回でも挑戦できます。</p>
+        </div>
+
+        <div class="card hidden" id="home-resume-card">
+          <h2>さっきの続き</h2>
+          <p class="note" style="margin:0" id="home-resume-note"></p>
+          <div class="btn-stack" id="home-resume-btns" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card">
+          <h2>今日の20問</h2>
+          <div class="dist">
+            <span class="chip"><span class="dot" style="background:var(--ja)"></span>国語 4問</span>
+            <span class="chip"><span class="dot" style="background:var(--ma)"></span>算数 5問</span>
+            <span class="chip"><span class="dot" style="background:var(--sc)"></span>理科 3問</span>
+            <span class="chip"><span class="dot" style="background:var(--so)"></span>社会 3問</span>
+            <span class="chip"><span class="dot" style="background:var(--en)"></span>英語 5問</span>
+          </div>
+          <div style="margin-top:14px">
+            <button class="btn btn-primary" id="btn-start-mix">20問をはじめる</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="home-done-card">
+          <h2>今日の記録</h2>
+          <p class="note" style="margin:0" id="home-done-note"></p>
+          <div style="margin-top:12px">
+            <button class="btn btn-ghost" id="btn-view-result">今日の結果カードを見る</button>
+          </div>
+          <p class="note">今日の問題は上の「20問をはじめる」から、もう一度そのまま解けます。</p>
+        </div>
+
+        <div class="card">
+          <h2>お小遣い稼ぎコーナー</h2>
+          <p class="note" style="margin:0">毎日の20問とは別の、特別な挑戦です。1問正解で <strong>1円</strong> ゲット！ 3部門ぜんぶで <strong>最大300円</strong> です。</p>
+          <div class="earn-total">
+            <span class="earn-total-label">これまでの獲得額</span>
+            <span class="earn-total-yen"><span id="earn-total-yen">0</span>円 <small>/ 300円</small></span>
+          </div>
+          <div id="earn-cats"></div>
+          <p class="note">正解した問題は1円確定で記録されます。途中でやめても、次は続きからできます。間違えた問題は、あとから再挑戦して正解すれば1円になります。このコーナーの記録は、毎日の20問の記録とは別です。</p>
+        </div>
+
+        <div class="card">
+          <h2>教科ごとに練習</h2>
+          <div class="subject-grid" id="subject-grid"></div>
+          <p class="note">教科ごとの練習（10問）は、お小遣いの対象ではありません。</p>
+        </div>
+
+        <div class="code-box">
+          <label for="code-input" id="code-label">コード</label>
+          <input id="code-input" type="text" autocomplete="off" />
+          <button type="button" class="code-send-btn" id="code-send">送信</button>
+          <span class="code-done hidden" id="code-done">コード入力済み</span>
+        </div>
+        <p class="code-sent-note hidden" id="code-sent-note">送信しました</p>
+      </section>
+
+      <!-- クイズ -->
+      <section id="screen-quiz" class="hidden">
+        <div class="quiz-head">
+          <span class="badge" id="q-badge">国語</span>
+          <span class="qcount" id="q-count">1 / 20</span>
+          <span class="qfield" id="q-field"></span>
+        </div>
+        <div class="bar"><div id="q-bar"></div></div>
+        <p class="qins" id="q-ins"></p>
+        <div class="passage hidden" id="q-passage"></div>
+        <p class="qtext" id="q-text"></p>
+        <div class="choices" id="q-choices"></div>
+        <div class="hint-area" id="q-hint-area">
+          <button class="hint-btn" id="btn-hint" type="button">ヒントを見る</button>
+          <div class="hint-box hidden" id="q-hint-box">
+            <span class="hint-label">ヒント（答えは書いてないよ）</span>
+            <p id="q-hint-text"></p>
+          </div>
+          <p class="note" style="margin-top:6px">ヒントを使った問題は、結果カードに印が付きます。</p>
+        </div>
+        <div id="q-feedback" class="hidden">
+          <p class="verdict" id="q-verdict"></p>
+          <div class="exp" id="q-exp"></div>
+          <div class="next-row">
+            <button class="btn btn-primary" id="btn-next">つぎの問題へ</button>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <button class="btn btn-ghost" id="btn-quiz-home">ホームにもどる</button>
+          <p class="note" style="text-align:center">ここまでの記録は保存されます。ホームの「さっきの続きからやる」から再開できます。</p>
+        </div>
+      </section>
+
+      <!-- お小遣い稼ぎコーナー -->
+      <section id="screen-earn" class="hidden">
+        <div id="earn-quiz-area">
+          <div class="quiz-head">
+            <span class="badge ja" id="e-badge">漢字読み</span>
+            <span class="qcount" id="e-count">1 / 100</span>
+            <span class="qfield" id="e-field"></span>
+          </div>
+          <div class="bar"><div id="e-bar"></div></div>
+          <p class="qins" id="e-ins"></p>
+          <p class="qtext earn-qtext" id="e-text"></p>
+          <div class="choices" id="e-choices"></div>
+          <div id="e-feedback" class="hidden">
+            <p class="verdict" id="e-verdict"></p>
+            <div class="exp" id="e-exp"></div>
+            <div class="next-row">
+              <button class="btn btn-primary" id="btn-e-next">つぎの問題へ</button>
+            </div>
+          </div>
+          <div style="margin-top:14px">
+            <button class="btn btn-ghost" id="btn-e-quit">やめてホームにもどる</button>
+          </div>
+          <p class="note" style="text-align:center">ここまでの記録は自動で保存されています。</p>
+        </div>
+        <div id="earn-done-area" class="hidden">
+          <div class="card">
+            <h2 id="e-done-title">おつかれさま！</h2>
+            <p id="e-done-text" style="margin:0"></p>
+            <div class="earn-total">
+              <span class="earn-total-label">これまでの獲得額</span>
+              <span class="earn-total-yen"><span id="e-done-total">0</span>円 <small>/ 300円</small></span>
+            </div>
+          </div>
+          <div style="margin-top:14px">
+            <button class="btn btn-primary" id="btn-e-shot">スクショ用カードを表示する</button>
+          </div>
+          <div class="btn-stack">
+            <button class="btn btn-primary hidden" id="btn-e-more">つづきをする</button>
+            <button class="btn btn-ghost hidden" id="btn-e-retry">まちがえた問題に再挑戦</button>
+            <button class="btn btn-ghost" id="btn-e-home">ホームにもどる</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- お小遣い稼ぎコーナー スクショ用カード -->
+      <section id="screen-earn-shot" class="hidden">
+        <div class="card sc-card">
+          <div class="sc-top">
+            <span class="sc-label">お小遣い稼ぎコーナーの記録</span>
+            <span class="sc-date" id="esc-date"></span>
+          </div>
+          <p class="esc-session" id="esc-session"></p>
+          <table class="breakdown sc-table">
+            <thead><tr><th>部門</th><th class="num">正解</th><th class="num">獲得額</th></tr></thead>
+            <tbody id="esc-breakdown"></tbody>
+          </table>
+          <div class="esc-total">
+            <div class="esc-total-main">
+              <span class="sc-r-label">これまでの獲得額 合計</span>
+              <span class="r-yen" style="font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:30px;color:var(--gold);white-space:nowrap;line-height:1.1"><span id="esc-total">0</span>円 <small>/ 300円</small></span>
+            </div>
+          </div>
+        </div>
+        <div class="btn-stack">
+          <button class="btn btn-primary" id="btn-esc-back">結果画面にもどる</button>
+        </div>
+      </section>
+
+      <!-- 結果 -->
+      <section id="screen-result" class="hidden">
+        <div class="card sum-card">
+          <div class="sum-top">
+            <span class="sum-label">今日の結果 <span class="first-tag hidden" id="r-first-tag">初回の記録</span></span>
+            <span class="sum-date" id="r-date"></span>
+          </div>
+          <div class="this-run hidden" id="r-this-run"></div>
+          <div class="sum-score">
+            <span class="sum-num"><span id="r-score">0</span><small> / <span id="r-total">20</span>問</small></span>
+            <span class="sum-side">
+              <span class="sum-pct">正答率 <b id="r-pct">0%</b></span>
+              <span class="score-msg" id="r-msg"></span>
+            </span>
+          </div>
+          <div class="reward-box" id="r-reward-box">
+            <div class="reward-main">
+              <span>
+                <span class="r-label" id="r-reward-label">今回の獲得額</span>
+                <span class="r-next" id="r-reward-next"></span>
+              </span>
+              <span class="r-yen" id="r-reward">0円</span>
+            </div>
+            <div class="reward-best">
+              <span class="r-label">今日のベスト</span>
+              <span class="r-best-txt" id="r-best">―</span>
+            </div>
+          </div>
+          <div class="papa-box">
+            <span class="papa-label">パパからの一言</span>
+            <p class="papa-msg" id="r-papa"></p>
+          </div>
+          <table class="breakdown">
+            <thead><tr><th>教科</th><th class="num">出題</th><th class="num">正解</th><th class="num">正答率</th></tr></thead>
+            <tbody id="r-breakdown"></tbody>
+          </table>
+          <div class="sum-miss">
+            <h3>まちがえた問題（教科・分野）<span class="sum-miss-count" id="r-miss-count"></span></h3>
+            <ul class="miss-brief" id="r-miss-brief"></ul>
+          </div>
+          <div class="sum-hint">
+            <h3>ヒントを使った問題（教科・分野）<span class="sum-hint-count" id="r-hint-count"></span></h3>
+            <ul class="miss-brief" id="r-hint-brief"></ul>
+          </div>
+        </div>
+        <div style="margin-top:14px">
+          <button class="btn btn-primary" id="btn-shot">スクショ用カードを表示する</button>
+        </div>
+        <div class="card hidden" id="r-miss-card">
+          <h2>間違えた問題のふり返り</h2>
+          <div id="r-miss-list"></div>
+        </div>
+        <div class="btn-stack">
+          <button class="btn btn-primary" id="btn-retry-same">今の問題をもう一度</button>
+          <button class="btn btn-ghost hidden" id="btn-retry-miss">間違えた問題だけもう一度</button>
+          <button class="btn btn-ghost" id="btn-again">新しい問題でもう一度</button>
+          <p class="note again-note hidden" id="again-note">今日の問題はもう決まっています。同じ問題は上のボタンで何度でもやり直せます。新しい20問は明日出ます。</p>
+          <button class="btn btn-ghost" id="btn-home">ホームにもどる</button>
+        </div>
+      </section>
+
+      <!-- スクショ用カード（画面にそのまま表示してスクショする） -->
+      <section id="screen-shot" class="hidden">
+        <div class="card sc-card">
+          <div class="sc-top">
+            <span class="sc-label">今日の結果 <span class="first-tag hidden" id="sc-first-tag">初回の記録</span></span>
+            <span class="sc-date" id="sc-date"></span>
+          </div>
+          <div class="sc-score">
+            <span class="sc-num"><span id="sc-score">0</span><small> / <span id="sc-total">20</span>問</small></span>
+            <span class="sc-pct">正答率 <b id="sc-pct">0%</b></span>
+          </div>
+          <div class="sc-reward" id="sc-reward-box">
+            <div class="sc-reward-main">
+              <span class="sc-r-label">今日のごほうび</span>
+              <span class="sc-r-yen" id="sc-reward">0円</span>
+            </div>
+            <p class="sc-r-best" id="sc-best"></p>
+          </div>
+          <div class="papa-box sc-papa">
+            <span class="papa-label">パパからの一言</span>
+            <p class="papa-msg" id="sc-papa"></p>
+          </div>
+          <table class="breakdown sc-table">
+            <thead><tr><th>教科</th><th class="num">出題</th><th class="num">正解</th><th class="num">正答率</th></tr></thead>
+            <tbody id="sc-breakdown"></tbody>
+          </table>
+          <div class="sc-miss">
+            <h3>まちがえた問題（教科・分野）<span class="sum-miss-count" id="sc-miss-count"></span></h3>
+            <ul class="miss-brief" id="sc-miss-list"></ul>
+          </div>
+        </div>
+        <div class="btn-stack">
+          <button class="btn btn-primary" id="btn-shot-back">結果画面にもどる</button>
+          <button class="btn btn-ghost" id="btn-shot-png">画像として保存する（PNG）</button>
+        </div>
+        <div class="shot-area hidden" id="shot-area">
+          <img id="shot-img" alt="今日の結果カードの画像" />
+          <a class="btn btn-ghost shot-dl" id="shot-dl" download="kyo-no-kekka.png">画像をダウンロード</a>
+          <p class="note" style="text-align:center">ダウンロードできないときは、画像を長押しして保存してね。</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      "use strict";
+      var SUBJECTS = {
+        ja: { name: "国語", cls: "ja" },
+        ma: { name: "算数", cls: "ma" },
+        sc: { name: "理科", cls: "sc" },
+        so: { name: "社会", cls: "so" },
+        en: { name: "英語", cls: "en" }
+      };
+      // 小6で既に習った範囲の復習が中心。中学校で効く基礎（分数・割合・比、漢字、英語の単語と簡単な文）を固める。
+      // a = 正解の選択肢番号（0はじまり） / good = 正解の理由 / bad = 他の選択肢がちがう理由 / base = 基礎のポイント
+      var BANK = [];
+
+      /* ================= 国語 ================= */
+      BANK.push(
+      { s:"ja", f:"漢字の読み", q:"次の文の「姿勢」の読み方として正しいものはどれですか。\n「背筋を伸ばして、よい姿勢で座る。」",
+        c:["しせい","すがたせい","しぜい","すがたい"], a:0,
+        good:"「姿勢」は「しせい」と読みます。体の構えや態度のことです。",
+        bad:"「姿」は「すがた」とも読みますが、この熟語では音読みの「し」です。「せい」は「勢」の読みと混同したものです。",
+        base:"熟語は音読み＋音読みで読むことが多いです。言葉ごと読みを覚えましょう。" },
+      { s:"ja", f:"漢字の読み", q:"「規模の大きな工事」の「規模」の読み方として正しいものはどれですか。",
+        c:["きぼ","きも","かくぼ","きばく"], a:0,
+        good:"「規模」は「きぼ」と読みます。物事の大きさや仕組みの程度を表します。",
+        bad:"「模」は「も」とも読みます（模様＝もよう）が、「規模」では「ぼ」と読みます。",
+        base:"同じ漢字でも、組み合わさる言葉によって読みが変わることがあります。熟語の形で覚えるのが確実です。" },
+      { s:"ja", f:"漢字の読み", q:"「水が蒸発する」の「蒸発」の読み方として正しいものはどれですか。",
+        c:["じょうはつ","むしはつ","じょうぱつ","むしばつ"], a:0,
+        good:"「蒸発」は「じょうはつ」と読みます。液体が気体になることです（理科でも習いました）。",
+        bad:"「蒸」は音読みで「じょう」、「発」は「はつ」です。訓読みの「む（す）」はこの熟語では使いません。",
+        base:"理科の言葉は漢字の読みもセットで覚えると、国語と理科の両方で役立ちます。" },
+      { s:"ja", f:"漢字の読み", q:"「電気を供給する」の「供給」の読み方として正しいものはどれですか。",
+        c:["きょうきゅう","きょうきゅ","ともきゅう","きょうぐう"], a:0,
+        good:"「供給」は「きょうきゅう」と読みます。必要なものを届けてまかなうことです。",
+        bad:"「供」は「とも」とも読みます（供える＝そなえる の仲間）が、この熟語では「きょう」です。",
+        base:"「供給」「提供」「共有」の「きょう・ぎょう」の読みは、中学校でもよく出ます。" },
+      { s:"ja", f:"漢字の読み", q:"「困難を乗りこえる」の「困難」の読み方として正しいものはどれですか。",
+        c:["こんなん","こんらん","むずかんなん","こんな"], a:0,
+        good:"「困難」は「こんなん」と読みます。むずかしくて苦労することです。",
+        bad:"「難」は「なん」と読みます。「こんらん」は「混乱」という別の言葉です。",
+        base:"「困難」「簡単」「感動」のように、後ろに「ん」が来る熟語は読みを間違えやすいので注意しましょう。" },
+      { s:"ja", f:"漢字の読み", q:"「専用の道具」の「専用」の読み方として正しいものはどれですか。",
+        c:["せんよう","せんゆう","もっぱらよう","たんよう"], a:0,
+        good:"「専用」は「せんよう」と読みます。ある目的だけに使うことです。",
+        bad:"「専」は訓読みで「もっぱら」とも読みますが、熟語では音読みの「せん」です。",
+        base:"音読みと訓読みの両方がある漢字は、熟語の中では音読みが多い、と覚えておきましょう。" },
+      { s:"ja", f:"漢字の読み", q:"「樹木が茂る」の「樹木」の読み方として正しいものはどれですか。",
+        c:["じゅもく","きもく","じゅぼく","たてき"], a:0,
+        good:"「樹木」は「じゅもく」と読みます。立ち木のことです。",
+        bad:"「樹」は「じゅ」、「木」は音読みで「もく」です。「ぼく」は「木曜日（もくようび）」とは別の読み方になる場面で使います。",
+        base:"「木」は もく／ぼく の2つの音読みがあります。「樹木＝じゅもく」「木材＝もくざい」のように言葉で覚えましょう。" },
+      { s:"ja", f:"熟語の意味", q:"「一石二鳥」の意味として正しいものはどれですか。",
+        c:["一つのことをして、二つのよい結果を得ること","石を投げて鳥を二羽落とすこと","一つの失敗で二度怒られること","二つのものを比べて選ぶこと"], a:0,
+        good:"「一石二鳥」は、1つの行動で2つの利益を得ることのたとえです。",
+        bad:"言葉の通りの「石で鳥を落とす」意味ではありません。四字熟語は、決まった意味をまるごと覚えるものです。",
+        base:"四字熟語は意味をセットで覚えます。「一石二鳥」「一挙両得」は似た意味の言葉です。" },
+      { s:"ja", f:"熟語の意味", q:"「十人十色」の意味として正しいものはどれですか。",
+        c:["人によって好みや考え方がそれぞれ違うこと","十人が十色の服を着ること","大勢で同じことをすること","十回に一度は成功すること"], a:0,
+        good:"「十人十色」は、好み・性格・考え方が人それぞれ違うという意味です。",
+        bad:"「色」はここでは「種類・様子」の意味で、服の色のことではありません。",
+        base:"四字熟語の漢字は、文字通りの意味ではないことがあります。意味を確かめて覚えましょう。" },
+      { s:"ja", f:"慣用句", q:"「猫の手も借りたい」の意味として正しいものはどれですか。",
+        c:["とても忙しい","猫が大好きだ","人にお金を借りたい","手が小さくて困る"], a:0,
+        good:"忙しくて人手が足りず、役に立たなさそうな猫の手でも借りたいほどだ、という意味です。",
+        bad:"「猫」や「借りる」という言葉だけを見ると間違えます。慣用句は決まった意味を覚えるものです。",
+        base:"体の一部を使った慣用句は多いです。「手が回らない」「耳が痛い」なども意味をセットで覚えましょう。" },
+      { s:"ja", f:"慣用句", q:"「頭が上がらない」の意味として正しいものはどれですか。",
+        c:["相手に負い目があって対等に振る舞えない","頭痛がして起きられない","背が高くて困る","眠くて仕方がない"], a:0,
+        good:"恩や借りがあって、相手に対して対等な態度が取れないという意味です。",
+        bad:"体の「頭が上がらない」という文字通りの意味ではありません。",
+        base:"慣用句は、場面と一緒に覚えると忘れません。「お世話になった先生には頭が上がらない」のように文で覚えましょう。" },
+      { s:"ja", f:"ことわざ", q:"「石の上にも三年」の意味として正しいものはどれですか。",
+        c:["辛抱強く続ければ、いつか成功する","石の上は三年で温まる","三年間は同じ場所にいるべきだ","急いだ方がよい"], a:0,
+        good:"冷たい石の上でも三年座り続ければ温まるように、辛抱して続ければ報われる、という意味です。",
+        bad:"「急がば回れ」とは反対で、続けることの大切さを説いたことわざです。",
+        base:"ことわざは昔からの言い伝え。意味と、正反対の意味のことわざを並べて覚えると整理できます。" },
+      { s:"ja", f:"ことわざ", q:"「急がば回れ」の意味として正しいものはどれですか。",
+        c:["急ぐときほど、安全で確実な方法を選んだ方が結局は早い","遠回りは時間の無駄だ","急ぐなら走った方がよい","回り道をすると迷子になる"], a:0,
+        good:"急ぐときこそ、危険な近道より安全な遠回りの方が結局早く着く、という意味です。",
+        bad:"「遠回りは無駄」とは正反対の教えです。",
+        base:"ことわざは「たとえ話」です。何を何にたとえているか考えると意味がつかめます。" },
+      { s:"ja", f:"言葉・反対語", q:"「増加」の反対の意味の言葉はどれですか。",
+        c:["減少","上昇","拡大","成長"], a:0,
+        good:"「増加（増える）」の反対は「減少（減る）」です。",
+        bad:"上昇・拡大・成長は、どれも増える方向の言葉で、反対語にはなりません。",
+        base:"反対語はペアで覚えます。増加⇔減少、拡大⇔縮小、上昇⇔下降、のように整理しましょう。" },
+      { s:"ja", f:"言葉・同音異義語", q:"次の文の「かんしん」に当てはまる漢字はどれですか。\n「彼の努力に、みんなが かんしん した。」",
+        c:["感心","関心","関心を持つ の 関心","歓心"], a:0,
+        good:"「立派だと感じ入る」という意味なので「感心」です。",
+        bad:"「関心」は「興味を持って気にかけること」（例：環境問題に関心がある）で、この文には合いません。同じ読みでも意味が違います。",
+        base:"同音異義語は、文の意味から判断します。迷ったら、別の言葉に置き換えて意味が通るか試しましょう。" },
+      { s:"ja", f:"文の組み立て", q:"次の文の主語はどれですか。\n「弟が 公園で 元気に 走る。」",
+        c:["弟が","公園で","元気に","走る"], a:0,
+        good:"主語は「何が・誰が」に当たる部分です。「走る」のは「弟」なので、主語は「弟が」です。",
+        bad:"「走る」は述語（どうする）、「公園で」は場所、「元気に」は様子を表す修飾語です。",
+        base:"主語と述語は文の骨格です。まず述語（文末の「〜する・〜だ」）を見つけ、「誰が・何が」と問うと主語が見つかります。中学校の文法の土台です。" },
+      { s:"ja", f:"文の組み立て", q:"次の文で、「赤い」は何を修飾していますか。\n「赤い 花が 咲いている。」",
+        c:["花","咲いている","文全体","主語"], a:0,
+        good:"「赤い」は直後の「花」の様子を説明しているので、「花」を修飾しています。",
+        bad:"修飾語は、基本的にすぐ後ろ（近く）にある言葉を詳しくします。「咲いている」は述語です。",
+        base:"修飾語は「何を・どのように」を詳しくする言葉。修飾される言葉（被修飾語）とのペアを探すのがコツです。" },
+      { s:"ja", f:"敬語", q:"「先生がおっしゃる」の「おっしゃる」は、どのような敬語ですか。",
+        c:["尊敬語","謙譲語","丁寧語","普通の言葉"], a:0,
+        good:"「おっしゃる」は「言う」の尊敬語です。目上の人の動作を高める言葉です。",
+        bad:"謙譲語は自分の動作を低くする言葉（言う→申す）、丁寧語は「です・ます」です。動作をする人が先生＝目上なので尊敬語です。",
+        base:"敬語の見分けは「その動作をするのは誰か」。目上の人なら尊敬語、自分なら謙譲語です。" },
+      { s:"ja", f:"敬語", q:"「私が申す」の「申す」は、どのような敬語ですか。",
+        c:["謙譲語","尊敬語","丁寧語","命令の言葉"], a:0,
+        good:"「申す」は「言う」の謙譲語です。自分の動作を低くして、相手への敬意を表します。",
+        bad:"尊敬語は目上の人の動作に使う言葉（言う→おっしゃる）です。ここでは動作をするのが「私」なので謙譲語です。",
+        base:"尊敬語と謙譲語は「誰の動作か」で区別します。この区別は中学校でもそのまま使います。" },
+      { s:"ja", f:"読解", p:"　練習で何度も失敗したからといって、本番でも失敗するとはかぎらない。むしろ、失敗の原因を一つずつつぶしておくことが、本番での成功につながる。失敗は、自分の弱点がどこにあるかを教えてくれる、いわば「地図」のようなものだからである。",
+        q:"この文章で、筆者は「失敗」をどのようなものだと述べていますか。",
+        c:["自分の弱点を教えてくれる地図のようなもの","本番の失敗を予告するもの","避けるべき恥ずかしいもの","成功とは関係のないもの"], a:0,
+        good:"最後の文に「失敗は、自分の弱点がどこにあるかを教えてくれる、いわば『地図』のようなもの」と書かれています。",
+        bad:"「本番でも失敗するとはかぎらない」とあるので予告ではありません。「恥ずかしい」「無関係」は書かれていません。",
+        base:"読解の答えは本文の中にあります。「いわば〜のようなもの」「つまり」の後は、筆者の考えがまとまっていることが多いです。" },
+      { s:"ja", f:"読解", p:"　時間を上手に使う人は、やるべきことを先に済ませてしまう。反対に、「あとでやろう」と先延ばしにすると、気にかかることが頭の中に残り続け、結局ほかのことにも集中できなくなる。まず小さなことから片付ける。それが、一日を気持ちよく過ごすコツである。",
+        q:"この文章で筆者が勧めている、一日を気持ちよく過ごすコツは何ですか。",
+        c:["まず小さなことから片付けること","難しいことから先に手をつけること","やるべきことを紙に書いて眺めること","休む時間を先に決めること"], a:0,
+        good:"「まず小さなことから片付ける。それが、一日を気持ちよく過ごすコツである」と書かれています。",
+        bad:"「難しいことから」は本文と反対です。書き出すこと・休むことには触れられていません。",
+        base:"「それが〜である」の「それ」が指す内容を、直前の文から探すのが読解のコツです。" }
+      );
+
+      /* ================= 算数 ================= */
+      BANK.push(
+      { s:"ma", f:"分数の計算", q:"1/2 ＋ 1/3 を計算しなさい。",
+        c:["5/6","2/5","1/6","5/5"], a:0,
+        good:"通分します。1/2 = 3/6、1/3 = 2/6 なので、3/6 ＋ 2/6 = 5/6 です。",
+        bad:"2/5 は分子どうし・分母どうしをそのまま足した答えです。分数の足し算は、分母をそろえてから分子を足します。",
+        base:"分数の足し算・引き算は「通分（分母をそろえる）」が第一歩。分母どうしを足してはいけません。中学校の数学でも毎日使います。" },
+      { s:"ma", f:"分数の計算", q:"3/4 − 1/6 を計算しなさい。",
+        c:["7/12","2/2","1/2","8/12"], a:0,
+        good:"分母を12にそろえます。3/4 = 9/12、1/6 = 2/12 なので、9/12 − 2/12 = 7/12 です。",
+        bad:"1/2 は約分の途中で間違えた答え、8/12 は引き算の計算ミスです（約分もできていません）。",
+        base:"通分したら、分子だけを引き算します。最後に約分できるか必ず確かめましょう。" },
+      { s:"ma", f:"分数の計算", q:"2/3 × 3/5 を計算しなさい。",
+        c:["2/5","5/8","6/8","1/5"], a:0,
+        good:"分子どうし・分母どうしをかけます。2×3=6、3×5=15 で 6/15。3で約分して 2/5 です。途中で約分すると、3どうしが消えて 2/5 と速く出せます。",
+        bad:"5/8 は足し算と混同した答えです。かけ算では通分はしません。",
+        base:"分数のかけ算は「分子×分子、分母×分母」。計算の途中で約分すると数が小さくなって楽になります。" },
+      { s:"ma", f:"分数の計算", q:"4/5 ÷ 2/3 を計算しなさい。",
+        c:["1と1/5","8/15","6/15","2/3"], a:0,
+        good:"割り算は、割る数の逆数（3/2）をかけます。4/5 × 3/2 = 12/10 = 6/5 = 1と1/5 です。",
+        bad:"8/15 は逆数にせずそのままかけた答えです。",
+        base:"分数の割り算は「割る数をひっくり返してかける」。なぜそうなるかは中学校でもう一度習いますが、手順は今のうちに完璧にしましょう。" },
+      { s:"ma", f:"割合", q:"200人の20％は何人ですか。",
+        c:["40人","20人","100人","4人"], a:0,
+        good:"20％は 0.2 のことです。200 × 0.2 = 40人 です。",
+        bad:"20人 は％の数字をそのまま使った答えです。％は小数（÷100）に直してからかけます。",
+        base:"割合の問題は「もとにする量 × 割合」。％は100で割って小数に直すのが約束です。中学校の数学・理科でも割合は頻出です。" },
+      { s:"ma", f:"割合", q:"定価1000円の品物を30％引きで買いました。代金はいくらですか。",
+        c:["700円","300円","1300円","970円"], a:0,
+        good:"30％引きは「70％を払う」という意味です。1000 × 0.7 = 700円 です。",
+        bad:"300円 は値引きされる金額（割引額）です。代金は定価から引いた残りです。",
+        base:"「○％引き」は「(100−○)％を払う」。割引額と代金を混同しないようにしましょう。" },
+      { s:"ma", f:"割合", q:"40人のクラスで、12人が電車通学です。電車通学の割合は全体の何％ですか。",
+        c:["30％","12％","40％","28％"], a:0,
+        good:"割合 = 比べる量 ÷ もとにする量 = 12 ÷ 40 = 0.3。％に直すと 30％ です。",
+        bad:"12％ は比べる量の数字をそのまま％にした答えです。割合は割り算で求めます。",
+        base:"割合の公式は「比べる量 ÷ もとにする量」。小数で出たら、％は×100、歩合（割）は×10で直します。" },
+      { s:"ma", f:"比", q:"比 6：9 を最も簡単な整数の比にしなさい。",
+        c:["2：3","3：2","6：9 のまま","1：3"], a:0,
+        good:"両方を最大公約数の3で割ります。6÷3=2、9÷3=3 で 2：3 です。",
+        bad:"3：2 は前後を逆にした答えです。比は順番が大切です。",
+        base:"比を簡単にする = 両方を同じ数で割る。分数の約分と同じ考え方で、中学校の相似や割合につながります。" },
+      { s:"ma", f:"比", q:"砂糖と水の重さの比が 2：5 で、砂糖が40gのとき、水は何gですか。",
+        c:["100g","25g","70g","16g"], a:0,
+        good:"砂糖は比の2が40gなので、1あたりは20g。水は 5 × 20 = 100g です。",
+        bad:"70g は 40＋30 のような足し算で考えた答えです。比は「何倍か」で考えます。",
+        base:"比の問題は「比の1あたりの量」を求めるのが近道。全体をそろえて考える習慣が中学校で効きます。" },
+      { s:"ma", f:"速さ", q:"120kmの道のりを2時間で進みました。速さは時速何kmですか。",
+        c:["時速60km","時速120km","時速240km","時速2km"], a:0,
+        good:"速さ = 道のり ÷ 時間 = 120 ÷ 2 = 時速60km です。",
+        bad:"時速240km はかけ算をした答えです。「時速○km」は「1時間で○km進む速さ」です。",
+        base:"速さの公式は3つだけ。「道のり＝速さ×時間」「速さ＝道のり÷時間」「時間＝道のり÷速さ」。単位をそろえることも大切です。" },
+      { s:"ma", f:"速さ", q:"時速4kmで歩く人が、12km進むのに何時間かかりますか。",
+        c:["3時間","48時間","8時間","16時間"], a:0,
+        good:"時間 = 道のり ÷ 速さ = 12 ÷ 4 = 3時間 です。",
+        bad:"48時間 はかけ算をした答えです。求めるものが「時間」かどうかを最初に確かめましょう。",
+        base:"速さの問題は、まず「道のり・速さ・時間のどれを求めるか」を確認してから公式を選びます。" },
+      { s:"ma", f:"円", q:"半径3cmの円の面積を求めなさい。（円周率は3.14とします）",
+        c:["28.26cm²","18.84cm²","9.42cm²","28.26cm"], a:0,
+        good:"面積 = 半径 × 半径 × 円周率 = 3 × 3 × 3.14 = 28.26cm² です。",
+        bad:"18.84 は周の長さ（直径×円周率）の計算です。面積と周の長さの公式を取り違えないように。単位も cm² です。",
+        base:"円の面積は πr²、周の長さは 2πr（直径×3.14）。この2つの使い分けは中学校でも続きます。" },
+      { s:"ma", f:"円", q:"直径10cmの円の周の長さを求めなさい。（円周率は3.14とします）",
+        c:["31.4cm","78.5cm","15.7cm","314cm"], a:0,
+        good:"周の長さ = 直径 × 円周率 = 10 × 3.14 = 31.4cm です。",
+        bad:"78.5 は半径5cmで面積を計算した答えです（5×5×3.14）。聞かれているのは周の長さです。",
+        base:"問題文の「面積」か「周の長さ」かに下線を引く習慣をつけると、公式の取り違えが減ります。" },
+      { s:"ma", f:"体積", q:"底面積が20cm²、高さが5cmの角柱の体積を求めなさい。",
+        c:["100cm³","25cm³","40cm³","100cm²"], a:0,
+        good:"角柱の体積 = 底面積 × 高さ = 20 × 5 = 100cm³ です。",
+        bad:"25 は足し算をした答えです。体積の単位は cm³（立方センチメートル）です。",
+        base:"柱体の体積はすべて「底面積×高さ」。三角柱でも円柱でも同じ考え方です。" },
+      { s:"ma", f:"平均", q:"3, 5, 7, 9 の4つの数の平均を求めなさい。",
+        c:["6","7","5","24"], a:0,
+        good:"合計は 3＋5＋7＋9 = 24。24 ÷ 4 = 6 です。",
+        bad:"24 は合計のままです。平均は個数で割ります。7 は真ん中2つのうち大きい方で、中央値とも違います。",
+        base:"平均 = 合計 ÷ 個数。「ならす」という意味で、全部を同じ大きさに分け直した値です。" },
+      { s:"ma", f:"比例と反比例", q:"y は x に比例し、y = 3x と表せます。x = 4 のとき、y はいくつですか。",
+        c:["12","7","34","1.33"], a:0,
+        good:"x = 4 を式に代入して、y = 3 × 4 = 12 です。",
+        bad:"7 は 3＋4 と足し算をした答えです。比例の式ではかけ算をします。",
+        base:"比例は y = （決まった数）× x の形で表せます。値を聞かれたら代入するだけ、が第一歩です。中学校の一次関数につながります。" },
+      { s:"ma", f:"比例と反比例", q:"y は x に反比例し、x × y = 12 が成り立ちます。x = 3 のとき、y はいくつですか。",
+        c:["4","9","36","15"], a:0,
+        good:"反比例は x × y が一定です。3 × y = 12 なので、y = 12 ÷ 3 = 4 です。",
+        bad:"9 は比例（y = 3x）と混同した答えです。反比例では x が増えると y は減ります。",
+        base:"比例は y ÷ x が一定、反比例は x × y が一定。式の形で区別しましょう。" },
+      { s:"ma", f:"文字と式", q:"x = 5 のとき、3x ＋ 2 の値を求めなさい。",
+        c:["17","10","25","52"], a:0,
+        good:"x に 5 を代入します。3 × 5 ＋ 2 = 15 ＋ 2 = 17 です。",
+        bad:"10 は 3＋5＋2 のようにかけ算をし忘れた答えです。3x は「3 × x」の意味です。",
+        base:"文字の式では、文字と数の間の「×」を省略します。3x は 3×x。代入するときは × を復活させて計算します。中学校数学の出発点です。" },
+      { s:"ma", f:"対称な図形", q:"正方形には、線対称の軸が何本ありますか。",
+        c:["4本","2本","1本","8本"], a:0,
+        good:"正方形の軸は、向かい合う辺の中点を結ぶ2本と、対角線の2本で、全部で4本です。",
+        bad:"2本 は長方形の軸の数です。正方形は対角線でも折り返せます。",
+        base:"線対称は「折るとぴったり重なる」図形。軸の数は、実際に折る場面を思い浮かべて数えましょう。" },
+      { s:"ma", f:"場合の数", q:"A、B、Cの3人から2人の代表を選ぶ組み合わせは何通りですか。",
+        c:["3通り","6通り","2通り","9通り"], a:0,
+        good:"組み合わせは（A,B）（A,C）（B,C）の3通りです。順番は考えません。",
+        bad:"6通り は順番まで数えた「並べ方」の答えです。（A,B）と（B,A）は同じ組み合わせとして1通りです。",
+        base:"「選ぶ」だけなら組み合わせ、「並べる・順番が大事」なら並べ方。問題文の言葉で区別しましょう。" }
+      );
+
+      /* ================= 理科（小学校の復習） ================= */
+      BANK.push(
+      { s:"sc", f:"植物・光合成", q:"植物が光合成をするために必要なものの組み合わせとして正しいものはどれですか。",
+        c:["光・水・二酸化炭素","光・酸素・土","暗闇・水・酸素","光・窒素・砂"], a:0,
+        good:"光合成は、光のエネルギーを使って、水と二酸化炭素から養分（デンプン）を作り、酸素を出すはたらきです。",
+        bad:"酸素は光合成で「作られるもの」です。暗闇では光合成はできません。",
+        base:"光合成の材料は「水＋二酸化炭素」、できるものは「養分＋酸素」。材料と結果を逆にしないことがポイントです。" },
+      { s:"sc", f:"植物・蒸散", q:"植物の葉から水が水蒸気になって出ていくはたらきを何といいますか。",
+        c:["蒸散","光合成","呼吸","蒸発だけの現象"], a:0,
+        good:"根から吸い上げた水が、主に葉の気孔から水蒸気として出ていくはたらきが蒸散です。",
+        bad:"光合成は養分を作るはたらき、呼吸は酸素を取り入れるはたらきです。蒸発は水面などから水が気体になる現象の名前です。",
+        base:"蒸散には、根からの水の吸い上げを助け、葉の温度が上がりすぎるのを防ぐ役割もあります。" },
+      { s:"sc", f:"昆虫の育ち方", q:"チョウのように、幼虫→さなぎ→成虫と育つ昆虫の育ち方を何といいますか。",
+        c:["完全変態","不完全変態","脱皮といわない","変態しない育ち方"], a:0,
+        good:"さなぎの時期がある育ち方が完全変態です。チョウ、カブトムシ、ハチなどが当てはまります。",
+        bad:"不完全変態は、さなぎにならず幼虫が成虫に似た姿で育つ方法で、バッタやセミ、トンボなどです。",
+        base:"さなぎがある＝完全変態、さなぎがない＝不完全変態。この区別がポイントです。" },
+      { s:"sc", f:"磁石", q:"磁石について、正しいものはどれですか。",
+        c:["N極とS極は引き合い、同じ極どうしは退け合う","N極どうしが引き合う","磁石は鉄を引きつけない","極がなくても磁石になる"], a:0,
+        good:"磁石は、違う極（N極とS極）が引き合い、同じ極どうしが退け合います。鉄を引きつける力もあります。",
+        bad:"同じ極どうしは引き合いません。磁石には必ずN極とS極があります。",
+        base:"磁石の力は目に見えませんが、方位磁針（N極が北を指す）などに利用されています。" },
+      { s:"sc", f:"電気の通り道", q:"乾電池2個を直列につなぐと、豆電球の明るさは、電池1個のときと比べてどうなりますか。",
+        c:["明るくなる","暗くなる","変わらない","消える"], a:0,
+        good:"直列に電池を増やすと、電流が強くなって豆電球は明るくなります。",
+        bad:"並列につないだ場合は明るさはほぼ変わりません（長持ちします）。直列と並列の違いを区別しましょう。",
+        base:"直列＝明るさが増す、並列＝明るさは同じで長持ち。回路のつなぎ方で性質が変わります。" },
+      { s:"sc", f:"電気の通り道", q:"豆電球2個を並列につないだ回路について、正しいものはどれですか。",
+        c:["1個が切れても、もう1個はついたままになる","両方とも必ず消える","電池がすぐになくなる","明るさが2倍になる"], a:0,
+        good:"並列は通り道が2つに分かれているので、1個が切れてももう1つの道はつながったままです。",
+        bad:"直列では1個が切れると回路全体が切れて両方消えます。並列との違いです。",
+        base:"家の電気配線が並列なのは、1つの器具を切っても他が使えるようにするためです。" },
+      { s:"sc", f:"水の変化", q:"洗濯物が乾くとき、水が水蒸気になる変化を何といいますか。",
+        c:["蒸発","凝固","融解","沸騰"], a:0,
+        good:"液体の表面から気体になる変化が蒸発です。",
+        bad:"凝固は液体→固体（凍る）、融解は固体→液体（溶ける）、沸騰は液体の内部からも激しく気体になる現象です。",
+        base:"水の三つの姿（氷・水・水蒸気）と、変化の名前をセットで覚えましょう。" },
+      { s:"sc", f:"燃焼", q:"ものが燃えるために必要な3つの条件として正しいものはどれですか。",
+        c:["燃えるもの・酸素・発火する温度","燃えるもの・水・光","酸素・水・風","燃えるもの・二酸化炭素・熱"], a:0,
+        good:"燃焼には、燃えるもの、酸素（空気）、発火点以上の温度の3つが必要です。1つでも欠けると燃えません。",
+        bad:"水は火を消す側です。二酸化炭素も燃焼を止めるはたらきをします。",
+        base:"消火は、この3条件のどれかを取り除くことです。水をかける＝温度を下げる、ふたをする＝酸素を断つ、です。" },
+      { s:"sc", f:"気体", q:"二酸化炭素を確かめる方法として正しいものはどれですか。",
+        c:["石灰水が白くにごる","火が激しく燃える","音を立てて燃える","青い色になる"], a:0,
+        good:"二酸化炭素を石灰水に通すと、石灰水が白くにごります。これが二酸化炭素の確かめ方です。",
+        bad:"火が激しく燃えるのは酸素、音を立てて燃えるのは水素の性質です。",
+        base:"気体の確かめ方はセットで覚えます。酸素＝燃えるのを助ける、水素＝音を立てて燃える、二酸化炭素＝石灰水を白くにごらせる。" },
+      { s:"sc", f:"水溶液の性質", q:"青色リトマス紙を赤色に変える水溶液の性質はどれですか。",
+        c:["酸性","アルカリ性","中性","甘い性質"], a:0,
+        good:"酸性の水溶液は、青色リトマス紙を赤色に変えます。",
+        bad:"アルカリ性は赤色リトマス紙を青色に変えます。中性ではどちらの紙の色も変わりません。",
+        base:"リトマス紙は「青→赤が酸性、赤→青がアルカリ性」。変化の向きをセットで覚えましょう。" },
+      { s:"sc", f:"水溶液の性質", q:"フェノールフタレイン溶液が赤色になる水溶液はどれですか。",
+        c:["アルカリ性の水溶液","酸性の水溶液","中性の水溶液","すべての水溶液"], a:0,
+        good:"フェノールフタレイン溶液は、アルカリ性のときだけ赤色（濃いピンク色）になります。酸性・中性では無色です。",
+        bad:"酸性や中性では色は変わりません（無色のままです）。",
+        base:"指示薬ごとに色の変化が違います。リトマス紙、BTB溶液、フェノールフタレイン溶液、紫キャベツ液を整理して覚えましょう。" },
+      { s:"sc", f:"てこ", q:"てこを使って重いものを小さい力で持ち上げるには、どうするとよいですか。",
+        c:["支点から力点までの距離を長くする","支点から作用点までの距離を長くする","力点を支点に近づける","棒を短くする"], a:0,
+        good:"支点から力点が遠いほど、小さい力で持ち上げられます。逆に、支点から作用点（ものに力がはたらく点）は近い方が有利です。",
+        bad:"作用点が支点から遠いと、かえって大きな力が必要になります。",
+        base:"てこの3点は支点・力点・作用点。「力点を遠く、作用点を近く」が小さい力のコツです。はさみや栓抜きもてこの利用です。" },
+      { s:"sc", f:"振り子", q:"振り子の1往復にかかる時間（周期）が決まるのは、何によってですか。",
+        c:["ひも（糸）の長さ","おもりの重さ","振れ幅の大きさ","おもりの色"], a:0,
+        good:"実験で確かめた通り、周期は糸の長さだけで決まります。糸が長いほど周期は長くなります。",
+        bad:"おもりの重さや振れ幅を変えても、周期は変わりません。これは実験結果として覚えましょう。",
+        base:"振り子時計はこの性質を利用しています。「条件を1つだけ変えて比べる」実験の考え方も大切な基礎です。" },
+      { s:"sc", f:"人体・消化と吸収", q:"消化された養分が主に吸収される器官はどれですか。",
+        c:["小腸","胃","大腸","食道"], a:0,
+        good:"小腸の壁にある柔毛（じゅうもう）から、養分が血液中に吸収されます。",
+        bad:"胃は食べ物をドロドロにする場所、大腸は主に水分を吸収する場所、食道は食べ物の通り道です。",
+        base:"消化の流れは 口→食道→胃→小腸→大腸。「吸収の主役は小腸」と覚えましょう。" },
+      { s:"sc", f:"人体・血液の循環", q:"心臓のはたらきとして正しいものはどれですか。",
+        c:["血液を全身に送り出すポンプのはたらき","食べ物を消化する","酸素と二酸化炭素を交換する","養分を作る"], a:0,
+        good:"心臓は縮んだりゆるんだりして、血液を全身に送り出すポンプの役割をしています。",
+        bad:"消化は胃や小腸、ガス交換は肺のはたらきです。器官ごとの役割を区別しましょう。",
+        base:"心臓＝血液のポンプ、肺＝酸素と二酸化炭素の交換。脈拍は心臓の拍動が伝わったものです。" },
+      { s:"sc", f:"人体・呼吸", q:"人が呼吸で取り入れて、血液によって全身に運ばれる気体はどれですか。",
+        c:["酸素","二酸化炭素","窒素","水蒸気"], a:0,
+        good:"呼吸で取り入れた酸素は、肺から血液に入り、全身の細胞へ運ばれます。いらなくなった二酸化炭素は肺から出されます。",
+        bad:"二酸化炭素は体から出す側の気体です。窒素は空気に一番多く含まれますが、呼吸では主に使われません。",
+        base:"呼吸と血液の循環はセットです。酸素を運ぶのが血液の大切な仕事の1つです。" },
+      { s:"sc", f:"月と太陽", q:"月が光って見える理由として正しいものはどれですか。",
+        c:["太陽の光を反射しているから","月が自分で光を出しているから","地球の光を集めているから","星の光を集めているから"], a:0,
+        good:"月は自分では光らず、太陽の光を反射して光って見えます。太陽・地球・月の位置関係で、満月や三日月に見え方が変わります。",
+        bad:"月が自分で光を出すわけではありません。光っている部分は太陽の光が当たっている部分です。",
+        base:"月の満ち欠けは「太陽の光の当たり方」と「地球から見る向き」で決まります。" },
+      { s:"sc", f:"星の動き", q:"北の空で、ほとんど位置が変わらず、方角を調べる目印になる星はどれですか。",
+        c:["北極星","シリウス","金星","火星"], a:0,
+        good:"北極星は地球の自転軸の延長線上にあるため、ほとんど動いて見えず、北の方角の目印になります。",
+        bad:"他の星は、地球の自転によって東から西へ動いて見えます。金星・火星は惑星で、時期によって位置が変わります。",
+        base:"星は1時間に約15度、東から西へ動いて見えます。動かない北極星が特別な目印です。" },
+      { s:"sc", f:"大地の変化", q:"地層を作る粒の大きさの順番として、大きいものから正しく並んでいるものはどれですか。",
+        c:["れき → 砂 → 泥","泥 → 砂 → れき","砂 → れき → 泥","れき → 泥 → 砂"], a:0,
+        good:"粒の大きさは れき（2mm以上）→ 砂 → 泥（最も細かい）の順です。川の流れが緩やかな場所ほど細かい粒が積もります。",
+        bad:"泥が一番細かく、れきが一番大きい粒です。順番を取り違えないようにしましょう。",
+        base:"地層は、流水のはたらき（侵食・運搬・堆積）でできます。粒の大きさと積もる場所の関係がポイントです。" },
+      { s:"sc", f:"火山", q:"地下にある、高温でドロドロに溶けた岩石の物質を何といいますか。",
+        c:["マグマ","溶岩だけの名前","火山灰","温泉"], a:0,
+        good:"地下にある溶けた岩石がマグマで、地表に噴き出すと溶岩と呼ばれます。",
+        bad:"火山灰は噴火で吹き上げられる細かい粒、温泉は地熱で温められた地下水です。",
+        base:"火山の噴火はマグマの活動によるものです。噴出物には溶岩・火山灰・軽石などがあります。" },
+      { s:"sc", f:"流水のはたらき", q:"川の上流で特に強いはたらきはどれですか。",
+        c:["大地を削る侵食","粒を積もらせる堆積","流れが止まること","海水が混ざること"], a:0,
+        good:"上流は流れが速いため、川底や岸を削る侵食のはたらきが強く、V字谷ができます。",
+        bad:"堆積が主になるのは、流れが緩やかな下流や河口です。",
+        base:"川のはたらきは 侵食・運搬・堆積 の3つ。場所（上流・中流・下流）によって主役が変わります。" },
+      { s:"sc", f:"ものの溶け方", q:"食塩水を蒸発皿に入れて加熱し、水を蒸発させるとどうなりますか。",
+        c:["食塩が白い粒として残る","何も残らない","食塩も一緒に消える","水だけが残る"], a:0,
+        good:"溶けていた食塩は蒸発しないので、水がなくなると白い粒として残ります。これが「溶けていたものは消えたわけではない」証拠です。",
+        bad:"食塩が水と一緒に蒸発することはありません。",
+        base:"溶けたものを取り出す方法は「蒸発させる」か「冷やして結晶にする」。ミョウバンは冷やす方法向き、食塩は蒸発させる方法向きです。" }
+      );
+
+      /* ================= 社会（小学校の復習） ================= */
+      BANK.push(
+      { s:"so", f:"歴史・縄文と弥生", q:"縄文時代の人々の暮らしの様子として正しいものはどれですか。",
+        c:["土器を作り、貝塚に貝殻などを捨てていた","米作りをして金属の道具を使った","大きな古墳を作った","文字で記録を残した"], a:0,
+        good:"縄文時代は、縄目の模様の土器や貝塚が特徴です。狩りや採集をして暮らしていました。",
+        bad:"米作りと金属（青銅・鉄）は弥生時代から、古墳は古墳時代のものです。",
+        base:"時代の特徴は「代表物」で覚えます。縄文＝土器と貝塚、弥生＝稲作と金属、古墳＝はにわ、と整理しましょう。" },
+      { s:"so", f:"歴史・縄文と弥生", q:"弥生時代に大陸から伝わった、暮らしを大きく変えた技術はどれですか。",
+        c:["稲作（米作り）","火薬の製造","印刷の技術","自動車の製造"], a:0,
+        good:"弥生時代には稲作が伝わり、人々は水田で米を作るようになりました。金属の道具も使われ始め、村や国の争いも生まれました。",
+        bad:"火薬・印刷・自動車は、はるかに後の時代の技術です。",
+        base:"稲作の伝来は、食料の蓄えと身分の差を生み、日本の歴史の大きな転換点です。" },
+      { s:"so", f:"歴史・古墳と飛鳥", q:"聖徳太子が行ったこととして正しいものはどれですか。",
+        c:["冠位十二階や十七条の憲法を定めた","江戸幕府を開いた","平城京に都を移した","ペリーと交渉した"], a:0,
+        good:"聖徳太子は推古天皇のもとで、冠位十二階や十七条の憲法を定め、天皇中心の政治を目指しました。遣隋使を送ったことでも知られます。",
+        bad:"江戸幕府は徳川家康、平城京への遷都は聖徳太子より後の時代、ペリー来航への対応は江戸時代末期の話です。",
+        base:"聖徳太子＝冠位十二階・十七条の憲法・遣隋使。人物と業績をセットで覚えましょう。" },
+      { s:"so", f:"歴史・奈良", q:"奈良の大仏（東大寺の大仏）を作らせた天皇は誰ですか。",
+        c:["聖武天皇","聖徳太子","桓武天皇","後醍醐天皇"], a:0,
+        good:"聖武天皇が、国の平和を願って東大寺の大仏を作らせました。都は奈良（平城京）でした。",
+        bad:"聖徳太子は飛鳥時代の人物、桓武天皇は平安京への遷都を行った天皇です。",
+        base:"奈良時代のキーワードは平城京・東大寺の大仏・正倉院です。" },
+      { s:"so", f:"歴史・平安", q:"平安時代に生まれた、日本独自の文化の例として正しいものはどれですか。",
+        c:["かな文字を使った文学（源氏物語など）","大仏の建立","古墳の造営","鎖国の実施"], a:0,
+        good:"平安時代には、かな文字が発達し、紫式部の「源氏物語」や清少納言の「枕草子」など、国風文化の作品が生まれました。",
+        bad:"大仏は奈良時代、古墳は古墳時代、鎖国は江戸時代のことです。",
+        base:"時代と文化の組み合わせは頻出です。平安＝かな文字と国風文化、と押さえましょう。" },
+      { s:"so", f:"歴史・鎌倉", q:"鎌倉幕府を開いた人物は誰ですか。",
+        c:["源頼朝","足利義満","織田信長","平清盛"], a:0,
+        good:"源頼朝が鎌倉に幕府を開き、武士の政治が始まりました。",
+        bad:"足利義満は室町幕府の将軍、織田信長は戦国時代の武将、平清盛は武士で初めて政治の実権を握りましたが幕府は開いていません。",
+        base:"幕府を開いた人物は3人だけ。頼朝（鎌倉）・尊氏（室町）・家康（江戸）の順に覚えましょう。" },
+      { s:"so", f:"歴史・室町", q:"金閣（鹿苑寺）を建てた室町幕府の将軍は誰ですか。",
+        c:["足利義満","足利義政","源頼朝","徳川家光"], a:0,
+        good:"金閣は3代将軍の足利義満が建てました。銀閣は8代将軍の足利義政です。",
+        bad:"義政は銀閣の方です。金閣と銀閣のペアで間違えやすいので注意しましょう。",
+        base:"金閣＝義満、銀閣＝義政。建物の名前と人物をセットで覚えるのがコツです。" },
+      { s:"so", f:"歴史・戦国と安土桃山", q:"織田信長について正しいものはどれですか。",
+        c:["楽市・楽座を行い、長篠の戦いで鉄砲隊を活用した","江戸幕府を開いた","太閤検地を行った","鎖国を完成させた"], a:0,
+        good:"織田信長は楽市・楽座で商工業を活発にし、長篠の戦いでは鉄砲を効果的に使いました。本能寺の変で倒れました。",
+        bad:"江戸幕府は徳川家康、刀狩は豊臣秀吉、鎖国の完成は徳川家光の時代です。",
+        base:"戦国から江戸は 信長→秀吉→家康 の順番と、それぞれの代表的な政策を整理しましょう。" },
+      { s:"so", f:"歴史・戦国と安土桃山", q:"豊臣秀吉が行った政策として正しいものはどれですか。",
+        c:["太閤検地と刀狩","参勤交代","金閣を建てたこと","大政奉還"], a:0,
+        good:"秀吉は太閤検地で田畑の面積と収穫量を調べ、刀狩で農民から武器を取り上げ、身分の区別を進めました。",
+        bad:"参勤交代は江戸幕府の制度、金閣を建てたのは室町幕府の足利義満、大政奉還は幕末の出来事です。",
+        base:"秀吉＝検地・刀狩・全国統一（1590年）。信長との違いを押さえましょう。" },
+      { s:"so", f:"歴史・江戸", q:"1603年に江戸幕府を開いた人物は誰ですか。",
+        c:["徳川家康","徳川家光","豊臣秀吉","源頼朝"], a:0,
+        good:"徳川家康が関ヶ原の戦いに勝ち、1603年に征夷大将軍になって江戸幕府を開きました。幕府は260年以上続きました。",
+        bad:"家光は3代将軍で参勤交代を制度化した人物です。秀吉は幕府を開く前に亡くなっています。",
+        base:"家康＝江戸幕府（1603年）。年号と人物はセットで覚えましょう。" },
+      { s:"so", f:"歴史・江戸", q:"江戸時代の参勤交代の説明として正しいものはどれですか。",
+        c:["大名が1年おきに江戸と自分の領地を行き来する制度","農民が交代で城を守る制度","将軍が全国を回る制度","商人が江戸に集まる制度"], a:0,
+        good:"参勤交代は、大名に大きな費用を負担させ、力を弱めるための制度でした。妻子は江戸に住まわされました。",
+        bad:"対象は大名です。農民や商人の制度ではありません。",
+        base:"江戸幕府の大名コントロール策として、参勤交代と武家諸法度はセットで覚えましょう。" },
+      { s:"so", f:"歴史・江戸", q:"江戸時代の鎖国のもとで、外国との貿易が許されていた港と相手国の組み合わせとして正しいものはどれですか。",
+        c:["長崎 ― オランダと中国","横浜 ― アメリカ","神戸 ― イギリス","浦賀 ― ロシア"], a:0,
+        good:"鎖国のもとでは、長崎でオランダと中国との貿易だけが許されていました。",
+        bad:"横浜や神戸の開港は、幕末に開国した後のことです。",
+        base:"鎖国＝外国との交流を制限。例外は長崎（オランダ・中国）、対馬（朝鮮）、薩摩（琉球）、松前（アイヌ）です。" },
+      { s:"so", f:"歴史・幕末と明治", q:"1853年に浦賀へ来航し、日本に開国を求めたアメリカの人物は誰ですか。",
+        c:["ペリー","ハリス","ザビエル","伊能忠敬"], a:0,
+        good:"ペリーが黒船を率いて浦賀に来航し、翌年に日米和親条約が結ばれて日本は開国しました。",
+        bad:"ハリスはその後の駐日総領事、ザビエルは戦国時代にキリスト教を伝えた宣教師、伊能忠敬は日本地図を作った人物です。",
+        base:"ペリー来航（1853年）は幕末の始まりの合図。時代の流れの中で位置づけて覚えましょう。" },
+      { s:"so", f:"歴史・幕末と明治", q:"明治時代の改革として正しいものはどれですか。",
+        c:["廃藩置県を行い、藩を県に改めた","参勤交代を始めた","鎖国を始めた","検地を行った"], a:0,
+        good:"明治政府は廃藩置県を行い、中央集権の国づくりを進めました。学制・徴兵制・地租改正なども行われました。",
+        bad:"参勤交代と鎖国は江戸時代、検地は安土桃山時代（秀吉）の政策です。",
+        base:"明治の改革は「江戸時代の制度をやめて近代国家を作る」方向。江戸の制度と取り違えないようにしましょう。" },
+      { s:"so", f:"公民・憲法と政治", q:"日本国憲法の三つの基本原則に含まれるものはどれですか。",
+        c:["国民主権","富国強兵","王権神授説","鎖国主義"], a:0,
+        good:"日本国憲法の基本原則は、国民主権・基本的人権の尊重・平和主義の3つです。",
+        bad:"富国強兵は明治時代のスローガンで、憲法の原則ではありません。",
+        base:"憲法の三原則はそのまま暗記しましょう。国民主権＝国の政治の決定権は国民にある、という意味です。" },
+      { s:"so", f:"公民・憲法と政治", q:"国の法律を作る機関はどれですか。",
+        c:["国会","内閣","裁判所","都道府県庁"], a:0,
+        good:"法律を作るのは国会の仕事です（立法）。国会は衆議院と参議院からなります。",
+        bad:"内閣は法律に基づいて政治を行う行政、裁判所は法律に基づいて裁く司法を担当します。",
+        base:"立法＝国会、行政＝内閣、司法＝裁判所。この三権分立の対応は中学校でもそのまま出ます。" },
+      { s:"so", f:"地理（小5の復習）", q:"日本で最も長い川はどれですか。",
+        c:["信濃川","利根川","石狩川","木曽川"], a:0,
+        good:"信濃川が約367kmで日本最長です。長野県では千曲川と呼ばれます。",
+        bad:"利根川は流域面積（水を集める範囲）が日本一で、長さは2位です。「長さ」と「流域面積」を区別しましょう。",
+        base:"日本一はペアで覚えます。長さ1位＝信濃川、流域面積1位＝利根川、湖の面積1位＝琵琶湖です。" },
+      { s:"so", f:"地理（小5の復習）", q:"日本の太平洋側の気候の特徴として正しいものはどれですか。",
+        c:["冬は乾燥した晴れの日が多い","冬に雪がとても多い","一年中雨が多い","一年中雪が積もっている"], a:0,
+        good:"太平洋側は、冬に乾いた季節風が吹くため、晴れて乾燥した日が多くなります。夏は雨が多くなります。",
+        bad:"冬に雪が多いのは日本海側の気候です。山地をはさんで反対の特徴になります。",
+        base:"日本の気候は「季節風と山地」で説明できます。太平洋側と日本海側の冬の違いがポイントです。" },
+      { s:"so", f:"地理（小5の復習）", q:"日本の工業が特に盛んな、太平洋側に帯のように広がる地域を何といいますか。",
+        c:["太平洋ベルト","シルクロード","北極圏","中央高地"], a:0,
+        good:"京浜・中京・阪神・瀬戸内・北九州などの工業地帯が帯状に連なる地域を太平洋ベルトといいます。",
+        bad:"シルクロードは中国とヨーロッパを結んだ交易路の名前です。",
+        base:"工業地帯の位置と名前（京浜・中京・阪神・北九州）は、地図とセットで覚えましょう。" }
+      );
+
+      /* ================= 英語（小学校の外国語科：単語と簡単な文） ================= */
+      // 小学校で習う単語と、短い文の意味・会話の受け答えが中心。英文には日本語の意味を併記する。
+      BANK.push(
+      { s:"en", f:"単語・曜日", q:"「水曜日」を英語で言うとどれですか。",
+        c:["Wednesday","Tuesday","Thursday","Monday"], a:0,
+        good:"水曜日は Wednesday です。つづりが長いので、書いて覚えましょう。",
+        bad:"Tuesday は火曜日、Thursday は木曜日、Monday は月曜日です。Tuesday と Thursday は特に間違えやすいペアです。",
+        base:"曜日は Monday（月）Tuesday（火）Wednesday（水）Thursday（木）Friday（金）Saturday（土）Sunday（日）の順に、歌のように覚えましょう。" },
+      { s:"en", f:"単語・月", q:"「1月」を英語で言うとどれですか。",
+        c:["January","June","July","December"], a:0,
+        good:"1月は January です。",
+        bad:"June は6月、July は7月、December は12月です。June と July はつづりも発音も似ているので注意しましょう。",
+        base:"月は January から December まで順番に覚えます。誕生日の言い方（My birthday is 〜）と結びつけると覚えやすくなります。" },
+      { s:"en", f:"単語・場所", q:"「図書館・図書室」を英語で言うとどれですか。",
+        c:["library","gym","music room","science room"], a:0,
+        good:"図書館・図書室は library です。",
+        bad:"gym は体育館、music room は音楽室、science room は理科室です。",
+        base:"学校の場所の言葉は、実際の校舎と結びつけて覚えると忘れません。" },
+      { s:"en", f:"単語・教科", q:"「算数」を英語で言うとどれですか。",
+        c:["math","science","music","social studies"], a:0,
+        good:"算数・数学は math です。",
+        bad:"science は理科、music は音楽、social studies は社会です。",
+        base:"教科の言葉は時間割と結びつけて覚えましょう。English（英語）Japanese（国語）もセットです。" },
+      { s:"en", f:"単語・数", q:"「12」を英語で言うとどれですか。",
+        c:["twelve","twenty","two","ten"], a:0,
+        good:"12 は twelve です。",
+        bad:"twenty は20、two は2、ten は10です。twelve（12）と twenty（20）は聞き間違えやすいペアです。",
+        base:"数は one から twenty まで、声に出して順番に言えるようにしましょう。" },
+      { s:"en", f:"単語・色", q:"「黄色」を英語で言うとどれですか。",
+        c:["yellow","red","blue","green"], a:0,
+        good:"黄色は yellow です。",
+        bad:"red は赤、blue は青、green は緑です。",
+        base:"色の言葉は、身の回りのものの色と結びつけて覚えましょう。" },
+      { s:"en", f:"単語・食べ物", q:"「牛乳」を英語で言うとどれですか。",
+        c:["milk","bread","egg","rice"], a:0,
+        good:"牛乳は milk です。",
+        bad:"bread はパン、egg は卵、rice はごはん（米）です。",
+        base:"食べ物の単語は、給食の献立と結びつけると覚えやすくなります。" },
+      { s:"en", f:"単語・動物", q:"bird の意味として正しいものはどれですか。",
+        c:["鳥","魚","犬","猫"], a:0,
+        good:"bird は「鳥」という意味です。",
+        bad:"魚は fish、犬は dog、猫は cat です。",
+        base:"動物の単語は、絵や写真と一緒に覚えると忘れません。" },
+      { s:"en", f:"文の意味", q:"I like soccer. の意味として正しいものはどれですか。",
+        c:["私はサッカーが好きです","私はサッカーをしています","私はサッカーを見たいです","私はサッカーが上手です"], a:0,
+        good:"like は「好き」という意味です。I like soccer. は「私はサッカーが好きです」という意味です。",
+        bad:"「しています」「見たいです」「上手です」は別の意味です。知っている単語 like（好き）から文の意味をつかみましょう。",
+        base:"英文は、知っている単語の意味を組み合わせて考えます。like＝好き、soccer＝サッカー です。" },
+      { s:"en", f:"文の意味", q:"This is my book. の意味として正しいものはどれですか。",
+        c:["これは私の本です","あれは私の本です","これはあなたの本です","これは私の机です"], a:0,
+        good:"This is 〜 は「これは〜です」、my は「私の」という意味です。This is my book. は「これは私の本です」です。",
+        bad:"「あれ」は that、「あなたの」は your、「机」は desk です。単語1つで意味が変わります。",
+        base:"this＝これ、my＝私の、book＝本。単語の意味を組み合わせると、文の意味が分かります。" },
+      { s:"en", f:"文の意味", q:"I have a dog. の意味として正しいものはどれですか。",
+        c:["私は犬を飼っています","私は犬が好きです","私は犬を見ました","私は犬と遊びたいです"], a:0,
+        good:"have は「持っている・飼っている」という意味です。I have a dog. は「私は犬を飼っています」です。",
+        bad:"「好きです」は like、「見ました」「遊びたいです」は別の意味の文です。",
+        base:"have は「持っている」という意味で、ペットの話では「飼っている」と訳します。" },
+      { s:"en", f:"文の意味", q:"I can swim. の意味として正しいものはどれですか。",
+        c:["私は泳ぐことができる","私は泳ぎたい","私は泳いだ","私は泳がなければならない"], a:0,
+        good:"can は「〜できる」という意味です。I can swim. は「私は泳ぐことができる」という意味です。",
+        bad:"「泳ぎたい」「泳いだ」「泳がなければならない」は、どれも別の意味です。can は「できる」という意味だと覚えましょう。",
+        base:"I can 〜. は、できることを伝えるときの言い方です。自分のできることを英語で言ってみましょう。" },
+      { s:"en", f:"文の意味", q:"It's sunny today. の意味として正しいものはどれですか。",
+        c:["今日は晴れです","今日は雨です","明日は晴れです","今日は暑いです"], a:0,
+        good:"sunny は「晴れ」、today は「今日」という意味です。It's sunny today. は「今日は晴れです」です。",
+        bad:"「雨」は rainy、「明日」は tomorrow です。暑い（hot）とは書かれていません。",
+        base:"天気の言葉は sunny（晴れ）rainy（雨）cloudy（曇り）snowy（雪）の4つが基本です。" },
+      { s:"en", f:"文の意味", q:"Let's play tennis. の意味として正しいものはどれですか。",
+        c:["テニスをしよう","テニスを見よう","テニスが好きです","テニスをしました"], a:0,
+        good:"Let's 〜 は「〜しよう」という意味です。Let's play tennis. は「テニスをしよう」です。",
+        bad:"「見よう」「好きです」「しました」は別の意味です。Let's は友達を誘うときの言葉です。",
+        base:"Let's play 〜. は、友達を遊びに誘うときに使う言い方です。" },
+      { s:"en", f:"文の意味", q:"I went to the park. の意味として正しいものはどれですか。",
+        c:["私は公園に行きました","私は公園に行きます","私は公園に行きたいです","私は公園で遊んでいます"], a:0,
+        good:"went は「行った」という意味の言葉です。I went to the park. は「私は公園に行きました」という意味です。",
+        bad:"「行きます」「行きたいです」「遊んでいます」は別の意味です。went＝行った、と意味で覚えましょう。",
+        base:"went（行った）のように、英語には形が大きく変わる言葉があります。意味ごとまるごと覚えましょう。" },
+      { s:"en", f:"文の意味", q:"I want to be a doctor. の意味として正しいものはどれですか。",
+        c:["私は医者になりたいです","私は医者に会いたいです","私は医者です","私は病院に行きたいです"], a:0,
+        good:"I want to be a 〜. は「私は〜になりたいです」という意味で、将来の夢を言う文です。doctor は医者です。",
+        bad:"「会いたい」「医者です」「病院に行きたい」は別の意味です。doctor（医者）という単語が手がかりです。",
+        base:"将来の夢は I want to be a 〜. で伝えます。小学校の発表でも使う文です。" },
+      { s:"en", f:"文の穴埋め", q:"I like (　　).（私は野球が好きです）",
+        c:["baseball","soccer","tennis","swimming"], a:0,
+        good:"日本語の文が「野球が好きです」なので、baseball（野球）が入ります。",
+        bad:"soccer はサッカー、tennis はテニス、swimming は水泳です。日本語の意味と合う単語を選びます。",
+        base:"英文で分からないところがあっても、日本語の訳がヒントになります。意味の合う単語を探しましょう。" },
+      { s:"en", f:"文の穴埋め", q:"This is my (　　).（これは私の鉛筆です）",
+        c:["pencil","book","desk","bag"], a:0,
+        good:"「鉛筆」は pencil です。日本語の文と意味が合うのは pencil です。",
+        bad:"book は本、desk は机、bag はかばんです。日本語の「鉛筆」とは合いません。",
+        base:"学校で使うものの単語は、自分の持ち物と結びつけて覚えましょう。" },
+      { s:"en", f:"会話表現", q:"Thank you.（ありがとう）と言われたときの返事として自然なものはどれですか。",
+        c:["You're welcome.","I'm sorry.","See you.","Good night."], a:0,
+        good:"ありがとうへの返事は You're welcome.（どういたしまして）です。",
+        bad:"I'm sorry は謝るとき、See you は別れのあいさつ、Good night は夜のあいさつです。",
+        base:"会話表現は場面ごと覚えます。ありがとう→You're welcome. は基本のペアです。" },
+      { s:"en", f:"会話表現", q:"How are you?（元気ですか）と聞かれたときの答えとして自然なものはどれですか。",
+        c:["I'm good.","I'm Ken.","It's sunny.","It's Monday."], a:0,
+        good:"How are you?（元気ですか）には I'm good.（元気です）のように調子を答えます。",
+        bad:"I'm Ken. は名前を聞かれたとき、It's sunny. は天気、It's Monday. は曜日を聞かれたときの答えです。",
+        base:"質問の意味と答えがつながっているかを確かめるのが、会話問題のコツです。" },
+      { s:"en", f:"会話表現", q:"Good morning.（おはよう）と言われたときの返事として自然なものはどれですか。",
+        c:["Good morning.","Good night.","Thank you.","I'm sorry."], a:0,
+        good:"朝のあいさつには、同じ Good morning.（おはよう）で返します。",
+        bad:"Good night は夜寝る前のあいさつ、Thank you は感謝、I'm sorry は謝るときの言葉です。",
+        base:"あいさつは、同じ言葉で返すのが基本です。場面（朝・昼・夜）とセットで覚えましょう。" },
+      { s:"en", f:"会話表現", q:"What's your name?（あなたの名前は何ですか）と聞かれたときの答えとして自然なものはどれですか。",
+        c:["I'm Souta.","I'm twelve.","I'm fine.","It's sunny."], a:0,
+        good:"名前を聞かれたら I'm 〜. と自分の名前を答えます。I'm Souta.（私は爽太です）です。",
+        bad:"I'm twelve. は年齢、I'm fine. は調子、It's sunny. は天気を聞かれたときの答えです。",
+        base:"英語の受け答えは、聞かれたことに合う答えを返すのが基本です。質問の意味を日本語で確かめましょう。" }
+      );
+
+      /* ================= 問題バンク拡張（計算・語彙ジェネレータ） ================= */
+      function ri(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+      function pk(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function F(n) { return String(n).replace(/-/g, "−"); }
+      function RD(x) { return Math.round(x * 100) / 100; }
+      function gcd2(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+      function frS(n, d) { var g = gcd2(n, d); return (n / g) + "/" + (d / g); }
+      // ans=正解, wrongs=[[選択肢, ちがう理由], ...] から問題オブジェクトを作る
+      function mkq(s, f, q, ans, wrongs, good, base) {
+        var c = [ans], bads = [];
+        wrongs.forEach(function (w) { c.push(w[0]); bads.push("「" + w[0] + "」は" + w[1]); });
+        return { s: s, f: f, q: q, c: c, a: 0, good: good, bad: bads.join(""), base: base };
+      }
+      function numWrongs(ans, extra) {
+        var out = [], seen = {};
+        function add(v, why) {
+          if (v === ans || seen[v]) return;
+          seen[v] = 1; out.push([F(v), why]);
+        }
+        (extra || []).forEach(function (e) { add(e[0], e[1]); });
+        [ans + 1, ans - 1, ans + 10, ans * 2, ans + 2].forEach(function (v) { add(v, "計算ミスをした答えです。手順を確認しましょう。"); });
+        return out.slice(0, 3);
+      }
+
+      /* ---------- 算数ジェネレータ ---------- */
+      function gFracAdd() {
+        var d1 = pk([2, 3, 4, 6]), d2 = pk([2, 3, 4, 6]);
+        if (d1 === d2) d2 = d1 === 2 ? 3 : 2;
+        var n1 = ri(1, d1 - 1), n2 = ri(1, d2 - 1);
+        var den = d1 * d2 / gcd2(d1, d2);
+        var num = n1 * (den / d1) + n2 * (den / d2);
+        var ans = frS(num, den);
+        return mkq("ma", "分数の計算",
+          n1 + "/" + d1 + " ＋ " + n2 + "/" + d2 + " を計算しなさい。", ans,
+          [[frS(n1 + n2, d1 + d2), "分子どうし・分母どうしをそのまま足した答えです。まず通分します。"],
+           [frS(num, d1 * d2), "約分できる答えです。最後に約分できるか確かめましょう。"],
+           [frS(Math.abs(n1 * (den / d1) - n2 * (den / d2)), den), "引き算をしてしまった答えです。"]],
+          "通分します。分母を " + den + " にそろえると " + (n1 * (den / d1)) + "/" + den + " ＋ " + (n2 * (den / d2)) + "/" + den + " = " + num + "/" + den + (ans !== num + "/" + den ? " = " + ans : "") + " です。",
+          "分数の足し算・引き算は通分が第一歩。分母どうしを足してはいけません。");
+      }
+      function gFracMul() {
+        var n1 = ri(1, 5), d1 = ri(2, 6), n2 = ri(1, 5), d2 = ri(2, 6);
+        if (n1 >= d1) n1 = 1; if (n2 >= d2) n2 = 1;
+        var ans = frS(n1 * n2, d1 * d2);
+        return mkq("ma", "分数の計算",
+          n1 + "/" + d1 + " × " + n2 + "/" + d2 + " を計算しなさい。", ans,
+          [[frS(n1 + n2, d1 + d2), "足し算と混同した答えです。かけ算では通分しません。"],
+           [frS(n1 * n2, d1 * d2) === ans ? frS(n1 * d2, d1 * n2) : frS(n1 * n2, d1 * d2), "約分をしていない、または途中の約分を間違えた答えです。"],
+           [frS(n1 * d2, d1 * n2), "たすき掛けのような計算をした答えです。かけ算は分子どうし・分母どうしをかけます。"]],
+          "分子どうし・分母どうしをかけます。" + n1 + "×" + n2 + "=" + (n1 * n2) + "、" + d1 + "×" + d2 + "=" + (d1 * d2) + " で " + (n1 * n2) + "/" + (d1 * d2) + (ans !== (n1 * n2) + "/" + (d1 * d2) ? "、約分して " + ans : "") + " です。",
+          "分数のかけ算は「分子×分子、分母×分母」。途中で約分すると楽になります。");
+      }
+      function gDecMul() {
+        var a = pk([0.5, 1.5, 2.5, 3.5, 0.25, 1.2, 2.4, 3.6, 0.8, 4.5]);
+        var b = ri(2, 9);
+        var ans = RD(a * b);
+        return mkq("ma", "小数の計算",
+          F(a) + " × " + b + " を計算しなさい。", F(ans),
+          numWrongs(ans, [[RD(a + b), "足し算をしてしまった答えです。"]]),
+          "小数点がないものとして計算し、最後に小数点の位置を戻します。" + F(a) + " × " + b + " = " + F(ans) + " です。",
+          "小数のかけ算は、小数点以下の桁数の合計だけ、答えの小数点を左へ動かします。");
+      }
+      function gPercent() {
+        var base = pk([80, 120, 150, 200, 240, 300, 400, 500, 800, 1000]);
+        var pct = pk([5, 10, 15, 20, 25, 30, 40, 50, 60, 75]);
+        var ans = base * pct / 100;
+        return mkq("ma", "割合",
+          base + " の " + pct + "％ はいくつですか。", F(ans),
+          numWrongs(ans, [[base * pct / 10, "％を小数に直すとき、100ではなく10で割ってしまった答えです。"], [pct, "％の数字をそのまま答えた答えです。"]]),
+          pct + "％ は " + (pct / 100) + " のことです。" + base + " × " + (pct / 100) + " = " + F(ans) + " です。",
+          "割合の問題は「もとにする量 × 割合」。％は100で割って小数に直します。");
+      }
+      function gSpeed() {
+        var type = ri(0, 2);
+        if (type === 0) {
+          var v = ri(3, 15), t = ri(2, 6), d = v * t;
+          return mkq("ma", "速さ", "時速 " + v + " km で " + t + " 時間進むと、何 km 進みますか。", d + " km",
+            [[RD(v / t) + " km", "割り算をしてしまった答えです。道のり = 速さ × 時間 です。"],
+             [(v + t) + " km", "足し算をしてしまった答えです。"],
+             [(d + v) + " km", "計算ミスをした答えです。"]],
+            "道のり = 速さ × 時間 = " + v + " × " + t + " = " + d + " km です。",
+            "速さの公式は3つ。求めるものを確認してから選びましょう。");
+        }
+        if (type === 1) {
+          var t2 = ri(2, 8), v2 = ri(4, 15), d2 = v2 * t2;
+          return mkq("ma", "速さ", d2 + " km の道のりを " + t2 + " 時間で進みました。速さは時速何 km ですか。", v2 + " km/時",
+            [[(d2 * t2) + " km/時", "かけ算をしてしまった答えです。速さ = 道のり ÷ 時間 です。"],
+             [(v2 + 2) + " km/時", "計算ミスをした答えです。"],
+             [(v2 - 1) + " km/時", "計算ミスをした答えです。"]],
+            "速さ = 道のり ÷ 時間 = " + d2 + " ÷ " + t2 + " = 時速 " + v2 + " km です。",
+            "「時速○km」は「1時間あたり○km進む速さ」のことです。");
+        }
+        var d3 = pk([60, 90, 120, 150, 180, 240]), v3 = pk([30, 40, 60]);
+        if (d3 % v3 !== 0) { d3 = 120; v3 = 60; }
+        var t3 = d3 / v3;
+        return mkq("ma", "速さ", d3 + " km の道のりを時速 " + v3 + " km で進むと、何時間かかりますか。", t3 + " 時間",
+          [[(t3 + 1) + " 時間", "計算ミスをした答えです。"],
+           [(t3 + 2) + " 時間", "計算ミスをした答えです。"],
+           [RD(d3 * v3 / 100) + " 時間", "かけ算をしてしまった答えです。時間 = 道のり ÷ 速さ です。"]],
+          "時間 = 道のり ÷ 速さ = " + d3 + " ÷ " + v3 + " = " + t3 + " 時間です。",
+          "速さの問題は、道のり・速さ・時間のうち2つが分かれば残り1つが出ます。");
+      }
+      function gCircle() {
+        var r = ri(2, 10);
+        if (Math.random() < 0.5) {
+          var ans = RD(r * r * 3.14);
+          return mkq("ma", "円", "半径 " + r + " cm の円の面積を求めなさい。（円周率は3.14とします）", F(ans) + " cm²",
+            [[F(RD(2 * r * 3.14)) + " cm²", "それは周の長さの計算です。面積は 半径×半径×3.14 です。"],
+             [F(RD(r * 3.14)) + " cm²", "半径を1回しかかけていない答えです。"],
+             [F(RD(4 * r * r * 3.14)) + " cm²", "直径を半径として計算した答えです。"]],
+            "面積 = " + r + " × " + r + " × 3.14 = " + F(ans) + " cm² です。",
+            "面積は cm²、周の長さは cm。単位でも区別できます。");
+        }
+        var ans2 = RD(2 * r * 3.14);
+        return mkq("ma", "円", "半径 " + r + " cm の円の周の長さを求めなさい。（円周率は3.14とします）", F(ans2) + " cm",
+          [[F(RD(r * r * 3.14)) + " cm", "それは面積の計算です。周の長さは 直径×3.14 です。"],
+           [F(RD(r * 3.14)) + " cm", "半径×円周率だけでは半分の長さです。直径を使って計算します。"],
+           [F(RD(2 * r * 3)) + " cm", "円周率を3で計算した答えです。3.14を使いましょう。"]],
+          "直径は " + r + " × 2 = " + (2 * r) + " cm。周の長さ = " + (2 * r) + " × 3.14 = " + F(ans2) + " cm です。",
+          "周の長さは直径×円周率、面積は半径×半径×円周率です。");
+      }
+      function gRatio() {
+        var g = ri(2, 6), a = ri(1, 9), b = ri(1, 9);
+        if (a === b) b = a + 1;
+        var A = a * g, B = b * g;
+        var ans = a + "：" + b;
+        return mkq("ma", "比", "比 " + A + "：" + B + " を最も簡単な整数の比にしなさい。", ans,
+          [[b + "：" + a, "前後を逆にした答えです。比は順番が大切です。"],
+           [A + "：" + B, "まだ簡単にできます。両方を同じ数で割れるか確かめましょう。"],
+           [(a + 1) + "：" + b, "割り算の計算ミスをした答えです。"]],
+          "両方を " + g + " で割ります。" + A + "÷" + g + "=" + a + "、" + B + "÷" + g + "=" + b + " で " + ans + " です。",
+          "比を簡単にする = 両方を最大公約数で割る。約分と同じ考え方です。");
+      }
+      function gProp() {
+        var a = ri(2, 9), x = ri(2, 9), y = a * x;
+        return mkq("ma", "比例と反比例", "y は x に比例し、y = " + a + "x と表せます。x = " + x + " のとき、y はいくつですか。", F(y),
+          numWrongs(y, [[a + x, "足し算をしてしまった答えです。比例の式はかけ算です。"]]),
+          "x = " + x + " を代入して、y = " + a + " × " + x + " = " + y + " です。",
+          "比例の値を聞かれたら、式に代入するのが第一歩です。");
+      }
+
+      /* ---------- 英語ジェネレータ ---------- */
+      var VOCAB = [
+        ["月曜日", "Monday"], ["火曜日", "Tuesday"], ["水曜日", "Wednesday"], ["木曜日", "Thursday"],
+        ["金曜日", "Friday"], ["土曜日", "Saturday"], ["日曜日", "Sunday"],
+        ["1月", "January"], ["2月", "February"], ["3月", "March"], ["4月", "April"], ["5月", "May"],
+        ["6月", "June"], ["7月", "July"], ["8月", "August"], ["9月", "September"], ["10月", "October"],
+        ["11月", "November"], ["12月", "December"],
+        ["図書館", "library"], ["体育館", "gym"], ["理科", "science"], ["社会", "social studies"],
+        ["音楽", "music"], ["算数", "math"], ["国語", "Japanese"], ["朝食", "breakfast"],
+        ["犬", "dog"], ["猫", "cat"], ["鳥", "bird"], ["魚", "fish"]
+      ];
+      function gVocab() {
+        var e = pk(VOCAB);
+        var others = [], used = {};
+        used[e[1]] = 1;
+        while (others.length < 3) {
+          var o = pk(VOCAB);
+          if (used[o[1]]) continue;
+          used[o[1]] = 1; others.push(o);
+        }
+        return mkq("en", "単語", "「" + e[0] + "」を英語で言うとどれですか。", e[1],
+          others.map(function (o) { return [o[1], "「" + o[0] + "」という意味です。"]; }),
+          "「" + e[0] + "」は " + e[1] + " です。",
+          "単語は、意味とつづりをセットで覚えます。声に出して書くと定着します。");
+      }
+
+      /* ---------- 共通：用語表ジェネレータ ---------- */
+      // [用語, 説明文] の表から「用語→説明」「説明→用語」の両方向を出題する
+      function factQ(s, f, entries, base) {
+        var idx = ri(0, entries.length - 1);
+        var e = entries[idx];
+        var others = [], used = {};
+        used[idx] = 1;
+        while (others.length < 3) {
+          var j = ri(0, entries.length - 1);
+          if (used[j]) continue;
+          used[j] = 1; others.push(entries[j]);
+        }
+        if (Math.random() < 0.5) {
+          return mkq(s, f, "「" + e[0] + "」について、正しい説明はどれですか。", e[1],
+            others.map(function (o) { return [o[1], "『" + o[0] + "』の説明です。"]; }),
+            "「" + e[0] + "」とは、" + e[1] + "のことです。", base);
+        }
+        return mkq(s, f, "次の説明にあてはまるものはどれですか。\n「" + e[1] + "」", e[0],
+          others.map(function (o) { return [o[0], "「" + o[0] + "」は『" + o[1] + "』のことです。"]; }),
+          "この説明は「" + e[0] + "」のことです。", base);
+      }
+
+      /* ---------- 国語ジェネレータ ---------- */
+      var KANJI = [
+        ["姿勢","しせい"],["規模","きぼ"],["蒸発","じょうはつ"],["供給","きょうきゅう"],["困難","こんなん"],
+        ["専用","せんよう"],["樹木","じゅもく"],["比較","ひかく"],["割引","わりびき"],["営業","えいぎょう"],
+        ["影響","えいきょう"],["衛星","えいせい"],["演奏","えんそう"],["応援","おうえん"],["価値","かち"],
+        ["環境","かんきょう"],["観察","かんさつ"],["機会","きかい"],["技術","ぎじゅつ"],["訓練","くんれん"],
+        ["警察","けいさつ"],["景色","けしき"],["決意","けつい"],["建築","けんちく"],["権利","けんり"],
+        ["効果","こうか"],["工場","こうじょう"],["交通","こうつう"],["座席","ざせき"],["残念","ざんねん"],
+        ["試験","しけん"],["自然","しぜん"],["児童","じどう"],["収入","しゅうにゅう"],["需要","じゅよう"],
+        ["承認","しょうにん"],["職業","しょくぎょう"],["組織","そしき"],["卒業","そつぎょう"],["測定","そくてい"],
+        ["態度","たいど"],["炭素","たんそ"],["暖房","だんぼう"],["直接","ちょくせつ"],["展示","てんじ"],
+        ["背景","はいけい"],["表現","ひょうげん"],["平等","びょうどう"],["未来","みらい"],["問題","もんだい"],
+        ["約束","やくそく"],["輸出","ゆしゅつ"],["輸入","ゆにゅう"],["優勝","ゆうしょう"],["郵便","ゆうびん"],
+        ["預金","よきん"],["利益","りえき"],["流行","りゅうこう"],["歴史","れきし"],["労働","ろうどう"],["論文","ろんぶん"]
+      ];
+      function gKanjiRead() {
+        var e = pk(KANJI), others = [], used = {};
+        used[e[0]] = 1;
+        while (others.length < 3) {
+          var o = pk(KANJI);
+          if (used[o[0]] || o[1] === e[1]) continue;
+          used[o[0]] = 1; others.push(o);
+        }
+        return mkq("ja", "漢字の読み", "「" + e[0] + "」の読み方として正しいものはどれですか。", e[1],
+          others.map(function (o) { return [o[1], "「" + o[0] + "」の読み方です。"]; }),
+          "「" + e[0] + "」は「" + e[1] + "」と読みます。",
+          "熟語の読みは、言葉ごと覚えるのが基本です。知っている熟語の読みと取り違えないようにしましょう。");
+      }
+      function gKanjiWrite() {
+        var e = pk(KANJI), others = [], used = {};
+        used[e[0]] = 1;
+        while (others.length < 3) {
+          var o = pk(KANJI);
+          if (used[o[0]]) continue;
+          used[o[0]] = 1; others.push(o);
+        }
+        return mkq("ja", "漢字の書き", "「" + e[1] + "」と読む言葉として正しいものはどれですか。", e[0],
+          others.map(function (o) { return [o[0], "「" + o[1] + "」と読みます。"]; }),
+          "「" + e[1] + "」と読むのは「" + e[0] + "」です。",
+          "読みから漢字を思い出す練習は、書く力の土台になります。");
+      }
+      var YOJI = [
+        ["一石二鳥","一つのことをして、二つのよい結果を得ること"],
+        ["十人十色","人によって好みや考え方がそれぞれ違うこと"],
+        ["一期一会","一生に一度だけの出会いを大切にすること"],
+        ["以心伝心","言葉にしなくても気持ちが通じ合うこと"],
+        ["自業自得","自分のした悪いことの報いを自分が受けること"],
+        ["油断大敵","油断は失敗のもとで、大きな敵だということ"],
+        ["温故知新","昔のことを学び直して、新しい知識や考えを得ること"],
+        ["自由自在","思いのままにできること"],
+        ["千変万化","さまざまに変化すること"],
+        ["大器晩成","大きな人物は、完成するまでに時間がかかること"],
+        ["一生懸命","命がけで物事に取り組むこと"],
+        ["弱肉強食","弱い者が強い者のえじきになること"],
+        ["心機一転","気持ちを新しく切りかえること"],
+        ["異体同心","体は別々でも、心は一つに結ばれていること"]
+      ];
+      function gYoji() { return factQ("ja", "熟語の意味", YOJI, "四字熟語は、意味をまるごとセットで覚えます。漢字の字面だけで判断しないようにしましょう。"); }
+      var KANYO = [
+        ["猫の手も借りたい","とても忙しくて人手が足りないこと"],
+        ["頭が上がらない","相手に負い目があって対等に振る舞えないこと"],
+        ["耳にたこができる","同じことを何度も聞かされてうんざりすること"],
+        ["目がない","大好きでたまらないこと"],
+        ["手に汗を握る","緊張してハラハラ見守ること"],
+        ["足を引っ張る","人の成功や進歩の邪魔をすること"],
+        ["胸を張る","自信を持って堂々とすること"],
+        ["腰が低い","態度が丁寧でへりくだっていること"],
+        ["鼻が高い","自慢に思って得意になること"],
+        ["口が軽い","秘密などを簡単に話してしまうこと"],
+        ["腕を磨く","技術や技量を高めるよう練習すること"],
+        ["顔が広い","知り合いが多く、交際範囲が広いこと"]
+      ];
+      function gKanyo() { return factQ("ja", "慣用句", KANYO, "慣用句は、言葉の通りの意味ではありません。決まった意味を場面と一緒に覚えましょう。"); }
+      var KOTOWAZA = [
+        ["石の上にも三年","辛抱強く続ければ、いつか成功すること"],
+        ["急がば回れ","急ぐときほど、安全で確実な方法を選んだ方が結局は早いこと"],
+        ["ちりも積もれば山となる","小さなことでも積み重なれば大きなものになること"],
+        ["七転び八起き","何度失敗してもくじけずに立ち上がること"],
+        ["雨降って地固まる","悪いことの後には、かえってよい状態になること"],
+        ["笑う門には福来たる","笑いの絶えない家には幸運がやって来ること"],
+        ["花より団子","見た目より実質を重んじること"],
+        ["猿も木から落ちる","名人でも失敗することがあること"],
+        ["失敗は成功のもと","失敗を生かせば成功につながること"],
+        ["二兎を追う者は一兎をも得ず","二つのものを同時に得ようとすると、どちらも得られないこと"],
+        ["石橋をたたいて渡る","用心に用心を重ねて行動すること"],
+        ["急いては事を仕損じる","焦ると失敗しやすいということ"]
+      ];
+      function gKotowaza() { return factQ("ja", "ことわざ", KOTOWAZA, "ことわざは昔からの言い伝えで、たとえ話になっています。何を何にたとえているか考えると意味がつかめます。"); }
+      var ANTONYM = [
+        ["増加","減少"],["拡大","縮小"],["上昇","下降"],["開始","終了"],["安全","危険"],["許可","禁止"],
+        ["収入","支出"],["輸出","輸入"],["自然","人工"],["賛成","反対"],["原因","結果"],["質問","返答"]
+      ];
+      function gAntonym() {
+        var e = pk(ANTONYM), others = [], used = {};
+        used[e[1]] = 1;
+        while (others.length < 2) {
+          var o = pk(ANTONYM);
+          if (used[o[1]] || o[0] === e[0]) continue;
+          used[o[1]] = 1; others.push(o[1]);
+        }
+        return mkq("ja", "言葉・反対語", "「" + e[0] + "」の反対の意味の言葉はどれですか。", e[1],
+          others.map(function (o) { return [o, "「" + e[0] + "」の反対語ではありません。"]; })
+            .concat([[e[0] + "の反対は存在しない", "反対語は存在します。意味の向きが逆の言葉を探しましょう。"]]),
+          "「" + e[0] + "」の反対は「" + e[1] + "」です。",
+          "反対語はペアで覚えます。意味の向き（増える⇔減る など）を確認しましょう。");
+      }
+      var KEIGO = [
+        ["言う（目上の人）","おっしゃる","尊敬語"],
+        ["食べる（目上の人）","召し上がる","尊敬語"],
+        ["見る（目上の人）","ご覧になる","尊敬語"],
+        ["行く（目上の人）","いらっしゃる","尊敬語"],
+        ["する（目上の人）","なさる","尊敬語"],
+        ["言う（自分）","申す","謙譲語"],
+        ["もらう（自分）","いただく","謙譲語"],
+        ["行く（自分）","参る","謙譲語"],
+        ["知っている（目上の人）","ご存じだ","尊敬語"],
+        ["会う（自分）","お会いする","謙譲語"]
+      ];
+      function gKeigo() {
+        var e = pk(KEIGO);
+        if (Math.random() < 0.5) {
+          var others = [], used = {};
+          used[e[1]] = 1;
+          while (others.length < 3) {
+            var o = pk(KEIGO);
+            if (used[o[1]]) continue;
+            used[o[1]] = 1; others.push(o);
+          }
+          return mkq("ja", "敬語", "「" + e[0] + "」を敬語で言うとどれですか。", e[1],
+            others.map(function (o) { return [o[1], "「" + o[0] + "」の敬語です。"]; }),
+            "「" + e[0] + "」の敬語は「" + e[1] + "」で、" + e[2] + "です。",
+            "敬語は「誰の動作か」で決まります。目上の人なら尊敬語、自分なら謙譲語です。");
+        }
+        var wrongType = e[2] === "尊敬語" ? "謙譲語" : "尊敬語";
+        return mkq("ja", "敬語", "「" + e[1] + "」は、どのような敬語ですか。", e[2],
+          [[wrongType, "動作をする人が" + (e[2] === "尊敬語" ? "目上の人" : "自分") + "なので、" + wrongType + "ではありません。"],
+           ["丁寧語", "丁寧語は「です・ます」のように、聞き手への丁寧さを表す言葉です。"],
+           ["普通の言葉", "「" + e[1] + "」は敬語の一つです。"]],
+          "「" + e[1] + "」は" + e[2] + "です。もとの言葉は「" + e[0] + "」です。",
+          "尊敬語と謙譲語の区別は中学校でもそのまま使います。「誰の動作か」を必ず確認しましょう。");
+      }
+      var DOON = [
+        ["彼の努力に、みんなが（かんしん）した。","感心",["関心","歓心","寒心"],"「立派だと感じ入る」という意味なので「感心」です。「関心」は興味を持って気にかけることです。"],
+        ["環境問題に（かんしん）を持つ。","関心",["感心","歓心","観心"],"「興味を持って気にかける」という意味なので「関心」です。"],
+        ["熱が出たので（いし）に診てもらった。","医師",["意思","石","意志"],"「医者」という意味なので「医師」です。「意思」は考えや気持ちのことです。"],
+        ["自分の（いし）をはっきり伝える。","意思",["医師","石","遺志"],"「考えや気持ち」という意味なので「意思」です。"],
+        ["（かがく）の実験で薬品を混ぜた。","化学",["科学","化楽","科楽"],"薬品を扱う学問は「化学」です。「科学」は自然や社会の仕組みを研究する学問全体を指します。"],
+        ["（せいかく）な時間を計る。","正確",["性格","正覚","生格"],"「正しく確か」という意味なので「正確」です。「性格」は人の性質のことです。"],
+        ["卒業の（きかい）に恵まれる。","機会",["機械","気会","機回"],"「ちょうどよい時・チャンス」という意味なので「機会」です。「機械」は道具や装置のことです。"],
+        ["工場の（きかい）が動いている。","機械",["機会","機甲","気械"],"「装置・道具」という意味なので「機械」です。"]
+      ];
+      function gDoon() {
+        var e = pk(DOON);
+        return mkq("ja", "言葉・同音異義語", "次の文の（　）に入る漢字として正しいものはどれですか。\n「" + e[0] + "」", e[1],
+          e[2].map(function (o) { return [o, "この文の意味には合いません。"]; }),
+          e[3],
+          "同音異義語は文の意味から判断します。別の言葉に置き換えて、意味が通るか試しましょう。");
+      }
+      var SHUGO = [
+        ["妹が 学校で 歌を 歌う。","妹が","歌う"],
+        ["父が 庭で 犬と 遊ぶ。","父が","遊ぶ"],
+        ["鳥が 青い空を 飛ぶ。","鳥が","飛ぶ"],
+        ["先生が 教室で 本を 読む。","先生が","読む"],
+        ["友達が 公園で ボールを 投げる。","友達が","投げる"],
+        ["猫が 日なたで 眠る。","猫が","眠る"],
+        ["兄が 駅前で 友達を 待つ。","兄が","待つ"],
+        ["花が 庭に 咲く。","花が","咲く"]
+      ];
+      function gShugo() {
+        var e = pk(SHUGO);
+        var parts = e[0].split(" ");
+        var askSubject = Math.random() < 0.5;
+        var ans = askSubject ? e[1] : e[2];
+        var others = parts.filter(function (p) { return p !== ans; });
+        while (others.length < 3) others.push("文全体");
+        return mkq("ja", "文の組み立て", "次の文の" + (askSubject ? "主語" : "述語") + "はどれですか。\n「" + e[0] + "」", ans,
+          others.slice(0, 3).map(function (o) { return [o, (askSubject ? "主語" : "述語") + "ではありません。文の骨格を確認しましょう。"]; }),
+          (askSubject ? "「" + e[2] + "」のは「" + e[1].replace("が", "") + "」なので、主語は「" + e[1] + "」です。" : "文末の「" + e[2] + "」が述語です。「どうする・どんなだ」に当たります。"),
+          "主語は「何が・誰が」、述語は「どうする・どんなだ・何だ」。まず述語を見つけると主語が探しやすくなります。");
+      }
+      var JA_READS2 = [
+        { p: "　読書のよいところは、知らない世界に出会えることだ。冒険の物語では主人公と一緒にわくわくし、伝記では昔の人の生き方を知ることができる。本は、時間や場所をこえて、さまざまな体験をさせてくれる友達のようなものだ。",
+          qs: [
+            ["筆者は、本をどのようなものにたとえていますか。", "さまざまな体験をさせてくれる友達のようなもの",
+              [["時間を忘れさせる道具", "そのような表現はありません。"], ["昔の人の生き方そのもの", "それは伝記の内容の説明です。"], ["冒険の主人公", "主人公は物語の登場人物です。"]],
+              "最後の文に「本は、…さまざまな体験をさせてくれる友達のようなものだ」と書かれています。",
+              "「〜のようなものだ」という比喩の部分は、筆者の考えが表れていることが多いです。"],
+            ["この文章で、読書のよいところとして挙げられていることは何ですか。", "知らない世界に出会えること",
+              [["速く読めるようになること", "速さについては述べられていません。"], ["友達が増えること", "友達は比喩で、実際に増えるとは書かれていません。"], ["昔の人になれること", "生き方を知ることはできますが、なれるとは書かれていません。"]],
+              "最初の文に「読書のよいところは、知らない世界に出会えることだ」と書かれています。",
+              "文章の最初の文には主題が置かれることが多いです。"]] },
+        { p: "　あいさつは、人と人をつなぐ最初の一步である。「おはよう」の一言で、相手との距離がぐっと近くなる。反対に、あいさつをしないと、相手は「自分は大切にされていない」と感じるかもしれない。小さな言葉の力は、思っているよりずっと大きい。",
+          qs: [
+            ["筆者は、あいさつをどのようなものだと述べていますか。", "人と人をつなぐ最初の一步",
+              [["時間を守るための合図", "時間については述べられていません。"], ["目上の人だけにする礼儀", "相手は特定されていません。"], ["距離を遠ざけるもの", "反対の内容です。"]],
+              "最初の文に「あいさつは、人と人をつなぐ最初の一步である」と書かれています。",
+              "「〜は…である」という定義の文は、文章の中心になることが多いです。"],
+            ["あいさつをしないと、相手はどう感じるかもしれないと書かれていますか。", "自分は大切にされていないと感じる",
+              [["相手が怒り出す", "怒るとは書かれていません。"], ["自分もあいさつをやめる", "そのようには書かれていません。"], ["何も感じない", "反対の内容です。"]],
+              "「相手は『自分は大切にされていない』と感じるかもしれない」と書かれています。",
+              "「反対に」の後は、対比される悪い例が述べられます。"]] },
+        { p: "　メモを取る習慣には、二つのよさがある。一つは、聞いたことや考えたことを忘れにくくなること。もう一つは、書くことで自分の考えが整理されることだ。メモは、頭の中の「しまう場所」と「考える道具」の両方の役目を果たしている。",
+          qs: [
+            ["メモを取る習慣のよさとして挙げられている組み合わせはどれですか。", "忘れにくくなることと、考えが整理されること",
+              [["字が上手になることと、速く書けること", "どちらも挙げられていません。"], ["忘れにくくなることと、字が上手になること", "字については述べられていません。"], ["考えが整理されることと、発表が上手になること", "発表については述べられていません。"]],
+              "「一つは…忘れにくくなること。もう一つは…考えが整理されること」と書かれています。",
+              "「一つは」「もう一つは」という番号の言葉は、理由や要点の区切りの目印です。"],
+            ["筆者はメモをどのようなものにたとえていますか。", "頭の中の「しまう場所」と「考える道具」",
+              [["頭の中の「消しゴム」", "そのような表現はありません。"], ["先生の代わり", "述べられていません。"], ["時間の節約道具だけ", "二つの役目が述べられています。"]],
+              "最後の文に「メモは、頭の中の『しまう場所』と『考える道具』の両方の役目を果たしている」と書かれています。",
+              "最後の文は文章のまとめであることが多いです。"]] },
+        { p: "　チームで何かを成し遂げるには、役割分担が大切だ。全員が同じことをするのではなく、それぞれの得意なことを生かし合うと、大きな力になる。一人ではできないことも、力を合わせればできるようになる。それがチームで取り組む意味である。",
+          qs: [
+            ["チームで成し遂げるために大切だとされていることは何ですか。", "それぞれの得意なことを生かし合う役割分担",
+              [["全員が同じことをすること", "反対の内容が書かれています。"], ["一番上手な人だけが活躍すること", "述べられていません。"], ["一人で黙々と取り組むこと", "チームの話と反対です。"]],
+              "「それぞれの得意なことを生かし合うと、大きな力になる」と書かれています。",
+              "「〜ではなく」という否定の後は、筆者の主張が来ることが多いです。"],
+            ["筆者は、チームで取り組む意味をどのようにまとめていますか。", "一人ではできないことも、力を合わせればできるようになること",
+              [["役割を決めると楽になること", "楽になるとは書かれていません。"], ["得意なことを競い合うこと", "競うとは書かれていません。"], ["全員の意見を同じにすること", "述べられていません。"]],
+              "「一人ではできないことも、力を合わせればできるようになる。それがチームで取り組む意味である」と書かれています。",
+              "「それが〜である」の「それ」が指す内容を直前から探しましょう。"]] }
+      ];
+      function gJaRead() {
+        var r = pk(JA_READS2), qq = pk(r.qs);
+        var o = mkq("ja", "読解", qq[0], qq[1], qq[2], qq[3], qq[4]);
+        o.p = r.p;
+        return o;
+      }
+
+      /* ---------- 算数ジェネレータ（追加） ---------- */
+      function gAvg() {
+        var nums = [ri(2, 20), ri(2, 20), ri(2, 20), ri(2, 20)];
+        var sum = nums.reduce(function (s, v) { return s + v; }, 0);
+        if (sum % 4 !== 0) { nums[3] += (4 - sum % 4) % 4; sum = nums.reduce(function (s, v) { return s + v; }, 0); }
+        var ans = sum / 4;
+        return mkq("ma", "平均", nums.join(", ") + " の4つの数の平均を求めなさい。", F(ans),
+          numWrongs(ans, [[sum, "合計のままです。平均は個数で割ります。"]]),
+          "合計は " + sum + "。平均 = 合計 ÷ 個数 = " + sum + " ÷ 4 = " + ans + " です。",
+          "平均は「ならす」こと。合計を個数で割ります。");
+      }
+      function gVolume() {
+        var a = ri(2, 9), b = ri(2, 9), c = ri(2, 9), ans = a * b * c;
+        return mkq("ma", "体積", "縦 " + a + " cm、横 " + b + " cm、高さ " + c + " cm の直方体の体積を求めなさい。", ans + " cm³",
+          [[(a * b) + " cm³", "底面積だけの答えです。高さもかけます。"],
+           [(2 * (a * b + b * c + c * a)) + " cm³", "それは表面積です。体積は 縦×横×高さ です。"],
+           [(a + b + c) + " cm³", "辺を足しただけの答えです。"]],
+          "体積 = " + a + " × " + b + " × " + c + " = " + ans + " cm³ です。",
+          "体積の単位は cm³。表面積（cm²）と区別しましょう。");
+      }
+      function gAngle() {
+        var a = ri(25, 100), b = ri(20, 100);
+        if (a + b >= 170) b = 30;
+        var ans = 180 - a - b;
+        return mkq("ma", "図形・角度", "三角形の2つの角が " + a + "° と " + b + "° のとき、残りの角の大きさを求めなさい。", ans + "°",
+          [[(a + b) + "°", "2つの角を足しただけの答えです。180°から引きます。"],
+           [(ans + 10) + "°", "引き算の計算ミスをした答えです。"],
+           [(ans - 10) + "°", "引き算の計算ミスをした答えです。"]],
+          "三角形の内角の和は180°です。180 − " + a + " − " + b + " = " + ans + "° です。",
+          "三角形の内角の和は180°、四角形は360°です。");
+      }
+      function gAreaShape() {
+        var type = ri(0, 2);
+        if (type === 0) {
+          var base = ri(3, 12), h = ri(3, 10), ans = base * h;
+          return mkq("ma", "図形・面積", "底辺 " + base + " cm、高さ " + h + " cm の平行四辺形の面積を求めなさい。", ans + " cm²",
+            numWrongs(ans, []).map(function (w) { return [w[0] + " cm²", w[1]]; }).concat([[F(RD(ans / 2)) + " cm²", "2で割るのは三角形の公式です。平行四辺形は割りません。"]]).slice(0, 3),
+            "平行四辺形の面積 = 底辺 × 高さ = " + base + " × " + h + " = " + ans + " cm² です。",
+            "平行四辺形は、はみ出した部分を切り取って移すと長方形になります。だから 底辺×高さ です。");
+        }
+        if (type === 1) {
+          var b2 = ri(4, 12), h2 = ri(3, 10);
+          if ((b2 * h2) % 2 !== 0) b2 += 1;
+          var ans2 = b2 * h2 / 2;
+          return mkq("ma", "図形・面積", "底辺 " + b2 + " cm、高さ " + h2 + " cm の三角形の面積を求めなさい。", ans2 + " cm²",
+            [[(b2 * h2) + " cm²", "2で割るのを忘れた答えです。三角形は平行四辺形の半分です。"],
+             [(ans2 + 2) + " cm²", "計算ミスをした答えです。"],
+             [(ans2 - 2) + " cm²", "計算ミスをした答えです。"]],
+            "三角形の面積 = 底辺 × 高さ ÷ 2 = " + b2 + " × " + h2 + " ÷ 2 = " + ans2 + " cm² です。",
+            "三角形の面積の「÷2」を忘れるのが一番多いミスです。");
+        }
+        var up = ri(2, 8), low = ri(up + 1, up + 8), h3 = ri(2, 8);
+        if (((up + low) * h3) % 2 !== 0) h3 += 1;
+        var ans3 = (up + low) * h3 / 2;
+        return mkq("ma", "図形・面積", "上底 " + up + " cm、下底 " + low + " cm、高さ " + h3 + " cm の台形の面積を求めなさい。", ans3 + " cm²",
+          [[((up + low) * h3) + " cm²", "2で割るのを忘れた答えです。台形は（上底＋下底）×高さ÷2 です。"],
+           [(up * h3) + " cm²", "上底だけを使った答えです。下底も足します。"],
+           [(ans3 + 3) + " cm²", "計算ミスをした答えです。"]],
+          "台形の面積 =（上底 ＋ 下底）× 高さ ÷ 2 =（" + up + " ＋ " + low + "）× " + h3 + " ÷ 2 = " + ans3 + " cm² です。",
+          "台形は同じものを2つ合わせると平行四辺形になるので、最後に ÷2 します。");
+      }
+      function gUnit() {
+        var type = ri(0, 2);
+        if (type === 0) {
+          var km = RD(ri(15, 95) / 10), m = Math.round(km * 1000);
+          return mkq("ma", "単位の換算", km + " km は何 m ですか。", m + " m",
+            [[(m / 10) + " m", "0（ゼロ）の数が違います。1 km = 1000 m です。"],
+             [(m * 10) + " m", "0（ゼロ）の数が違います。1 km = 1000 m です。"],
+             [km + " m", "換算をしていない答えです。"]],
+            "1 km = 1000 m なので、" + km + " × 1000 = " + m + " m です。",
+            "単位の換算は「1大きな単位 = どれだけの小さい単位か」が基準です。km→m は ×1000 です。");
+        }
+        if (type === 1) {
+          var g = ri(2, 9) * 100, kg = g / 1000;
+          return mkq("ma", "単位の換算", g + " g は何 kg ですか。", F(kg) + " kg",
+            [[F(g) + " kg", "換算をしていない答えです。1000 g = 1 kg です。"],
+             [F(RD(kg * 10)) + " kg", "小数点の位置が違います。1000で割ります。"],
+             [F(RD(kg / 10)) + " kg", "小数点の位置が違います。1000で割ります。"]],
+            "1000 g = 1 kg なので、" + g + " ÷ 1000 = " + F(kg) + " kg です。",
+            "小さい単位から大きい単位へは割り算、大きい単位から小さい単位へはかけ算です。");
+        }
+        var L = ri(2, 9), mL = L * 1000;
+        return mkq("ma", "単位の換算", L + " L は何 mL ですか。", mL + " mL",
+          [[(L * 100) + " mL", "1 L = 1000 mL です。100 mL は 1 dL の方です。"],
+           [(L * 10) + " mL", "1 L = 1000 mL です。"],
+           [L + " mL", "換算をしていない答えです。"]],
+          "1 L = 1000 mL なので、" + L + " × 1000 = " + mL + " mL です。",
+          "かさの単位は L・dL・mL。1 L = 10 dL = 1000 mL です。");
+      }
+      function gXExpr() {
+        var a = ri(2, 9), b = ri(1, 12), x = ri(2, 10), ans = a * x + b;
+        return mkq("ma", "文字と式", "x = " + x + " のとき、" + a + "x ＋ " + b + " の値を求めなさい。", F(ans),
+          numWrongs(ans, [[a + x + b, "かけ算を足し算にしてしまった答えです。" + a + "x は " + a + " × x の意味です。"]]),
+          a + "x は " + a + " × x の意味です。" + a + " × " + x + " ＋ " + b + " = " + ans + " です。",
+          "文字の式では「×」を省略します。代入するときは × を復活させましょう。中学校数学の出発点です。");
+      }
+      function gApprox() {
+        var n = ri(1234, 9876);
+        var ans = Math.round(n / 100) * 100;
+        return mkq("ma", "概数", n + " を四捨五入して、百の位までの概数にしなさい。", F(ans),
+          numWrongs(ans, [[Math.round(n / 1000) * 1000, "千の位まで（上から1桁）の概数です。百の位までにするには、十の位を四捨五入します。"], [Math.floor(n / 100) * 100, "切り捨てをした答えです。十の位が5以上なら切り上げます。"]]),
+          "百の位までにするので、十の位を見ます。" + n + " の十の位は " + (Math.floor(n / 10) % 10) + " なので、" + (Math.floor(n / 10) % 10 >= 5 ? "切り上げて" : "切り捨てて") + " " + F(ans) + " です。",
+          "概数は「どの位までにするか」と「その下の位を四捨五入する」がセットです。");
+      }
+      function gFracInt() {
+        var type = Math.random() < 0.5;
+        var d = pk([3, 4, 5, 6, 8]), n = ri(1, d - 1), k = ri(2, 6);
+        if (type) {
+          var ans = frS(n * k, d);
+          return mkq("ma", "分数の計算", n + "/" + d + " × " + k + " を計算しなさい。", ans,
+            [[frS(n + k, d), "分子に足し算をした答えです。整数との掛け算では分子にだけかけます。"],
+             [frS(n, d * k), "分母にかけた答えです。かけるのは分子の方です。"],
+             [frS(n * k, d * k), "分母にもかけた答えです。"]],
+            "整数との掛け算は分子にだけかけます。" + n + " × " + k + " = " + (n * k) + " なので " + (n * k) + "/" + d + (ans !== (n * k) + "/" + d ? " = " + ans : "") + " です。",
+            "分数 × 整数は「分子 × 整数」。分母は変わりません。");
+        }
+        var ans2 = frS(n, d * k);
+        return mkq("ma", "分数の計算", n + "/" + d + " ÷ " + k + " を計算しなさい。", ans2,
+          [[frS(n * k, d), "かけ算をしてしまった答えです。割り算では分母にかけます。"],
+           [frS(Math.max(n - k, 1), d), "引き算をしてしまった答えです。"],
+           [frS(n, d + k), "分母に足し算をした答えです。"]],
+          "整数で割るときは、分母にその数をかけます。" + n + "/" + (d * k) + (ans2 !== n + "/" + (d * k) ? " = " + ans2 : "") + " です。",
+          "分数 ÷ 整数は「分母 × 整数」。分数 ÷ 分数の「逆数をかける」考え方につながります。");
+      }
+      var SYMMETRY = [
+        ["正三角形", "3本"], ["正方形", "4本"], ["長方形", "2本"], ["円", "数え切れないほどたくさん"],
+        ["正五角形", "5本"], ["ひし形", "2本"], ["二等辺三角形", "1本"], ["正六角形", "6本"]
+      ];
+      function gSymmetry() {
+        var e = pk(SYMMETRY), others = [], used = {};
+        used[e[1]] = 1;
+        while (others.length < 3) {
+          var o = pk(SYMMETRY);
+          if (used[o[1]]) continue;
+          used[o[1]] = 1; others.push(o);
+        }
+        return mkq("ma", "対称な図形", e[0] + " には、線対称の軸が何本ありますか。", e[1],
+          others.map(function (o) { return [o[1], o[0] + " の軸の数です。"]; }),
+          e[0] + " の軸は " + e[1] + " です。折ってぴったり重なる線を数えます。",
+          "正多角形の軸の数は、辺の数（頂点の数）と同じです。");
+      }
+
+      /* ---------- 理科ジェネレータ ---------- */
+      var SC_ORGAN_T = [
+        ["心臓","血液を全身に送り出すポンプのはたらきをする器官"],
+        ["肺","酸素を取り入れ、二酸化炭素を出すガス交換をする器官"],
+        ["肝臓","養分を処理・貯蔵し、有害な物質を解毒する器官"],
+        ["腎臓","血液から不要な物質をこし取って尿をつくる器官"],
+        ["小腸","消化された養分を吸収する器官"],
+        ["胃","食べ物を消化液と混ぜてどろどろにする器官"],
+        ["大腸","主に水分を吸収する器官"],
+        ["食道","口から胃へ食べ物を送る通り道の器官"]
+      ];
+      function gScOrgan() { return factQ("sc", "人体", SC_ORGAN_T, "人体の器官は「はたらき」で整理すると覚えやすくなります。消化・呼吸・血液の循環の流れと結びつけましょう。"); }
+      var SC_GAS_T = [
+        ["酸素","物を燃やすはたらきを助ける気体"],
+        ["二酸化炭素","石灰水を白くにごらせる気体で、物を燃やさない"],
+        ["窒素","空気に最も多く含まれる気体で、燃えもせず燃やす助けもしない"],
+        ["水素","最も軽い気体で、火を近づけると音を立てて燃える"],
+        ["水蒸気","水が気体になったもので、目には見えない"]
+      ];
+      function gScGas() { return factQ("sc", "気体", SC_GAS_T, "気体は性質と確かめ方をセットで覚えます。酸素＝燃えるのを助ける、二酸化炭素＝石灰水を白くにごらせる、が基本です。"); }
+      var SC_IND_T = [
+        ["青色リトマス紙が赤くなる","酸性の水溶液につけたときの変化"],
+        ["赤色リトマス紙が青くなる","アルカリ性の水溶液につけたときの変化"],
+        ["リトマス紙の色が変わらない","中性の水溶液につけたときの様子"],
+        ["フェノールフタレイン溶液が赤くなる","アルカリ性の水溶液に入れたときの変化"],
+        ["ムラサキキャベツ液が赤っぽくなる","酸性の水溶液に入れたときの変化"],
+        ["ムラサキキャベツ液が青〜緑っぽくなる","アルカリ性の水溶液に入れたときの変化"]
+      ];
+      function gScInd() { return factQ("sc", "水溶液の性質", SC_IND_T, "指示薬の色の変化は、水溶液の性質（酸性・中性・アルカリ性）ごとに決まっています。変化の向きをセットで覚えましょう。"); }
+      var SC_PLANT_T = [
+        ["根","水や養分を吸い上げ、体を支えるはたらき"],
+        ["茎","水や養分の通り道になり、体を支えるはたらき"],
+        ["葉","光合成や蒸散を行うはたらき"],
+        ["花","種子を作るためのつくりで、受粉に関わるはたらき"],
+        ["気孔","葉の裏などにある小さな穴で、蒸散や空気の出入りに関わるつくり"]
+      ];
+      function gScPlant() { return factQ("sc", "植物", SC_PLANT_T, "植物の体のつくりは、部分ごとのはたらきと結びつけて覚えましょう。"); }
+      var SC_ROCK_T = [
+        ["れき岩","れき（2mm以上の粒）が固まってできた岩石"],
+        ["砂岩","砂の粒が固まってできた岩石"],
+        ["泥岩","泥の粒が固まってできた岩石"],
+        ["花こう岩","マグマが地下でゆっくり冷えて固まった岩石"],
+        ["玄武岩","マグマが地表近くで速く冷えて固まった岩石"],
+        ["石灰岩","サンゴなどの生き物の死がいが積もってできた岩石で、うすい塩酸で泡を出す"]
+      ];
+      function gScRock() { return factQ("sc", "大地の変化", SC_ROCK_T, "岩石は「粒の大きさ」と「でき方」で分類します。堆積岩は粒の大きさ、火成岩は冷え方の速さがポイントです。"); }
+      var SC_MOON_T = [
+        ["満月","月全体が丸く光って見える形"],
+        ["三日月","細い弓のように光って見える形"],
+        ["新月","月がほとんど見えないときの形"],
+        ["半月（上弦・下弦）","月の半分が光って見える形"]
+      ];
+      function gScMoon() { return factQ("sc", "月と星", SC_MOON_T, "月の形は、太陽・地球・月の位置関係で変わります。月は約1か月かけて満ち欠けを繰り返します。"); }
+      var INSECT_FULL = ["チョウ", "カブトムシ", "ハチ", "アリ", "テントウムシ"];
+      var INSECT_PART = ["バッタ", "セミ", "トンボ", "カマキリ", "コオロギ"];
+      function gInsect() {
+        var full = Math.random() < 0.5;
+        var ans = pk(full ? INSECT_FULL : INSECT_PART);
+        var others = [], used = {};
+        var pool = full ? INSECT_PART : INSECT_FULL;
+        while (others.length < 3) {
+          var o = pk(pool);
+          if (used[o]) continue;
+          used[o] = 1; others.push(o);
+        }
+        return mkq("sc", "昆虫の育ち方",
+          "次のうち、" + (full ? "完全変態（さなぎになる）" : "不完全変態（さなぎにならない）") + "で育つ昆虫はどれですか。", ans,
+          others.map(function (o) { return [o, (full ? "不完全変態" : "完全変態") + "の昆虫です。"]; }),
+          ans + " は" + (full ? "完全変態" : "不完全変態") + "の昆虫です。" + (full ? "幼虫→さなぎ→成虫と育ちます。" : "さなぎにならず、幼虫が成虫に似た姿のまま育ちます。"),
+          "さなぎがある＝完全変態、さなぎがない＝不完全変態、が区別のポイントです。");
+      }
+      var CONDUCT_YES = ["鉄", "銅", "アルミニウム", "十円玉（銅の合金）", "えんぴつの芯（黒鉛）"];
+      var CONDUCT_NO = ["木", "ゴム", "プラスチック", "ガラス", "紙", "陶器"];
+      function gConduct() {
+        var through = Math.random() < 0.5;
+        var ans = pk(through ? CONDUCT_YES : CONDUCT_NO);
+        var pool = through ? CONDUCT_NO : CONDUCT_YES;
+        var others = [], used = {};
+        while (others.length < 3) {
+          var o = pk(pool);
+          if (used[o]) continue;
+          used[o] = 1; others.push(o);
+        }
+        return mkq("sc", "電気の通り道",
+          "次のうち、電気を" + (through ? "通す" : "通さない") + "ものはどれですか。", ans,
+          others.map(function (o) { return [o, "電気を" + (through ? "通さない" : "通す") + "ものです。"]; }),
+          ans + " は電気を" + (through ? "通します。金属は電気を通します。" : "通しません。金属以外の身の回りの材料の多くは電気を通しません。"),
+          "電気を通すかどうかは、豆電球の回路につないで確かめられます。金属は通す、というのが大きな目安です。");
+      }
+      function gTeko() {
+        var distL = ri(2, 8), wL = ri(2, 8), moment = distL * wL;
+        var dists = [];
+        for (var d = 2; d <= 10; d++) if (moment % d === 0 && moment / d <= 12) dists.push(d);
+        var distR = pk(dists), wR = moment / distR;
+        return mkq("sc", "てこ", "てこの実験で、左側は支点から " + distL + " 目盛りの位置に " + wL + " 個のおもりをつるしました。右側は支点から " + distR + " 目盛りの位置に何個のおもりをつるすと、水平につり合いますか。", wR + " 個",
+          numWrongs(wR, []).map(function (w) { return [w[0] + " 個", w[1]]; }),
+          "つり合いは「目盛り × おもりの数」が左右で等しいときです。左は " + distL + " × " + wL + " = " + moment + "。右は " + distR + " × □ = " + moment + " なので、□ = " + wR + " 個です。",
+          "てこのつり合いは「支点からの距離 × 重さ」の積で決まります。支点から遠いほど、小さい重さでつり合います。");
+      }
+      var CIRCUIT_T = [
+        ["乾電池2個を直列につなぐと、豆電球は電池1個のときよりどうなりますか。", "明るくなる",
+          [["暗くなる", "並列のときと混同しています。直列は電流が強くなります。"], ["変わらない", "明るさが変わらないのは並列につないだときです。"], ["つかなくなる", "回路がつながっていればつきます。"]],
+          "直列に電池を増やすと電流が強くなり、豆電球は明るくなります。",
+          "電池の直列＝明るくなる、並列＝明るさは同じで長持ち、です。"],
+        ["乾電池2個を並列につなぐと、豆電球の明るさは電池1個のときと比べてどうなりますか。", "ほぼ変わらない",
+          [["明るくなる", "明るくなるのは直列のときです。"], ["半分になる", "明るさはほぼ変わらず、電池が長持ちします。"], ["つかなくなる", "回路がつながっていればつきます。"]],
+          "並列では明るさはほぼ変わりませんが、電池が長持ちします。",
+          "電池の直列＝明るくなる、並列＝明るさは同じで長持ち、です。"],
+        ["豆電球2個を直列につなぐと、1個のときより明るさはどうなりますか。", "暗くなる",
+          [["明るくなる", "豆電球が増えると、1個あたりの電流は弱くなります。"], ["変わらない", "変わらないのは並列のときの特徴です。"], ["2倍になる", "電流は弱くなるので暗くなります。"]],
+          "直列に豆電球を増やすと、電流が弱くなって暗くなります。",
+          "豆電球の直列＝暗くなる、並列＝明るさはほぼ同じ、です。"],
+        ["豆電球2個を並列につないだとき、1個の豆電球が切れると、もう1個はどうなりますか。", "ついたままになる",
+          [["消える", "消えるのは直列のときです。並列は通り道が別々です。"], ["明るくなる", "明るさはほぼ変わりません。"], ["電池が爆発する", "そのようなことは起こりません。"]],
+          "並列は通り道が2つあるので、1個が切れてももう1個はついたままです。",
+          "家の配線が並列なのは、1つを切っても他が使えるようにするためです。"],
+        ["振り子の糸を長くすると、1往復の時間（周期）はどうなりますか。", "長くなる",
+          [["短くなる", "糸が短いほど周期は短くなります。逆です。"], ["変わらない", "変わらないのは、おもりの重さや振れ幅を変えたときです。"], ["重さで決まる", "周期は糸の長さだけで決まります。"]],
+          "振り子の周期は糸の長さだけで決まり、長いほど周期は長くなります。",
+          "振り子の周期は「糸の長さ」だけ。重さ・振れ幅では変わりません。"],
+        ["振り子のおもりを重くすると、1往復の時間（周期）はどうなりますか。", "変わらない",
+          [["長くなる", "重さでは周期は変わりません。実験で確かめた結果です。"], ["短くなる", "重さでは周期は変わりません。"], ["糸の長さと同じだけ変わる", "周期を変えるのは糸の長さだけです。"]],
+          "おもりの重さを変えても周期は変わりません。周期は糸の長さだけで決まります。",
+          "「条件を1つだけ変えて比べる」実験の考え方が、理科の大切な基礎です。"]
+      ];
+      function gCircuit() {
+        var e = pk(CIRCUIT_T);
+        return mkq("sc", "電気と振り子", e[0], e[1], e[2], e[3], e[4]);
+      }
+      var SC_MISC_T = [
+        ["植物の種子が発芽するために必要な3つの条件はどれですか。", "水・空気・適当な温度",
+          [["水・空気・日光", "日光は発芽の条件ではありません。成長には必要です。"], ["水・肥料・日光", "肥料と日光は発芽の条件ではありません。"], ["空気・日光・肥料", "水が入っていません。発芽には水が必要です。"]],
+          "発芽の条件は、水・空気・適当な温度の3つです。実験では、1つの条件だけを変えて比べます。",
+          "発芽と成長は条件が違います。日光は「成長」の条件です。"],
+        ["空気を温めると、空気の体積はどうなりますか。", "大きくなる（膨張する）",
+          [["小さくなる", "小さくなるのは冷やしたときです。"], ["変わらない", "空気は温度で体積が変わります。"], ["重くなる", "変わるのは体積で、重さ（空気の量）は変わりません。"]],
+          "空気は温めると膨張して体積が大きくなり、冷やすと収縮します。",
+          "空気・水・金属は、温めると膨張するものが多いです。水は氷になるときも体積が増える特別な例です。"],
+        ["水が氷になると、体積はどうなりますか。", "大きくなる",
+          [["小さくなる", "水は凍ると体積が増える、珍しい物質です。"], ["変わらない", "ペットボトルの水を凍らせると容器が膨らむことからも分かります。"], ["半分になる", "そこまでは変わりませんが、確かに増えます。"]],
+          "水は氷になると体積が大きくなります。だから満水の容器を凍らせると破れることがあります。",
+          "「温めると膨張」と合わせて、水の特別な性質として覚えましょう。"],
+        ["集気びんの中でろうそくを燃やし続けると、やがて火が消えます。その主な理由はどれですか。", "びんの中の酸素が減ったから",
+          [["二酸化炭素が増えすぎて毒になったから", "増えたのは確かですが、消える主な理由は酸素が不足することです。"], ["水蒸気で湿ったから", "湿気は主な理由ではありません。"], ["びんが熱くなったから", "熱は主な理由ではありません。"]],
+          "燃焼には酸素が必要です。ふたをしたびんの中では酸素が減っていき、やがて燃えられなくなります。",
+          "燃焼の3条件（燃えるもの・酸素・温度）のうち、ここでは酸素が欠けました。"],
+        ["ろうそくが燃えた後の集気びんに石灰水を入れて振ると、白くにごりました。このことから分かることはどれですか。", "燃えた後に二酸化炭素が増えた",
+          [["酸素が増えた", "酸素は減っています。石灰水は酸素ではにごりません。"], ["水素ができた", "石灰水がにごるのは二酸化炭素の証拠です。"], ["窒素が減った", "窒素の変化を石灰水では確かめられません。"]],
+          "石灰水が白くにごるのは二酸化炭素がある証拠です。燃焼で酸素が使われ、二酸化炭素ができました。",
+          "石灰水＝二酸化炭素の検出、という組み合わせは鉄則です。"],
+        ["メダカが水の中で呼吸できるのは、どのつくりのおかげですか。", "えらで水中の酸素を取り入れるから",
+          [["肺で空気を吸うから", "魚には肺はありません。水面で空気を吸うわけでもありません。"], ["皮膚だけで呼吸するから", "主な呼吸器官はえらです。"], ["エラはないが口から酸素を飲むから", "口から取り入れた水をえらに通して酸素を取り入れます。"]],
+          "魚はえらを使って、水に溶けた酸素を取り入れています。",
+          "生き物の呼吸の仕方は、住む場所に合っています。人は肺、魚はえらです。"],
+        ["落ち葉の下などにいる土の中の小さな生き物のはたらきとして正しいものはどれですか。", "落ち葉などを食べて分解し、土を豊かにする",
+          [["土を固くする", "むしろ分解によって土は豊かになります。"], ["植物の根をすべて食べる", "根を食べるものもいますが、代表的なはたらきは分解です。"], ["土の中の水を全部飲む", "そのようなはたらきはありません。"]],
+          "ミミズやダンゴムシなどは、落ち葉を食べて分解し、栄養のある土を作る助けをしています。",
+          "土の中の生き物は、自然の「分解者」として食物連鎖を支えています。"],
+        ["食物連鎖の始まりになるのは、どの生き物ですか。", "植物（生産者）",
+          [["草食動物", "草食動物は植物を食べる側です。"], ["肉食動物", "肉食動物は他の動物を食べます。"], ["分解者", "分解者は最後に物質を土に返します。"]],
+          "光合成で養分を作る植物が、食物連鎖の出発点です。草食動物→肉食動物→分解者とつながります。",
+          "食べる・食べられるの関係は、エネルギーの流れでもあります。"],
+        ["金属の玉を熱すると、冷えているときは通った輪を通らなくなりました。その理由はどれですか。", "熱で金属が膨張したから",
+          [["金属が溶け始めたから", "溶けるほどの高温ではありません。体積が増えたのです。"], ["金属が軽くなったから", "重さは変わりません。体積が増えました。"], ["輪が縮んだから", "輪は熱していません。変わったのは玉の方です。"]],
+          "金属は熱すると膨張して体積が大きくなります。冷やすと元に戻ります。",
+          "電車のレールのつなぎ目に隙間があるのは、夏の膨張に備えるためです。"],
+        ["植物がよく成長するために必要なものの組み合わせはどれですか。", "日光・水・空気・適度な肥料",
+          [["日光だけ", "水や空気も必要です。"], ["水と暗闇", "暗闇では光合成ができません。"], ["肥料だけをたくさん", "肥料のやりすぎは枯れる原因にもなります。"]],
+          "成長には、光合成のための日光と水と二酸化炭素（空気）、そして適度な養分が必要です。",
+          "発芽の条件（水・空気・温度）と、成長の条件（＋日光）を区別しましょう。"],
+        ["山に降った雨水は、最後にどこへ集まりますか。", "川を通って海へ集まる",
+          [["すべて地下に消える", "一部は地下水になりますが、多くは川を流れて海へ行きます。"], ["雲に直接戻る", "蒸発して雲になるのは、海や地面からです。"], ["山にたまったままになる", "水は高い所から低い所へ流れます。"]],
+          "雨水は川を通って海に集まり、蒸発して雲になり、また雨として降るという循環をしています。",
+          "水の循環は「雨→川→海→水蒸気→雲→雨」の輪です。"]
+      ];
+      function gScMisc() {
+        var e = pk(SC_MISC_T);
+        return mkq("sc", "自然と生き物", e[0], e[1], e[2], e[3], e[4]);
+      }
+
+      /* ---------- 社会ジェネレータ ---------- */
+      var SO_PERSON = [
+        ["卑弥呼","邪馬台国の女王で、中国の王に使いを送った人物"],
+        ["聖徳太子","冠位十二階や十七条の憲法を定め、遣隋使を送った人物"],
+        ["聖武天皇","東大寺の大仏を作らせた奈良時代の天皇"],
+        ["藤原道長","摂関政治の全盛期を築いた平安時代の貴族"],
+        ["紫式部","「源氏物語」を書いた平安時代の作家"],
+        ["清少納言","「枕草子」を書いた平安時代の作家"],
+        ["平清盛","武士として初めて太政大臣になり、日宋貿易を行った人物"],
+        ["源頼朝","鎌倉幕府を開いた人物"],
+        ["足利義満","金閣を建て、室町幕府の力を安定させた将軍"],
+        ["足利義政","銀閣を建てた室町幕府の将軍"],
+        ["織田信長","楽市・楽座を行い、長篠の戦いで鉄砲隊を活用した武将"],
+        ["豊臣秀吉","太閤検地と刀狩を行い、全国を統一した人物"],
+        ["徳川家康","江戸幕府を開いた人物"],
+        ["徳川家光","参勤交代を制度化し、鎖国を完成させた将軍"],
+        ["ペリー","黒船を率いて浦賀に来航し、開国を求めたアメリカの軍人"],
+        ["坂本龍馬","薩長同盟の仲立ちをし、大政奉還に力を尽くした幕末の志士"],
+        ["西郷隆盛","江戸城の無血開城に貢献した幕末・明治の人物"],
+        ["福沢諭吉","「学問のすゝめ」を書き、慶應義塾を創設した明治の思想家"],
+        ["伊藤博文","初代内閣総理大臣で、大日本帝国憲法の制定に中心となった人物"],
+        ["板垣退助","自由民権運動を進め、国会の開設を求めた人物"],
+        ["野口英世","黄熱病などを研究した明治・大正の細菌学者"],
+        ["伊能忠敬","全国を測量して正確な日本地図を作った江戸時代の人物"]
+      ];
+      function gSoPerson() { return factQ("so", "歴史・人物", SO_PERSON, "歴史は「人物＋業績」をセットで覚えます。時代の順番（飛鳥→奈良→平安→鎌倉→室町→戦国→江戸→幕末→明治）も一緒に整理しましょう。"); }
+      var SO_EVENT = [
+        ["大化の改新","中大兄皇子と中臣鎌足が蘇我氏を倒して始めた政治改革"],
+        ["平城京への遷都","奈良に都が移され、奈良時代が始まった出来事"],
+        ["平安京への遷都","桓武天皇が都を京都に移し、平安時代が始まった出来事"],
+        ["鎌倉幕府の成立","源頼朝が征夷大将軍になり、武士の政治が始まった出来事"],
+        ["元寇","モンゴル帝国（元）が日本に2度攻めてきた出来事"],
+        ["本能寺の変","明智光秀が織田信長を討った出来事"],
+        ["関ヶ原の戦い","徳川家康が勝利し、江戸幕府を開くきっかけになった戦い"],
+        ["島原・天草一揆","江戸時代初期に九州で起きた、キリスト教徒らによる大きな一揆"],
+        ["日米和親条約","ペリー来航の翌年に結ばれ、日本が開国した条約"],
+        ["大政奉還","徳川慶喜が政権を朝廷に返した出来事"],
+        ["廃藩置県","藩を廃止して県を置いた明治政府の改革"],
+        ["地租改正","土地の価格に基づいて税を現金で納めさせる明治の改革"],
+        ["大日本帝国憲法の発布","1889年に発布された明治時代の憲法"],
+        ["日清戦争","明治時代に日本と清（中国）の間で起きた戦争"]
+      ];
+      function gSoEvent() { return factQ("so", "歴史・出来事", SO_EVENT, "出来事は「いつ・誰が・何をしたか」をセットで覚えます。前後の出来事とのつながりも意識しましょう。"); }
+      var SO_GEO_T = [
+        ["京浜工業地帯","東京・横浜を中心とする、日本最大級の工業地帯"],
+        ["中京工業地帯","名古屋を中心とし、自動車工業が特に盛んな工業地帯"],
+        ["阪神工業地帯","大阪・神戸を中心とする工業地帯"],
+        ["北九州工業地帯","鉄鋼業で発展した九州北部の工業地帯"],
+        ["太平洋ベルト","太平洋側に工業地帯が帯状に連なる地域"],
+        ["青森県のりんご","日本一の生産量を誇るりんごの産地"],
+        ["静岡県のお茶","日本有数のお茶の産地で、牧之原などが知られる"],
+        ["新潟県の米","コシヒカリの産地として知られる米どころ"],
+        ["琵琶湖","日本で最も大きな湖で、滋賀県にある"],
+        ["信濃川","日本で最も長い川で、長野県では千曲川と呼ばれる"],
+        ["利根川","流域面積が日本一の川で、関東平野を流れる"],
+        ["富士山","日本で最も高い山で、標高は3776m"]
+      ];
+      function gSoGeo() { return factQ("so", "地理（小5の復習）", SO_GEO_T, "地理は地図上の位置とセットで覚えます。工業地帯・川・湖・産地は日本の基本知識です。"); }
+      var SO_CIVIC_T = [
+        ["国会","国の法律を作る機関で、衆議院と参議院からなる"],
+        ["内閣","法律に基づいて政治を行う行政の中心機関"],
+        ["裁判所","法律に基づいて争いを裁く司法の機関"],
+        ["選挙","国民が代表者を選ぶしくみで、政治に参加する基本的な方法"],
+        ["税金","国や地方公共団体の仕事のために国民が納めるお金"],
+        ["日本国憲法","国の政治の基本を定めた、日本の最高法規"],
+        ["国民主権","国の政治の決定権は国民にあるという原則"]
+      ];
+      function gSoCivic() { return factQ("so", "公民・政治のしくみ", SO_CIVIC_T, "立法＝国会、行政＝内閣、司法＝裁判所という三権分立の対応は、中学校でもそのまま出ます。"); }
+      var ERA_EVENTS = [
+        ["縄文時代の土器づくり", 0], ["弥生時代の稲作の広まり", 1], ["古墳の造営", 2],
+        ["聖徳太子の政治", 3], ["東大寺の大仏の造立", 4], ["源氏物語の成立", 5],
+        ["鎌倉幕府の成立", 6], ["金閣の建立", 7], ["長篠の戦い", 8],
+        ["江戸幕府の成立", 9], ["ペリーの来航", 10], ["明治維新", 11]
+      ];
+      function gSoOrder() {
+        var picks = shuffle(ERA_EVENTS).slice(0, 3);
+        var sorted = picks.slice().sort(function (a, b) { return a[1] - b[1]; });
+        var ans = sorted.map(function (e) { return e[0]; }).join(" → ");
+        var perms = shuffle([
+          [0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]
+        ]).filter(function (p) { return !(p[0] === 0 && p[1] === 1 && p[2] === 2); }).slice(0, 3);
+        var wrongs = perms.map(function (p) {
+          return [p.map(function (i) { return sorted[i][0]; }).join(" → "), "時代の順番が違います。縄文→弥生→古墳→飛鳥→奈良→平安→鎌倉→室町→戦国→江戸→幕末・明治の流れで確認しましょう。"];
+        });
+        return mkq("so", "歴史・時代の順番", "次の出来事を、古い順に正しく並べたものはどれですか。", ans, wrongs,
+          "時代の順に並べると「" + ans + "」です。",
+          "歴史は時代の流れが土台です。大まかな時代の順番をまず体に入れましょう。");
+      }
+
+      /* ---------- 英語ジェネレータ（追加） ---------- */
+      var VOCAB2 = VOCAB.concat([
+        ["赤", "red"], ["青", "blue"], ["黄色", "yellow"], ["緑", "green"], ["黒", "black"], ["白", "white"],
+        ["サッカー", "soccer"], ["野球", "baseball"], ["バスケットボール", "basketball"], ["水泳", "swimming"],
+        ["先生", "teacher"], ["医者", "doctor"], ["歌手", "singer"], ["料理人", "cook"], ["警察官", "police officer"],
+        ["春", "spring"], ["夏", "summer"], ["秋", "fall"], ["冬", "winter"],
+        ["晴れ", "sunny"], ["雨", "rainy"], ["曇り", "cloudy"], ["雪", "snowy"],
+        ["頭", "head"], ["目", "eye"], ["耳", "ear"], ["手", "hand"],
+        ["りんご", "apple"], ["バナナ", "banana"], ["パン", "bread"], ["牛乳", "milk"],
+        ["日本", "Japan"], ["アメリカ", "the U.S."], ["イギリス", "the U.K."], ["オーストラリア", "Australia"]
+      ]);
+      function gVocab2() {
+        var e = pk(VOCAB2);
+        var others = [], used = {};
+        used[e[1]] = 1;
+        while (others.length < 3) {
+          var o = pk(VOCAB2);
+          if (used[o[1]]) continue;
+          used[o[1]] = 1; others.push(o);
+        }
+        if (Math.random() < 0.5) {
+          return mkq("en", "単語", "「" + e[0] + "」を英語で言うとどれですか。", e[1],
+            others.map(function (o) { return [o[1], "「" + o[0] + "」という意味です。"]; }),
+            "「" + e[0] + "」は " + e[1] + " です。",
+            "単語は意味とつづりをセットで覚えます。声に出して書くと定着します。");
+        }
+        return mkq("en", "単語", e[1] + " の意味として正しいものはどれですか。", e[0],
+          others.map(function (o) { return [o[0], o[1] + " の意味です。"]; }),
+          e[1] + " は「" + e[0] + "」という意味です。",
+          "英語から日本語、日本語から英語の両方向で覚えると、使える単語になります。");
+      }
+      // 数の単語（1〜20と区切りのよい数）
+      var NUM_T = [
+        ["1", "one"], ["2", "two"], ["3", "three"], ["4", "four"], ["5", "five"],
+        ["6", "six"], ["7", "seven"], ["8", "eight"], ["9", "nine"], ["10", "ten"],
+        ["11", "eleven"], ["12", "twelve"], ["13", "thirteen"], ["14", "fourteen"], ["15", "fifteen"],
+        ["16", "sixteen"], ["17", "seventeen"], ["18", "eighteen"], ["19", "nineteen"], ["20", "twenty"],
+        ["30", "thirty"], ["100", "one hundred"]
+      ];
+      function gNum() {
+        var e = pk(NUM_T);
+        var others = [], used = {};
+        used[e[1]] = 1;
+        while (others.length < 3) {
+          var o = pk(NUM_T);
+          if (used[o[1]]) continue;
+          used[o[1]] = 1; others.push(o);
+        }
+        if (Math.random() < 0.5) {
+          return mkq("en", "単語・数", "「" + e[0] + "」を英語で言うとどれですか。", e[1],
+            others.map(function (o) { return [o[1], "「" + o[0] + "」という意味です。"]; }),
+            "「" + e[0] + "」は " + e[1] + " です。",
+            "数は順番に声に出して覚えましょう。eleven（11）と twelve（12）は形が特別です。");
+        }
+        return mkq("en", "単語・数", e[1] + " の意味として正しいものはどれですか。", e[0],
+          others.map(function (o) { return [o[0], o[1] + " の意味です。"]; }),
+          e[1] + " は「" + e[0] + "」という意味です。",
+          "数は順番に声に出して覚えましょう。thirteen（13）と thirty（30）のように似た音のペアに注意です。");
+      }
+      // 短い文の意味（英文⇔日本語）。小学校の教科書に出てくる言い方が中心
+      var SENT_T = [
+        ["I like music.", "私は音楽が好きです"], ["I like dogs.", "私は犬が好きです"],
+        ["I like English.", "私は英語が好きです"], ["This is my pen.", "これは私の鉛筆です"],
+        ["That is my bag.", "あれは私のかばんです"], ["This is my family.", "これは私の家族です"],
+        ["I have a cat.", "私は猫を飼っています"], ["She is my friend.", "彼女は私の友達です"],
+        ["He is my brother.", "彼は私の兄（弟）です"], ["We are friends.", "私たちは友達です"],
+        ["I can run fast.", "私は速く走ることができます"], ["I can play soccer.", "私はサッカーができます"],
+        ["Let's sing a song.", "歌を歌おう"], ["Let's play basketball.", "バスケットボールをしよう"],
+        ["It's rainy today.", "今日は雨です"], ["It's cloudy today.", "今日は曇りです"],
+        ["It's snowy today.", "今日は雪です"],
+        ["I want to be a teacher.", "私は先生になりたいです"], ["I want to be a singer.", "私は歌手になりたいです"],
+        ["I went to the zoo.", "私は動物園に行きました"], ["I saw a big elephant.", "私は大きな象を見ました"],
+        ["I enjoyed the school trip.", "私は学校の旅行を楽しみました"],
+        ["I study English.", "私は英語を勉強します"],
+        ["Open the book, please.", "本を開いてください"], ["Stand up, please.", "立ってください"],
+        ["Sit down, please.", "座ってください"], ["Look at me, please.", "私を見てください"]
+      ];
+      function gSentMean() {
+        var e = pk(SENT_T);
+        var others = [], used = {};
+        used[e[0]] = 1;
+        while (others.length < 3) {
+          var o = pk(SENT_T);
+          if (used[o[0]]) continue;
+          used[o[0]] = 1; others.push(o);
+        }
+        if (Math.random() < 0.5) {
+          return mkq("en", "文の意味", e[0] + " の意味として正しいものはどれですか。", e[1],
+            others.map(function (o) { return [o[1], "「" + o[0] + "」の意味です。"]; }),
+            "「" + e[0] + "」は「" + e[1] + "」という意味です。",
+            "英文は、知っている単語の意味を組み合わせて考えましょう。単語が増えると、文の意味がつかめるようになります。");
+        }
+        return mkq("en", "文の意味", "「" + e[1] + "」を英語で言うとどれですか。", e[0],
+          others.map(function (o) { return [o[0], "「" + o[1] + "」という意味の文です。"]; }),
+          "「" + e[1] + "」は " + e[0] + " と言います。",
+          "文は、場面と一緒にまるごと覚えるのが近道です。声に出して言ってみましょう。");
+      }
+      // 会話の受け答え（質問・あいさつには日本語の意味を併記する）
+      var CONV_T = [
+        ["Good morning.", "おはよう", "Good morning.", "おはよう"],
+        ["Good afternoon.", "こんにちは", "Good afternoon.", "こんにちは"],
+        ["Thank you.", "ありがとう", "You're welcome.", "どういたしまして"],
+        ["How are you?", "元気ですか", "I'm fine.", "元気です"],
+        ["What's your name?", "あなたの名前は何ですか", "I'm Souta.", "私は爽太です"],
+        ["Nice to meet you.", "はじめまして", "Nice to meet you, too.", "こちらこそ、はじめまして"],
+        ["See you.", "またね", "See you.", "またね"],
+        ["I'm sorry.", "ごめんなさい", "That's OK.", "大丈夫です"],
+        ["Here you are.", "はい、どうぞ", "Thank you.", "ありがとう"],
+        ["How many pencils do you have?", "鉛筆は何本ありますか", "I have five.", "5本あります"],
+        ["What day is it today?", "今日は何曜日ですか", "It's Friday.", "金曜日です"],
+        ["How old are you?", "何歳ですか", "I'm twelve.", "12歳です"]
+      ];
+      function gConv() {
+        var e = pk(CONV_T);
+        var others = [], used = {};
+        used[e[2]] = 1;
+        while (others.length < 3) {
+          var o = pk(CONV_T);
+          if (used[o[2]]) continue;
+          used[o[2]] = 1; others.push(o);
+        }
+        return mkq("en", "会話表現", e[0] + "（" + e[1] + "）への答えとして自然なものはどれですか。", e[2],
+          others.map(function (o) { return [o[2], "「" + o[0] + "（" + o[1] + "）」への答えです。"]; }),
+          "「" + e[0] + "」は「" + e[1] + "」という意味で、答えは " + e[2] + "（" + e[3] + "）です。",
+          "会話は、質問と答えのペアで覚えましょう。日本語の意味を考えると、合う答えが選べます。");
+      }
+      // 文の穴埋め：日本語の文を併記し、意味の合う単語を選ぶ
+      var FILL_POOLS = {
+        sports: [["soccer", "サッカー"], ["baseball", "野球"], ["tennis", "テニス"], ["basketball", "バスケットボール"], ["swimming", "水泳"]],
+        canverb: [["swim", "泳ぐ"], ["run", "走る"], ["sing", "歌う"], ["dance", "踊る"], ["cook", "料理をする"]],
+        school: [["book", "本"], ["pencil", "鉛筆"], ["eraser", "消しゴム"], ["ruler", "定規"], ["bag", "かばん"], ["notebook", "ノート"]],
+        animals: [["dog", "犬"], ["cat", "猫"], ["bird", "鳥"], ["fish", "魚"], ["rabbit", "うさぎ"], ["elephant", "象"]],
+        food: [["apple", "りんご"], ["bread", "パン"], ["milk", "牛乳"], ["egg", "卵"], ["banana", "バナナ"]],
+        weather: [["sunny", "晴れ"], ["rainy", "雨"], ["cloudy", "曇り"], ["snowy", "雪"]],
+        colors: [["red", "赤"], ["blue", "青"], ["yellow", "黄色"], ["green", "緑"], ["black", "黒"], ["white", "白"]]
+      };
+      var FILL_T = [
+        ["I like (　　).", "私はサッカーが好きです", "soccer", "sports"],
+        ["I like (　　).", "私はテニスが好きです", "tennis", "sports"],
+        ["I play (　　).", "私は野球をします", "baseball", "sports"],
+        ["I can (　　).", "私は泳ぐことができます", "swim", "canverb"],
+        ["I can (　　).", "私は歌うことができます", "sing", "canverb"],
+        ["This is my (　　).", "これは私の本です", "book", "school"],
+        ["I have a (　　).", "私は鉛筆を持っています", "pencil", "school"],
+        ["I have a (　　).", "私は犬を飼っています", "dog", "animals"],
+        ["I have a (　　).", "私は猫を飼っています", "cat", "animals"],
+        ["I want an (　　).", "私はりんごがほしいです", "apple", "food"],
+        ["I drink (　　).", "私は牛乳を飲みます", "milk", "food"],
+        ["It's (　　) today.", "今日は晴れです", "sunny", "weather"],
+        ["It's (　　) today.", "今日は雨です", "rainy", "weather"],
+        ["I like (　　).", "私は青が好きです", "blue", "colors"],
+        ["My bag is (　　).", "私のかばんは赤です", "red", "colors"]
+      ];
+      function gWordFill() {
+        var e = pk(FILL_T);
+        var pool = FILL_POOLS[e[3]];
+        var ansJa = "";
+        pool.forEach(function (p) { if (p[0] === e[2]) ansJa = p[1]; });
+        var others = [], used = {};
+        used[e[2]] = 1;
+        while (others.length < 3) {
+          var o = pk(pool);
+          if (used[o[0]]) continue;
+          used[o[0]] = 1; others.push(o);
+        }
+        return mkq("en", "文の穴埋め", e[0] + "（" + e[1] + "）", e[2],
+          others.map(function (o) { return [o[0], "「" + o[1] + "」という意味の単語です。日本語の文の意味と合いません。"]; }),
+          "日本語の文は「" + e[1] + "」です。「" + ansJa + "」は " + e[2] + " なので、" + e[2] + " が入ります。",
+          "英文で分からないところがあっても、日本語の訳がヒントになります。意味の合う単語を探しましょう。");
+      }
+      // 将来の夢：なりたい仕事の単語を選ぶ（日本語の文を併記）
+      var DREAM_T = [
+        ["doctor", "医者"], ["teacher", "先生"], ["singer", "歌手"], ["cook", "料理人"],
+        ["soccer player", "サッカー選手"], ["vet", "獣医"], ["nurse", "看護師"],
+        ["police officer", "警察官"], ["farmer", "農家"], ["artist", "芸術家"]
+      ];
+      function gDream() {
+        var e = pk(DREAM_T), others = [], used = {};
+        used[e[0]] = 1;
+        while (others.length < 3) {
+          var o = pk(DREAM_T);
+          if (used[o[0]]) continue;
+          used[o[0]] = 1; others.push(o);
+        }
+        return mkq("en", "将来の夢", "I want to be a (　　).（私は将来、" + e[1] + "になりたい）", e[0],
+          others.map(function (o) { return [o[0], "「" + o[1] + "」という意味の単語です。日本語の文の意味と合いません。"]; }),
+          "日本語の文は「私は将来、" + e[1] + "になりたい」です。「" + e[1] + "」は " + e[0] + " なので、" + e[0] + " が入ります。",
+          "将来の夢を言う文では、なりたい仕事の単語が入ります。仕事の単語を増やしておきましょう。");
+      }
+
+      /* ---------- バンクの充填 ---------- */
+      function cntSubj(s) { var n = 0; BANK.forEach(function (q) { if (q.s === s) n++; }); return n; }
+      function fillGenerated(s, fns, target) {
+        var seen = {};
+        // 重複判定は「問題文＋正解」の組み合わせで行う（同じ型でも答えが違えば別の問題として扱う）
+        BANK.forEach(function (q) { seen[q.s + "|" + q.q + "|" + q.c[q.a]] = 1; });
+        var guard = 0;
+        while (cntSubj(s) < target && guard < 40000) {
+          guard++;
+          var q = null;
+          try { q = pk(fns)(); } catch (err) { q = null; }
+          if (!q || !q.c || q.c.length !== 4) continue;
+          var key = q.s + "|" + q.q + "|" + q.c[q.a];
+          if (seen[key]) continue;
+          var dup = false, cs = {};
+          q.c.forEach(function (x) { if (cs[x]) dup = true; cs[x] = 1; });
+          if (dup) continue;
+          seen[key] = 1;
+          BANK.push(q);
+        }
+      }
+      fillGenerated("ja", [gKanjiRead, gKanjiWrite, gYoji, gKanyo, gKotowaza, gAntonym, gKeigo, gDoon, gShugo, gJaRead], 200);
+      fillGenerated("ma", [gFracAdd, gFracMul, gDecMul, gPercent, gSpeed, gCircle, gRatio, gProp, gAvg, gVolume, gAngle, gAreaShape, gUnit, gXExpr, gApprox, gFracInt, gSymmetry], 200);
+      fillGenerated("sc", [gScOrgan, gScGas, gScInd, gScPlant, gScRock, gScMoon, gInsect, gConduct, gTeko, gCircuit, gScMisc], 200);
+      fillGenerated("so", [gSoPerson, gSoEvent, gSoGeo, gSoCivic, gSoOrder], 200);
+      fillGenerated("en", [gVocab, gVocab2, gNum, gSentMean, gConv, gWordFill, gDream], 200);
+
+      /* ================= 動作 ================= */
+      var MIX_PLAN = { ja: 4, ma: 5, sc: 3, so: 3, en: 5 };
+      var LETTERS = ["ア", "イ", "ウ", "エ"];
+      var state = { list: [], idx: 0, answered: false, picked: null, results: [], lastList: [], runDate: "", kind: null, restoring: false, restoredWasFirst: false, hintFlags: {} };
+      // ヒント：答えそのものは出さず、考え方・着眼点（基礎のポイント）だけを示す
+      function hintFor(q) {
+        if (q.s === "en") {
+          return "日本語の文や日本語の意味を先に読もう。" + (q.base || "聞かれていることに合う答えを選ぼう。");
+        }
+        if (q.p) return "答えは本文の中にあるよ。言い換えや「いわば」「つまり」の後ろに注目しよう。" + (q.base || "");
+        return q.base || "問題文をもう一度ゆっくり読んで、何を聞かれているか確かめよう。";
+      }
+      function showHint() {
+        if (state.answered) return;
+        var q = state.list[state.idx];
+        if (!q) return;
+        state.hintFlags[state.idx] = true;
+        $("q-hint-text").textContent = hintFor(q);
+        $("q-hint-box").classList.remove("hidden");
+        $("btn-hint").disabled = true;
+        $("btn-hint").textContent = "ヒントを表示中";
+        saveProgress();
+      }
+
+      function $(id) { return document.getElementById(id); }
+      function bySubject(s) { return BANK.filter(function (q) { return q.s === s; }); }
+      function show(id) {
+        ["screen-home", "screen-quiz", "screen-result", "screen-earn", "screen-shot", "screen-earn-shot"].forEach(function (x) {
+          $(x).classList.toggle("hidden", x !== id);
+        });
+        window.scrollTo(0, 0);
+      }
+      // 全問題の冒頭に「何をすればいいか」を示す指示文を付ける
+      function instructionFor(q) {
+        var t = q.q || "";
+        if (q.p) return "次の文章を読んで、質問に答えなさい。";
+        var blank = /[（(]　+[）)]/.test(t);
+        if (q.s === "en") {
+          if (blank) return "（　）に入る英語として正しいものを選びなさい。";
+          if (q.f === "会話表現") return "会話の答えとして自然なものを選びなさい。";
+          if (q.f === "文の意味") {
+            return /^[A-Za-z]/.test(t) ? "次の英文の意味として正しいものを選びなさい。" : "次の日本語に合う英文を選びなさい。";
+          }
+          if (t.indexOf("を英語で言うと") >= 0) return "日本語の言葉に合う英語を選びなさい。";
+          return "英語の言葉の意味として正しいものを選びなさい。";
+        }
+        if (blank) {
+          if (/漢字|同音異義語/.test(q.f)) return "（　）に入る漢字として正しいものを選びなさい。";
+          return "（　）に入るものとして正しいものを選びなさい。";
+        }
+        if (/計算しなさい/.test(t)) return "次の計算をして、正しい答えを選びなさい。";
+        if (/求めなさい/.test(t)) return "次の問題を解いて、正しい答えを選びなさい。";
+        if (/並べたもの/.test(t)) return "正しく並べたものを選びなさい。";
+        if (/しなさい/.test(t)) return "次の問題の答えとして正しいものを選びなさい。";
+        return "正しいものを1つ選びなさい。";
+      }
+      // 選択肢の並びをシャッフルし、正解位置を追跡する
+      function prepare(q) {
+        var order = shuffle([0, 1, 2, 3]);
+        return {
+          s: q.s, f: q.f, p: q.p || null, q: q.q, ins: instructionFor(q),
+          choices: order.map(function (i) { return q.c[i]; }),
+          a: order.indexOf(q.a),
+          good: q.good, bad: q.bad, base: q.base
+        };
+      }
+      // 同じ問題を解き直す用：選択肢の並びだけシャッフルし直す
+      function reprepare(q) {
+        var order = shuffle([0, 1, 2, 3]);
+        return {
+          s: q.s, f: q.f, p: q.p, q: q.q, ins: q.ins || instructionFor(q),
+          choices: order.map(function (i) { return q.choices[i]; }),
+          a: order.indexOf(q.a),
+          good: q.good, bad: q.bad, base: q.base
+        };
+      }
+      function buildMix() {
+        // 同日中は新しいセットを作らない：保存済みの今日のセットがあればそれを返す。
+        // 新しいセットの生成・保存は、日付が変わって保存が無効化されたときだけ行う。
+        ensureToday();
+        if (store.mixList && store.mixList.length === 20) return store.mixList;
+        var list = [];
+        Object.keys(MIX_PLAN).forEach(function (s) {
+          shuffle(bySubject(s)).slice(0, MIX_PLAN[s]).forEach(function (q) { list.push(q); });
+        });
+        var made = shuffle(list).map(prepare);
+        // 今日の問題セットとして保存する（ホームに戻っても再読み込みしても同じ問題になる）
+        store.mixList = made;
+        saveStore();
+        return made;
+      }
+      // 今日の問題セット：保存済みがあればそれを使い、なければ作って保存する
+      function getTodayMix() {
+        ensureToday();
+        if (store.mixList && store.mixList.length === 20) return store.mixList;
+        return buildMix();
+      }
+      function buildSubject(s) {
+        return shuffle(bySubject(s)).slice(0, 10).map(prepare);
+      }
+      function start(list, kind) {
+        ensureToday();
+        state = { list: list, idx: 0, answered: false, picked: null, results: [], lastList: list, runDate: todayKey(), kind: kind || "mix", restoring: false, restoredWasFirst: false, hintFlags: {} };
+        saveProgress();
+        show("screen-quiz");
+        renderQuestion();
+      }
+      // 解いている途中の状態を保存する（再読み込みしても同じ問題の続きから再開できる）
+      function saveProgress() {
+        if (!state.list || !state.list.length) return;
+        store.progress = {
+          list: state.list, idx: state.idx, results: state.results,
+          answered: state.answered, picked: state.picked,
+          kind: state.kind, runDate: state.runDate, hintFlags: state.hintFlags || {}
+        };
+        saveStore();
+      }
+      function expHTML(q) {
+        return "<h3>正解と理由</h3><p>" + q.good + "</p>" +
+          "<h3>ほかの選択肢がちがう理由</h3><p>" + q.bad + "</p>" +
+          "<h3>基礎のポイント</h3><p>" + q.base + "</p>";
+      }
+      function renderQuestion() {
+        var q = state.list[state.idx];
+        var sub = SUBJECTS[q.s];
+        var badge = $("q-badge");
+        badge.textContent = sub.name;
+        badge.className = "badge " + sub.cls;
+        $("q-count").textContent = (state.idx + 1) + " / " + state.list.length;
+        $("q-field").textContent = q.f;
+        $("q-bar").style.width = ((state.idx) / state.list.length * 100) + "%";
+        $("q-ins").textContent = q.ins || instructionFor(q);
+        var pas = $("q-passage");
+        if (q.p) { pas.textContent = q.p; pas.classList.remove("hidden"); }
+        else { pas.classList.add("hidden"); }
+        $("q-text").textContent = q.q;
+        $("q-feedback").classList.add("hidden");
+        // ヒント表示のリセット（この問題で既に使っていれば開いた状態で復元する）
+        if (!state.hintFlags) state.hintFlags = {};
+        if (state.hintFlags[state.idx]) {
+          $("q-hint-text").textContent = hintFor(q);
+          $("q-hint-box").classList.remove("hidden");
+          $("btn-hint").disabled = true;
+          $("btn-hint").textContent = "ヒントを表示中";
+        } else {
+          $("q-hint-text").textContent = "";
+          $("q-hint-box").classList.add("hidden");
+          $("btn-hint").disabled = false;
+          $("btn-hint").textContent = "ヒントを見る";
+        }
+        $("q-hint-area").classList.remove("hidden");
+        state.answered = false;
+        var box = $("q-choices");
+        box.innerHTML = "";
+        q.choices.forEach(function (text, i) {
+          var b = document.createElement("button");
+          b.className = "choice";
+          var mark = document.createElement("span");
+          mark.className = "mark"; mark.textContent = LETTERS[i];
+          var span = document.createElement("span");
+          span.textContent = text;
+          b.appendChild(mark); b.appendChild(span);
+          b.addEventListener("click", function () { answer(i); });
+          box.appendChild(b);
+        });
+      }
+      function answer(i) {
+        if (state.answered) return;
+        state.answered = true;
+        state.picked = i;
+        var q = state.list[state.idx];
+        var ok = (i === q.a);
+        state.results.push({ q: q, picked: i, ok: ok, hint: !!(state.hintFlags && state.hintFlags[state.idx]) });
+        paintAnswered(i);
+        saveProgress();
+      }
+      // 回答済みの見た目（正解・不正解の色と解説）を描く。再開時の復元でも使う
+      function paintAnswered(i) {
+        var q = state.list[state.idx];
+        var ok = (i === q.a);
+        var buttons = $("q-choices").querySelectorAll(".choice");
+        buttons.forEach(function (b, bi) {
+          b.disabled = true;
+          if (bi === q.a) b.classList.add("correct");
+          else if (bi === i) b.classList.add("wrong");
+          else b.classList.add("dim");
+        });
+        var v = $("q-verdict");
+        v.textContent = ok ? "正解！ よくできました" : "ざんねん、不正解… 解説を読んでみよう";
+        v.className = "verdict " + (ok ? "ok" : "ng");
+        $("q-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[q.a] + "：" + q.choices[q.a] + "</p>" + expHTML(q);
+        $("btn-next").textContent = (state.idx + 1 >= state.list.length) ? "結果を見る" : "つぎの問題へ";
+        $("btn-hint").disabled = true;
+        $("q-feedback").classList.remove("hidden");
+        $("q-bar").style.width = ((state.idx + 1) / state.list.length * 100) + "%";
+      }
+      function next() {
+        if (state.idx + 1 >= state.list.length) { renderResult(); return; }
+        state.idx++;
+        state.picked = null;
+        saveProgress();
+        renderQuestion();
+      }
+      // お小遣い：20問モードのみ対象。10問→10円、15問→20円、20問全問正解→30円、9問以下→0円
+      function rewardFor(correct, total) {
+        if (total !== 20) return null;
+        if (correct >= 20) return 30;
+        if (correct >= 15) return 20;
+        if (correct >= 10) return 10;
+        return 0;
+      }
+      function rewardNextText(best) {
+        if (best >= 20) return "ベストは全問正解！ 30円は上限です";
+        if (best >= 15) return "ベストをあと " + (20 - best) + " 問上げると 30円";
+        if (best >= 10) return "ベストをあと " + (15 - best) + " 問上げると 20円";
+        return "ベストをあと " + (10 - best) + " 問上げると 10円";
+      }
+      // 問題を一意に指すキー（ふり返りで正解できた問題の記録に使う）
+      function qkey(q) { return q.s + "|" + q.q; }
+      // その日の記録（ブラウザに保存し、ホームに戻っても再読み込みしても維持する）。
+      // 初回の20問の結果を正式記録として保持し、やり直しでは上書きしない。ベスト正答数で報酬を判定する。
+      // 保存は日付に紐付け、読み込み時に日付が変わっていたら前日の分はすべて無効化する。
+      var STORE_KEY = "souta-g6-drill-day-v1";
+      function emptyStore() {
+        return { dateKey: todayKey(), mixList: null, first: null, bestCorrect: 0, completed: null, progress: null, missFixed: {}, missCleared: false, firstMissKeys: [] };
+      }
+      function loadStore() {
+        try {
+          var raw = window.localStorage.getItem(STORE_KEY);
+          if (!raw) return emptyStore();
+          var s = JSON.parse(raw);
+          if (!s || s.dateKey !== todayKey()) return emptyStore();
+          var e = emptyStore();
+          e.mixList = s.mixList || null;
+          e.first = s.first || null;
+          e.bestCorrect = s.bestCorrect || 0;
+          e.completed = s.completed || null;
+          e.progress = s.progress || null;
+          e.missFixed = (s.missFixed && typeof s.missFixed === "object") ? s.missFixed : {};
+          e.missCleared = !!s.missCleared;
+          e.firstMissKeys = s.firstMissKeys || [];
+          // 旧データ移行：初回ミスのキーが未保存でも、初回ランが最新の完了記録として残っていればそこから復元する
+          if (!e.firstMissKeys.length && e.first && e.completed && e.completed.wasFirst && e.completed.results) {
+            e.firstMissKeys = e.completed.results.filter(function (r) { return !r.ok; }).map(function (r) { return qkey(r.q); });
+          }
+          return e;
+        } catch (err) { return emptyStore(); }
+      }
+      var store = loadStore();
+      function saveStore() {
+        try { window.localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (err) { /* 保存できない環境では従来どおりメモリ内だけで動く */ }
+      }
+      // 日付が変わっていたら、前日のセット・記録を無効化して今日の分に切り替える
+      function ensureToday() {
+        var k = todayKey();
+        if (store.dateKey !== k) {
+          store = emptyStore();
+          day = { dateKey: k, first: null, bestCorrect: 0, missFixed: {}, missCleared: false, firstMissKeys: [] };
+          saveStore();
+        }
+      }
+      var day = { dateKey: store.dateKey, first: store.first, bestCorrect: store.bestCorrect, missFixed: store.missFixed || {}, missCleared: !!store.missCleared, firstMissKeys: store.firstMissKeys || [] };
+      var lastRecords = null;
+      function todayKey() {
+        var n = new Date();
+        return n.getFullYear() + "-" + (n.getMonth() + 1) + "-" + n.getDate();
+      }
+      function snapshotResults(results) {
+        var rows = {};
+        Object.keys(SUBJECTS).forEach(function (s) {
+          var rs = results.filter(function (r) { return r.q.s === s; });
+          rows[s] = { n: rs.length, c: rs.filter(function (r) { return r.ok; }).length };
+        });
+        return {
+          correct: results.filter(function (r) { return r.ok; }).length,
+          total: results.length,
+          rows: rows,
+          misses: results.filter(function (r) { return !r.ok; }).map(function (r) { return { s: r.q.s, f: r.q.f, hint: !!r.hint }; }),
+          hints: results.filter(function (r) { return r.hint; }).map(function (r) { return { s: r.q.s, f: r.q.f, ok: !!r.ok }; }),
+          hintCount: results.filter(function (r) { return r.hint; }).length
+        };
+      }
+      // その日のごほうび金額。ふり返り全問正解ならベスト結果によらず上限30円
+      function dayYen() { return day.missCleared ? 30 : rewardFor(day.bestCorrect, 20); }
+      function missRemain() { return day.firstMissKeys.filter(function (k) { return !day.missFixed[k]; }).length; }
+      function computeRecords() {
+        var key = todayKey();
+        if (day.dateKey !== key) day = { dateKey: key, first: null, bestCorrect: 0, missFixed: {}, missCleared: false, firstMissKeys: [] };
+        var snap = snapshotResults(state.results);
+        var is20 = snap.total === 20;
+        // 保存済みの結果カードを復元しているときは、記録を数え直さない（保存済みの記録をそのまま使う）
+        if (state.restoring) {
+          var rDisplay = (is20 && day.first) ? day.first : snap;
+          return { snap: snap, display: rDisplay, is20: is20, isFirst: !!state.restoredWasFirst, bestCorrect: day.bestCorrect, hasRecord: !!day.first, missCleared: day.missCleared, yen: dayYen(), missRemain: missRemain() };
+        }
+        var isFirst = false;
+        // 記録に数えるのは「今日の日付で始めた20問」だけ。前日の問題を翌日に解いても得点・報酬には反映されない
+        var eligible = is20 && state.runDate === key;
+        if (eligible) {
+          if (!day.first) {
+            day.first = snap; isFirst = true;
+            // 初回で間違えた問題のキーを記録する（ふり返り報酬の判定用）。初回の正式記録はこの後も上書きしない
+            day.firstMissKeys = state.results.filter(function (r) { return !r.ok; }).map(function (r) { return qkey(r.q); });
+            day.missFixed = {};
+            day.missCleared = day.firstMissKeys.length === 0;
+          }
+          if (snap.correct > day.bestCorrect) day.bestCorrect = snap.correct;
+        }
+        // 間違えた問題だけのふり返りも報酬対象：初回で間違えた問題をふり返りで正解できたら記録し、
+        // 全部正解できたら missCleared が立ち、その日のごほうびは上限30円になる（何回でも挑戦可）
+        if (state.kind === "miss" && day.first && state.runDate === key && day.firstMissKeys.length) {
+          state.results.forEach(function (r) {
+            if (r.ok && day.firstMissKeys.indexOf(qkey(r.q)) >= 0) day.missFixed[qkey(r.q)] = true;
+          });
+          if (day.firstMissKeys.every(function (k) { return day.missFixed[k]; })) day.missCleared = true;
+        }
+        var display = (eligible && day.first && !isFirst) ? day.first : snap;
+        return { snap: snap, display: display, is20: is20, isFirst: isFirst, bestCorrect: day.bestCorrect, hasRecord: !!day.first, missCleared: day.missCleared, yen: dayYen(), missRemain: missRemain() };
+      }
+      function renderResult() {
+        show("screen-result");
+        $("shot-area").classList.add("hidden");
+        var rec = computeRecords();
+        lastRecords = rec;
+        // 今日の記録を保存する：途中の状態は消し、終わった20問は結果カードごと復元できるように残す
+        store.progress = null;
+        if (rec.is20 && state.runDate === todayKey()) {
+          store.completed = { list: state.lastList, results: state.results, kind: state.kind, runDate: state.runDate, wasFirst: rec.isFirst };
+        }
+        store.first = day.first;
+        store.bestCorrect = day.bestCorrect;
+        store.missFixed = day.missFixed;
+        store.missCleared = day.missCleared;
+        store.firstMissKeys = day.firstMissKeys;
+        saveStore();
+        refreshHome();
+        sendProgress(true);
+        var snap = rec.snap, display = rec.display;
+        var total = display.total;
+        var correct = display.correct;
+        $("r-score").textContent = correct;
+        $("r-total").textContent = total;
+        var ratio = total ? correct / total : 0;
+        $("r-pct").textContent = Math.round(ratio * 100) + "%";
+        var now = new Date();
+        var wdays = ["日", "月", "火", "水", "木", "金", "土"];
+        $("r-date").textContent = now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日（" + wdays[now.getDay()] + "）";
+        var msg;
+        if (ratio >= 0.9) msg = "すばらしい！ この調子で続けましょう。";
+        else if (ratio >= 0.7) msg = "よくがんばりました。";
+        else if (ratio >= 0.4) msg = "間違えた問題こそ伸びしろです。";
+        else msg = "解説を読んで基礎から確認しよう。";
+        $("r-msg").textContent = msg;
+        // やり直しのときは、今回の結果を別枠で示し、カード本体は初回の記録を表示する
+        var tr2 = $("r-this-run");
+        if (rec.is20 && !rec.isFirst && rec.hasRecord) {
+          tr2.innerHTML = "今回の結果は <b>" + snap.correct + " / " + snap.total + "問</b>（正答率 " + Math.round(snap.correct / snap.total * 100) + "%）でした。下のカードは初回の記録です。";
+          tr2.classList.remove("hidden");
+          $("r-first-tag").classList.remove("hidden");
+        } else {
+          tr2.classList.add("hidden");
+          $("r-first-tag").classList.add("hidden");
+        }
+        var reward = rewardFor(snap.correct, snap.total);
+        if (state.kind === "miss" && rec.hasRecord) {
+          // ふり返りランの結果画面では、その日のごほうび（ふり返り込み）を表示する
+          $("r-reward-label").textContent = "今日のごほうび";
+          $("r-reward").textContent = rec.yen > 0 ? rec.yen + "円ゲット！" : "0円";
+          $("r-reward-next").textContent = rec.missCleared
+            ? "間違えた問題のふり返りを全問正解したので、上限の30円です！"
+            : "ふり返りであと " + rec.missRemain + " 問正解すれば、今日のごほうびは上限の30円になります。何回でも挑戦できます。";
+        } else {
+          $("r-reward-label").textContent = "今回の獲得額";
+          $("r-reward").textContent = reward === null ? "対象外" : (reward > 0 ? reward + "円ゲット！" : "0円");
+          $("r-reward-next").textContent = rec.hasRecord
+            ? (rec.missCleared ? "間違えた問題のふり返りを全問正解したので、上限の30円です！" : rewardNextText(rec.bestCorrect))
+            : "「今日の20問」で記録がつきます";
+        }
+        $("r-best").textContent = !rec.hasRecord ? "まだ20問に挑戦していません"
+          : (rec.missCleared && rec.bestCorrect < 20 ? "ふり返り全問正解 ・ 30円ゲット（上限30円）"
+          : "ベスト " + rec.bestCorrect + "問正解 ・ " + rec.yen + "円ゲット（上限30円）");
+        var papaMsg;
+        var pctVal = ratio * 100;
+        if (ratio >= 1) papaMsg = "実は天才だったんですね";
+        else if (pctVal >= 90) papaMsg = "なかなかやりますね";
+        else if (pctVal >= 80) papaMsg = "さすがです";
+        else if (pctVal >= 70) papaMsg = "まぁいいでしょう";
+        else if (pctVal >= 60) papaMsg = "悪くないね";
+        else if (pctVal >= 50) papaMsg = "ギリギリだね";
+        else if (pctVal >= 40) papaMsg = "危うい非常に危うい";
+        else if (pctVal >= 30) papaMsg = "勉強してください！";
+        else if (pctVal >= 20) papaMsg = "なにやってるんですか！勉強してください！";
+        else if (pctVal >= 10) papaMsg = "べ、べ、べ、勉強してください！！";
+        else papaMsg = "嘘やろ！？";
+        $("r-papa").textContent = papaMsg;
+        var tb = $("r-breakdown");
+        tb.innerHTML = "";
+        Object.keys(SUBJECTS).forEach(function (s) {
+          var row = display.rows[s];
+          var tr = document.createElement("tr");
+          tr.innerHTML = "<td></td><td class=\"num\"></td><td class=\"num\"></td><td class=\"num\"></td>";
+          var dot = document.createElement("span");
+          dot.className = "dot-inline";
+          dot.style.background = "var(--" + SUBJECTS[s].cls + ")";
+          tr.children[0].appendChild(dot);
+          tr.children[0].appendChild(document.createTextNode(SUBJECTS[s].name));
+          tr.children[1].textContent = row.n;
+          tr.children[2].textContent = row.c;
+          tr.children[3].textContent = row.n ? Math.round(row.c / row.n * 100) + "%" : "―";
+          tb.appendChild(tr);
+        });
+        // カードのまちがえた問題リストは、表示中の記録（初回）のものを使う
+        var misses = display.misses;
+        var brief = $("r-miss-brief");
+        brief.innerHTML = "";
+        $("r-miss-count").textContent = misses.length ? misses.length + "問" : "";
+        if (misses.length) {
+          misses.forEach(function (m, n) {
+            var li = document.createElement("li");
+            var num = document.createElement("span");
+            num.className = "n"; num.textContent = (n + 1) + ".";
+            var sn = document.createElement("span");
+            sn.className = "s"; sn.textContent = SUBJECTS[m.s].name;
+            sn.style.color = "var(--" + SUBJECTS[m.s].cls + ")";
+            var fd = document.createElement("span");
+            fd.textContent = m.f;
+            li.appendChild(num); li.appendChild(sn); li.appendChild(fd);
+            brief.appendChild(li);
+          });
+        } else {
+          var liOk = document.createElement("li");
+          liOk.className = "none"; liOk.textContent = "なし（全問正解！）";
+          brief.appendChild(liOk);
+        }
+        // ヒントを使った問題（表示中の記録＝初回のものを使う。旧データでは hints が無い場合がある）
+        var hintList = display.hints || [];
+        var hBrief = $("r-hint-brief");
+        if (hBrief) {
+          hBrief.innerHTML = "";
+          $("r-hint-count").textContent = hintList.length ? hintList.length + "問" : "";
+          if (hintList.length) {
+            hintList.forEach(function (m, n) {
+              var li = document.createElement("li");
+              var num = document.createElement("span");
+              num.className = "n"; num.textContent = (n + 1) + ".";
+              var sn = document.createElement("span");
+              sn.className = "s"; sn.textContent = SUBJECTS[m.s].name;
+              sn.style.color = "var(--" + SUBJECTS[m.s].cls + ")";
+              var fd = document.createElement("span");
+              fd.textContent = m.f + (m.ok ? "（正解）" : "（不正解）");
+              li.appendChild(num); li.appendChild(sn); li.appendChild(fd);
+              hBrief.appendChild(li);
+            });
+          } else {
+            var liNo = document.createElement("li");
+            liNo.className = "none"; liNo.textContent = "なし（ヒントなしで解きました）";
+            hBrief.appendChild(liNo);
+          }
+        }
+        // 同日中は「新しい問題でもう一度」を無効化する：新しいセットは日付が変わったときだけ作る。
+        // やり直しは「今の問題をもう一度」（今日の保存済みセット）を使う。
+        var againBtn = $("btn-again");
+        var againNote = $("again-note");
+        ensureToday();
+        if (store.mixList && store.mixList.length === 20) {
+          againBtn.disabled = true;
+          againBtn.textContent = "新しい問題は明日になります";
+          if (againNote) againNote.classList.remove("hidden");
+        } else {
+          againBtn.disabled = false;
+          againBtn.textContent = "新しい問題でもう一度";
+          if (againNote) againNote.classList.add("hidden");
+        }
+        var card = $("r-miss-card");
+        var listEl = $("r-miss-list");
+        listEl.innerHTML = "";
+        var curMisses = state.results.filter(function (r) { return !r.ok; });
+        if (curMisses.length) {
+          card.classList.remove("hidden");
+          curMisses.forEach(function (r, n) {
+            var d = document.createElement("details");
+            d.className = "miss-item";
+            var sm = document.createElement("summary");
+            sm.textContent = (n + 1) + ". " + (r.q.ins ? r.q.ins + "　" : "") + r.q.q.replace(/\n/g, " ") + (r.hint ? "［ヒント使用］" : "");
+            var body = document.createElement("div");
+            body.className = "exp";
+            body.innerHTML = "<p class=\"ans\">正解は " + LETTERS[r.q.a] + "：" + r.q.choices[r.q.a] +
+              "（あなたは " + LETTERS[r.picked] + "：" + r.q.choices[r.picked] + " を選びました）</p>" + expHTML(r.q);
+            d.appendChild(sm); d.appendChild(body);
+            listEl.appendChild(d);
+          });
+          $("btn-retry-miss").classList.remove("hidden");
+        } else {
+          card.classList.add("hidden");
+          $("btn-retry-miss").classList.add("hidden");
+        }
+      }
+
+      /* ---------- スクショ用カード（画面表示） ---------- */
+      // ダウンロードに頼らず、カードだけの画面をそのまま表示してスマホでスクショできるようにする。
+      // 表示内容は結果画面の正式記録（初回）と同じデータを使う。
+      function renderShotCard() {
+        var rec = lastRecords || computeRecords();
+        var display = rec.display;
+        $("sc-date").textContent = $("r-date").textContent;
+        $("sc-score").textContent = display.correct;
+        $("sc-total").textContent = display.total;
+        $("sc-pct").textContent = (display.total ? Math.round(display.correct / display.total * 100) : 0) + "%";
+        $("sc-first-tag").classList.toggle("hidden", !(rec.is20 && !rec.isFirst && rec.hasRecord));
+        var reward = rec.hasRecord ? rec.yen : null;
+        if (reward === null) {
+          $("sc-reward-box").classList.add("hidden");
+        } else {
+          $("sc-reward-box").classList.remove("hidden");
+          $("sc-reward").textContent = reward > 0 ? reward + "円ゲット！" : "0円";
+          $("sc-best").textContent = $("r-best").textContent;
+        }
+        $("sc-papa").textContent = $("r-papa").textContent;
+        var tb = $("sc-breakdown");
+        tb.innerHTML = "";
+        Object.keys(SUBJECTS).forEach(function (s) {
+          var row = display.rows[s];
+          var tr = document.createElement("tr");
+          tr.innerHTML = "<td></td><td class=\"num\"></td><td class=\"num\"></td><td class=\"num\"></td>";
+          var dot = document.createElement("span");
+          dot.className = "dot-inline";
+          dot.style.background = "var(--" + SUBJECTS[s].cls + ")";
+          tr.children[0].appendChild(dot);
+          tr.children[0].appendChild(document.createTextNode(SUBJECTS[s].name));
+          tr.children[1].textContent = row.n;
+          tr.children[2].textContent = row.c;
+          tr.children[3].textContent = row.n ? Math.round(row.c / row.n * 100) + "%" : "―";
+          tb.appendChild(tr);
+        });
+        var misses = display.misses;
+        var list = $("sc-miss-list");
+        list.innerHTML = "";
+        list.classList.toggle("cols", misses.length >= 7);
+        $("sc-miss-count").textContent = misses.length ? misses.length + "問" : "";
+        if (misses.length) {
+          misses.forEach(function (m, n) {
+            var li = document.createElement("li");
+            var num = document.createElement("span");
+            num.className = "n"; num.textContent = (n + 1) + ".";
+            var sn = document.createElement("span");
+            sn.className = "s"; sn.textContent = SUBJECTS[m.s].name;
+            sn.style.color = "var(--" + SUBJECTS[m.s].cls + ")";
+            var fd = document.createElement("span");
+            fd.textContent = m.f;
+            li.appendChild(num); li.appendChild(sn); li.appendChild(fd);
+            list.appendChild(li);
+          });
+        } else {
+          var liOk = document.createElement("li");
+          liOk.className = "none"; liOk.textContent = "なし（全問正解！）";
+          list.appendChild(liOk);
+        }
+      }
+
+      /* ---------- 結果カード画像（PNG）の生成 ---------- */
+      var SHOT_COLORS = { ja: "#9d2c4a", ma: "#0f766e", sc: "#4d7c0f", so: "#b45309", en: "#2b5ea7" };
+      function rrPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+      function wrapLines(ctx, text, maxW) {
+        var lines = [], cur = "";
+        String(text).split("").forEach(function (ch) {
+          if (ch === "\n") { lines.push(cur); cur = ""; return; }
+          if (cur && ctx.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch; }
+          else cur += ch;
+        });
+        lines.push(cur);
+        return lines;
+      }
+      function makeResultCardImage() {
+        var rec = lastRecords || computeRecords();
+        var display = rec.display;
+        var total = display.total;
+        var correct = display.correct;
+        var pct = total ? Math.round(correct / total * 100) : 0;
+        var dateTxt = $("r-date").textContent;
+        var msgTxt = $("r-msg").textContent;
+        var papaTxt = $("r-papa").textContent;
+        // 画像カードも正式記録（初回）を表示し、お小遣いはその日の金額（ふり返り全問正解なら30円）で表示する
+        var reward = rec.hasRecord ? rec.yen : null;
+        var rows = Object.keys(SUBJECTS).map(function (s) {
+          var row = display.rows[s];
+          return { s: s, n: row.n, c: row.c, p: row.n ? Math.round(row.c / row.n * 100) + "%" : "―" };
+        });
+        var misses = display.misses.map(function (m) { return { q: { s: m.s, f: m.f } }; });
+        var hintItems = (display.hints || []).map(function (m) { return { q: { s: m.s, f: m.f }, ok: m.ok }; });
+
+        var MARU = "\"Zen Maru Gothic\", \"Hiragino Maru Gothic ProN\", sans-serif";
+        var BODY = "\"Zen Kaku Gothic New\", \"Hiragino Kaku Gothic ProN\", sans-serif";
+        var INK = "#22303c", SOFT = "#55636e", ACCENT = "#c8432b", LINE = "#ddd5c4", BG2 = "#f2eee4", GOOD = "#1e7d4f", BAD = "#b3372a";
+        var GOLD = "#9a6b00", GOLDBG = "#fdf3d0", GOLDLINE = "#e3c964";
+
+        var W = 720, MARGIN = 28, CARDW = W - MARGIN * 2, PAD = 36, CW = CARDW - PAD * 2;
+        var meas = document.createElement("canvas").getContext("2d");
+        meas.font = "900 30px " + MARU;
+        var papaLines = wrapLines(meas, papaTxt, CW - 36);
+        var papaH = 16 + 24 + papaLines.length * 42 + 26;
+        var rewardH = reward === null ? 0 : 64;
+        meas.font = "500 21px " + BODY;
+        var missLines = [];
+        if (misses.length) {
+          misses.forEach(function (r, n) {
+            var ls = wrapLines(meas, (n + 1) + ". " + SUBJECTS[r.q.s].name + "　" + r.q.f, CW - 8);
+            ls.forEach(function (l) { missLines.push(l); });
+          });
+        } else { missLines = ["なし（全問正解！）"]; }
+        var missH = 34 + missLines.length * 30 + 4;
+        var hintLines = [];
+        if (hintItems.length) {
+          hintItems.forEach(function (r, n) {
+            var ls = wrapLines(meas, (n + 1) + ". " + SUBJECTS[r.q.s].name + "　" + r.q.f + (r.ok ? "（正解）" : "（不正解）"), CW - 8);
+            ls.forEach(function (l) { hintLines.push(l); });
+          });
+        } else { hintLines = ["なし（ヒントなしで解きました）"]; }
+        var hintH = 34 + hintLines.length * 30 + 4;
+        var tableH = 38 + rows.length * 36;
+        var H = MARGIN * 2 + 32 + 42 + 92 + rewardH + (rewardH ? 12 : 0) + papaH + 14 + tableH + 16 + missH + 12 + hintH + 30;
+
+        var SCALE = 1.5;
+        var cv = document.createElement("canvas");
+        cv.width = Math.round(W * SCALE);
+        cv.height = Math.round(H * SCALE);
+        var ctx = cv.getContext("2d");
+        ctx.scale(SCALE, SCALE);
+        ctx.fillStyle = "#faf8f3";
+        ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        ctx.shadowColor = "rgba(34,48,60,0.18)";
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 4;
+        rrPath(ctx, MARGIN, MARGIN, CARDW, H - MARGIN * 2, 24);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.restore();
+        rrPath(ctx, MARGIN, MARGIN, CARDW, H - MARGIN * 2, 24);
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        var x = MARGIN + PAD;
+        var y = MARGIN + 32;
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = INK;
+        ctx.font = "900 28px " + MARU;
+        ctx.textAlign = "left";
+        ctx.fillText("今日の結果", x, y + 28);
+        ctx.font = "700 19px " + BODY;
+        ctx.fillStyle = SOFT;
+        ctx.textAlign = "right";
+        ctx.fillText(dateTxt, x + CW, y + 26);
+        ctx.textAlign = "left";
+        y += 42;
+        y += 62;
+        ctx.fillStyle = INK;
+        ctx.font = "900 58px " + MARU;
+        var scoreTxt = correct + " / " + total + "問";
+        ctx.fillText(scoreTxt, x, y);
+        var scoreW = ctx.measureText(scoreTxt).width;
+        ctx.font = "700 21px " + BODY;
+        ctx.fillStyle = SOFT;
+        ctx.fillText("正答率", x + scoreW + 22, y - 26);
+        ctx.font = "900 30px " + MARU;
+        ctx.fillStyle = ACCENT;
+        ctx.fillText(pct + "%", x + scoreW + 22, y + 4);
+        ctx.font = "700 19px " + BODY;
+        ctx.fillStyle = SOFT;
+        y += 30;
+        ctx.fillText(msgTxt, x, y);
+        y += 14;
+        if (reward !== null) {
+          rrPath(ctx, x, y, CW, rewardH, 14);
+          ctx.fillStyle = GOLDBG;
+          ctx.fill();
+          ctx.strokeStyle = GOLDLINE;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = GOLD;
+          ctx.font = "900 17px " + MARU;
+          ctx.fillText("お小遣い（今日のベスト）", x + 18, y + 27);
+          ctx.font = "700 17px " + BODY;
+          ctx.fillStyle = SOFT;
+          ctx.fillText(rec.missCleared && rec.bestCorrect < 20 ? "間違えた問題のふり返り全問正解！" : "ベスト " + rec.bestCorrect + "問正解 ・ " + rewardNextText(rec.bestCorrect), x + 18, y + 52);
+          ctx.font = "900 34px " + MARU;
+          ctx.fillStyle = GOLD;
+          ctx.textAlign = "right";
+          ctx.fillText(reward > 0 ? reward + "円ゲット！" : "0円", x + CW - 18, y + 44);
+          ctx.textAlign = "left";
+          y += rewardH + 12;
+        }
+        rrPath(ctx, x, y, CW, papaH, 14);
+        ctx.fillStyle = BG2;
+        ctx.fill();
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = ACCENT;
+        ctx.font = "900 16px " + MARU;
+        ctx.fillText("パパからの一言", x + 18, y + 34);
+        ctx.fillStyle = INK;
+        ctx.font = "900 30px " + MARU;
+        papaLines.forEach(function (l, i) {
+          ctx.fillText(l, x + 18, y + 40 + 24 + (i + 1) * 42 - 8);
+        });
+        y += papaH + 14;
+        var colOut = x + CW * 0.60, colOk = x + CW * 0.79, colPct = x + CW;
+        ctx.font = "700 19px " + BODY;
+        ctx.fillStyle = SOFT;
+        ctx.fillText("教科", x + 4, y + 26);
+        ctx.textAlign = "right";
+        ctx.fillText("出題", colOut, y + 26);
+        ctx.fillText("正解", colOk, y + 26);
+        ctx.fillText("正答率", colPct, y + 26);
+        ctx.textAlign = "left";
+        y += 38;
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = 1;
+        rows.forEach(function (row) {
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + CW, y); ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(x + 11, y + 22, 6, 0, Math.PI * 2);
+          ctx.fillStyle = SHOT_COLORS[row.s];
+          ctx.fill();
+          ctx.font = "500 21px " + BODY;
+          ctx.fillStyle = INK;
+          ctx.fillText(SUBJECTS[row.s].name, x + 26, y + 29);
+          ctx.textAlign = "right";
+          ctx.fillText(String(row.n), colOut, y + 29);
+          ctx.fillText(String(row.c), colOk, y + 29);
+          ctx.fillText(row.p, colPct, y + 29);
+          ctx.textAlign = "left";
+          y += 36;
+        });
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + CW, y); ctx.stroke();
+        y += 16;
+        ctx.fillStyle = INK;
+        ctx.font = "900 21px " + MARU;
+        var missHead = "まちがえた問題（教科・分野）";
+        ctx.fillText(missHead, x, y + 22);
+        if (misses.length) {
+          var headW = ctx.measureText(missHead).width;
+          ctx.fillStyle = BAD;
+          ctx.font = "700 19px " + BODY;
+          ctx.fillText(misses.length + "問", x + headW + 34, y + 22);
+        }
+        y += 34;
+        ctx.font = "500 21px " + BODY;
+        if (!misses.length) { ctx.fillStyle = GOOD; ctx.font = "700 21px " + BODY; }
+        else ctx.fillStyle = INK;
+        missLines.forEach(function (l) {
+          y += 30;
+          ctx.fillText(l, x + 4, y);
+        });
+        y += 12;
+        ctx.fillStyle = INK;
+        ctx.font = "900 21px " + MARU;
+        var hintHead = "ヒントを使った問題（教科・分野）";
+        ctx.fillText(hintHead, x, y + 22);
+        if (hintItems.length) {
+          var hintHeadW = ctx.measureText(hintHead).width;
+          ctx.fillStyle = GOLD;
+          ctx.font = "700 19px " + BODY;
+          ctx.fillText(hintItems.length + "問", x + hintHeadW + 34, y + 22);
+        }
+        y += 34;
+        ctx.font = "500 21px " + BODY;
+        if (!hintItems.length) { ctx.fillStyle = GOOD; ctx.font = "700 21px " + BODY; }
+        else ctx.fillStyle = INK;
+        hintLines.forEach(function (l) {
+          y += 30;
+          ctx.fillText(l, x + 4, y);
+        });
+
+        function showShot(url) {
+          $("shot-img").src = url;
+          $("shot-dl").href = url;
+          $("shot-area").classList.remove("hidden");
+          $("shot-area").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        if (cv.toBlob) {
+          cv.toBlob(function (blob) {
+            if (blob) showShot(URL.createObjectURL(blob));
+            else showShot(cv.toDataURL("image/png"));
+          }, "image/png");
+        } else {
+          showShot(cv.toDataURL("image/png"));
+        }
+      }
+
+      /* ================= お小遣い稼ぎコーナー ================= */
+      // 毎日の20問とは完全に別の記録。漢字読み100問・漢字書き100問・計算100問、各1問正解で1円、合計最大300円。
+      // 正解済み・間違えた問題はブラウザに保存し、途中でやめても続きから再開できる。
+      // 問題バンクは乱数の種を固定して作るので、開くたびに同じ100問・同じ順番になる。
+      var EARN_KEY = "souta-g6-earn-v1";
+      var EARN_EXTRA_KANJI = [
+        ["暗記","あんき"],["安全","あんぜん"],["意味","いみ"],["印象","いんしょう"],["運動","うんどう"],
+        ["映画","えいが"],["栄養","えいよう"],["笑顔","えがお"],["遠足","えんそく"],["会議","かいぎ"],
+        ["海岸","かいがん"],["学習","がくしゅう"],["合図","あいず"],["活動","かつどう"],["家庭","かてい"],
+        ["感動","かんどう"],["簡単","かんたん"],["気温","きおん"],["記念","きねん"],["牛乳","ぎゅうにゅう"],
+        ["緊張","きんちょう"],["銀行","ぎんこう"],["空港","くうこう"],["経験","けいけん"],["計画","けいかく"],
+        ["健康","けんこう"],["工夫","くふう"],["自信","じしん"],["親切","しんせつ"],["信号","しんごう"],
+        ["世話","せわ"],["相談","そうだん"],["体育","たいいく"],["台風","たいふう"],["題名","だいめい"],
+        ["地図","ちず"],["注文","ちゅうもん"],["仲間","なかま"],["苦手","にがて"],["発表","はっぴょう"],
+        ["返事","へんじ"],["勉強","べんきょう"],["用意","ようい"],["連絡","れんらく"],["掃除","そうじ"],
+        ["食堂","しょくどう"],["宿題","しゅくだい"],["準備","じゅんび"],["自由","じゆう"],["失敗","しっぱい"],
+        ["成功","せいこう"],["質問","しつもん"]
+      ];
+      var EARN_KANJI = (function () {
+        var seen = {}, out = [];
+        KANJI.concat(EARN_EXTRA_KANJI).forEach(function (e) {
+          if (!seen[e[0]]) { seen[e[0]] = 1; out.push(e); }
+        });
+        return out.slice(0, 100);
+      })();
+      function mulberry32(seed) {
+        var t = seed >>> 0;
+        return function () {
+          t += 0x6D2B79F5;
+          var r = Math.imul(t ^ (t >>> 15), 1 | t);
+          r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+          return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function withSeed(seed, fn) {
+        var orig = Math.random;
+        Math.random = mulberry32(seed);
+        try { return fn(); } finally { Math.random = orig; }
+      }
+      function earnDistractors(i) {
+        var e = EARN_KANJI[i], out = [], used = {};
+        used[e[0]] = 1;
+        var offs = [7, 23, 41, 13, 29, 53, 3, 17, 31, 47, 59, 71, 11, 19, 37, 43];
+        for (var k = 0; k < offs.length && out.length < 3; k++) {
+          var d = EARN_KANJI[(i + offs[k]) % EARN_KANJI.length];
+          if (used[d[0]] || d[1] === e[1]) continue;
+          used[d[0]] = 1; out.push(d);
+        }
+        return out;
+      }
+      function buildEarnKanji(cat) {
+        return withSeed(cat === "read" ? 20261207 : 20261208, function () {
+          return EARN_KANJI.map(function (e, i) {
+            var ds = earnDistractors(i), raw;
+            if (cat === "read") {
+              raw = { s: "ja", f: "漢字の読み",
+                q: "「" + e[0] + "」の読み方として正しいものはどれですか。",
+                c: [e[1]].concat(ds.map(function (d) { return d[1]; })), a: 0,
+                good: "「" + e[0] + "」は「" + e[1] + "」と読みます。",
+                bad: ds.map(function (d) { return "「" + d[1] + "」は「" + d[0] + "」の読み方です。"; }).join(""),
+                base: "熟語の読みは、言葉ごと覚えるのが基本です。知っている別の熟語の読みと取り違えないようにしましょう。" };
+            } else {
+              raw = { s: "ja", f: "漢字の書き",
+                q: "「" + e[1] + "」と読む言葉として正しいものはどれですか。",
+                c: [e[0]].concat(ds.map(function (d) { return d[0]; })), a: 0,
+                good: "「" + e[1] + "」と読むのは「" + e[0] + "」です。",
+                bad: ds.map(function (d) { return "「" + d[0] + "」は「" + d[1] + "」と読みます。"; }).join(""),
+                base: "読み方から正しい漢字を思い出す練習は、書く力の土台になります。" };
+            }
+            return prepare(raw);
+          });
+        });
+      }
+      function buildEarnCalc() {
+        return withSeed(20261209, function () {
+          var fns = [gFracAdd, gFracMul, gDecMul, gPercent, gSpeed, gCircle, gRatio, gProp, gAvg, gVolume, gAngle, gAreaShape, gUnit, gXExpr, gApprox, gFracInt];
+          var out = [], seen = {}, guard = 0;
+          while (out.length < 100 && guard < 60000) {
+            guard++;
+            var q = null;
+            try { q = pk(fns)(); } catch (err) { q = null; }
+            if (!q || !q.c || q.c.length !== 4) continue;
+            var key = q.q + "|" + q.c[q.a];
+            if (seen[key]) continue;
+            var dup = false, cs = {};
+            q.c.forEach(function (x) { if (cs[x]) dup = true; cs[x] = 1; });
+            if (dup) continue;
+            seen[key] = 1;
+            out.push(prepare(q));
+          }
+          return out;
+        });
+      }
+      var EARN_BANK = { read: buildEarnKanji("read"), write: buildEarnKanji("write"), calc: buildEarnCalc() };
+      var EARN_CATS = {
+        read: { name: "漢字読み", badgeCls: "ja", desc: "漢字の読み方を答えよう" },
+        write: { name: "漢字書き", badgeCls: "ja", desc: "読み方に合う正しい漢字を選ぼう" },
+        calc: { name: "計算問題", badgeCls: "ma", desc: "小6までの計算に挑戦しよう" }
+      };
+      function emptyEarn() {
+        return { read: { solved: {}, missed: {} }, write: { solved: {}, missed: {} }, calc: { solved: {}, missed: {} }, session: null };
+      }
+      function loadEarn() {
+        try {
+          var raw = window.localStorage.getItem(EARN_KEY);
+          if (!raw) return emptyEarn();
+          var s = JSON.parse(raw), e = emptyEarn();
+          ["read", "write", "calc"].forEach(function (c) {
+            if (s && s[c]) {
+              if (s[c].solved && typeof s[c].solved === "object") e[c].solved = s[c].solved;
+              if (s[c].missed && typeof s[c].missed === "object") e[c].missed = s[c].missed;
+            }
+          });
+          if (s && s.session && typeof s.session === "object") e.session = s.session;
+          return e;
+        } catch (err) { return emptyEarn(); }
+      }
+      var earnStore = loadEarn();
+      function saveEarn() {
+        try { window.localStorage.setItem(EARN_KEY, JSON.stringify(earnStore)); } catch (err) { /* 保存できない環境ではメモリ内だけで動く */ }
+      }
+      function earnSolvedCount(cat) { return Object.keys(earnStore[cat].solved).length; }
+      function earnMissedList(cat) {
+        return Object.keys(earnStore[cat].missed).map(function (k) { return Number(k); }).sort(function (a, b) { return a - b; });
+      }
+      function earnTotalYen() {
+        return ["read", "write", "calc"].reduce(function (sum, c) { return sum + earnSolvedCount(c); }, 0);
+      }
+      var es = null;
+      // 解いている途中のセッション（部門・問題の並び・何問目か・回答済みかどうか）を保存する。
+      // ホームに戻っても、再読み込みしても、中断した問題そのものから再開できるようにするため。
+      function saveEarnSession() {
+        if (!es) return;
+        earnStore.session = { cat: es.cat, mode: es.mode, queue: es.queue, idx: es.idx, answered: es.answered, picked: es.picked, gotYen: es.gotYen, correctCount: es.correctCount, total: es.total };
+        saveEarn();
+      }
+      function clearEarnSession() {
+        if (earnStore.session) { earnStore.session = null; saveEarn(); }
+      }
+      function earnStart(cat, mode) {
+        var queue;
+        if (mode === "retry") {
+          queue = earnMissedList(cat);
+        } else {
+          queue = [];
+          for (var i = 0; i < EARN_BANK[cat].length; i++) {
+            if (!earnStore[cat].solved[i] && !earnStore[cat].missed[i]) queue.push(i);
+          }
+        }
+        if (!queue.length) return;
+        es = { cat: cat, mode: mode, queue: queue, idx: 0, answered: false, picked: null, gotYen: 0, correctCount: 0, total: queue.length };
+        saveEarnSession();
+        show("screen-earn");
+        $("earn-quiz-area").classList.remove("hidden");
+        $("earn-done-area").classList.add("hidden");
+        earnRender();
+      }
+      function earnRender() {
+        var q = EARN_BANK[es.cat][es.queue[es.idx]];
+        var meta = EARN_CATS[es.cat];
+        var badge = $("e-badge");
+        badge.textContent = meta.name + (es.mode === "retry" ? "・再挑戦" : "");
+        badge.className = "badge " + meta.badgeCls;
+        $("e-count").textContent = (es.idx + 1) + " / " + es.queue.length + "問";
+        $("e-field").textContent = "獲得 " + earnSolvedCount(es.cat) + "円 / 100円";
+        $("e-bar").style.width = earnSolvedCount(es.cat) + "%";
+        $("e-ins").textContent = q.ins || instructionFor(q);
+        $("e-text").textContent = q.q;
+        $("e-feedback").classList.add("hidden");
+        es.answered = false;
+        es.picked = null;
+        var box = $("e-choices");
+        box.innerHTML = "";
+        q.choices.forEach(function (text, i) {
+          var b = document.createElement("button");
+          b.className = "choice";
+          var mark = document.createElement("span");
+          mark.className = "mark"; mark.textContent = LETTERS[i];
+          var span = document.createElement("span");
+          span.textContent = text;
+          b.appendChild(mark); b.appendChild(span);
+          b.addEventListener("click", function () { earnAnswer(i); });
+          box.appendChild(b);
+        });
+      }
+      function earnAnswer(i) {
+        if (!es || es.answered) return;
+        es.answered = true;
+        var prevGrandTotal = grandTotal();
+        es.picked = i;
+        var qi = es.queue[es.idx];
+        var q = EARN_BANK[es.cat][qi];
+        var ok = (i === q.a);
+        if (ok) {
+          if (!earnStore[es.cat].solved[qi]) { earnStore[es.cat].solved[qi] = true; es.gotYen++; }
+          delete earnStore[es.cat].missed[qi];
+          es.correctCount++;
+        } else if (!earnStore[es.cat].solved[qi]) {
+          earnStore[es.cat].missed[qi] = true;
+        }
+        saveEarn();
+        earnPaint(i);
+        saveEarnSession();
+        refreshTotalUI();
+        if (grandTotal() > prevGrandTotal) sendProgress(false);
+      }
+      // 回答済みの見た目（色・解説・次へボタン）を描く。記録の更新はしないので、再開時の復元でも使える
+      function earnPaint(i) {
+        var q = EARN_BANK[es.cat][es.queue[es.idx]];
+        var ok = (i === q.a);
+        var buttons = $("e-choices").querySelectorAll(".choice");
+        buttons.forEach(function (b, bi) {
+          b.disabled = true;
+          if (bi === q.a) b.classList.add("correct");
+          else if (bi === i) b.classList.add("wrong");
+          else b.classList.add("dim");
+        });
+        var v = $("e-verdict");
+        v.textContent = ok ? "正解！ 1円ゲット！" : "ざんねん、不正解… 解説を読んでみよう";
+        v.className = "verdict " + (ok ? "ok" : "ng");
+        $("e-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[q.a] + "：" + q.choices[q.a] + "</p>" + expHTML(q);
+        $("btn-e-next").textContent = (es.idx + 1 >= es.queue.length) ? "結果を見る" : "つぎの問題へ";
+        $("e-field").textContent = "獲得 " + earnSolvedCount(es.cat) + "円 / 100円";
+        $("e-bar").style.width = earnSolvedCount(es.cat) + "%";
+        $("e-feedback").classList.remove("hidden");
+      }
+      // 保存済みのお小遣いセッションから、中断した問題そのものから再開する。
+      // セッションが終わっていれば earnFinish で消えているので、ここには入ってこない。
+      function resumeEarnSession() {
+        var s = earnStore.session;
+        if (!s || !EARN_BANK[s.cat] || !s.queue || !s.queue.length || s.idx >= s.queue.length) return false;
+        es = { cat: s.cat, mode: s.mode, queue: s.queue, idx: s.idx, answered: false, picked: null, gotYen: s.gotYen || 0, correctCount: s.correctCount || 0, total: s.total || s.queue.length };
+        show("screen-earn");
+        $("earn-quiz-area").classList.remove("hidden");
+        $("earn-done-area").classList.add("hidden");
+        earnRender();
+        if (s.answered && s.picked !== null && s.picked !== undefined) {
+          es.answered = true;
+          es.picked = s.picked;
+          earnPaint(s.picked);
+        }
+        return true;
+      }
+      var lastEarnSession = null;
+      function earnFinish() {
+        clearEarnSession();
+        var cat = es.cat, meta = EARN_CATS[cat];
+        lastEarnSession = { cat: cat, mode: es.mode, total: es.total, correctCount: es.correctCount, gotYen: es.gotYen };
+        var solved = earnSolvedCount(cat);
+        var missed = earnMissedList(cat).length;
+        var remain = EARN_BANK[cat].length - solved - missed;
+        $("earn-quiz-area").classList.add("hidden");
+        $("earn-done-area").classList.remove("hidden");
+        window.scrollTo(0, 0);
+        $("e-done-title").textContent = solved >= EARN_BANK[cat].length ? "クリア！ おめでとう！" : "おつかれさま！";
+        $("e-done-text").textContent = "今回は " + es.total + "問中 " + es.correctCount + "問正解で、" + es.gotYen + "円ゲットしました。" +
+          meta.name + "の獲得額は " + solved + "円 / 100円です。" +
+          (missed ? "間違えた問題が " + missed + "問あります。再挑戦で正解すれば1円になります。" : "") +
+          (remain > 0 ? "まだ解いていない問題が " + remain + "問あります。" : "");
+        $("e-done-total").textContent = earnTotalYen();
+        $("btn-e-more").classList.toggle("hidden", remain <= 0);
+        $("btn-e-retry").classList.toggle("hidden", missed <= 0);
+        refreshEarn();
+        // 結果画面を表示したら、累計が増えていない回でも進捗を必ず送信する
+        sendProgress(true);
+      }
+      function refreshEarn() {
+        var totalEl = $("earn-total-yen");
+        if (!totalEl) return;
+        totalEl.textContent = earnTotalYen();
+        var wrap = $("earn-cats");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        ["read", "write", "calc"].forEach(function (cat) {
+          var meta = EARN_CATS[cat];
+          var solved = earnSolvedCount(cat);
+          var missed = earnMissedList(cat).length;
+          var total = EARN_BANK[cat].length;
+          var remain = total - solved - missed;
+          var row = document.createElement("div");
+          row.className = "earn-cat";
+          var head = document.createElement("div");
+          head.className = "earn-cat-head";
+          var nm = document.createElement("span");
+          nm.className = "earn-cat-name";
+          nm.textContent = meta.name;
+          head.appendChild(nm);
+          if (solved >= total) {
+            var cb = document.createElement("span");
+            cb.className = "clear-badge";
+            cb.textContent = "クリア済み！";
+            head.appendChild(cb);
+          }
+          var yen = document.createElement("span");
+          yen.className = "earn-cat-yen";
+          yen.textContent = solved + "円";
+          head.appendChild(yen);
+          row.appendChild(head);
+          var info = document.createElement("p");
+          info.className = "earn-cat-info";
+          info.textContent = meta.desc + "（全" + total + "問・1問1円）　正解 " + solved + " / " + total + "問" +
+            (missed ? "　間違えた問題 " + missed + "問" : "");
+          row.appendChild(info);
+          var bar = document.createElement("div");
+          bar.className = "bar";
+          var fill = document.createElement("div");
+          fill.style.width = (total ? solved / total * 100 : 0) + "%";
+          bar.appendChild(fill);
+          row.appendChild(bar);
+          var btns = document.createElement("div");
+          btns.className = "earn-cat-btns";
+          if (remain > 0) {
+            var main = document.createElement("button");
+            main.className = "btn btn-primary";
+            main.textContent = (solved === 0 && missed === 0) ? "はじめる（残り" + remain + "問）" : "つづきをする（残り" + remain + "問）";
+            main.addEventListener("click", function () { earnStart(cat, "main"); });
+            btns.appendChild(main);
+          }
+          if (missed > 0) {
+            var rt = document.createElement("button");
+            rt.className = "btn btn-ghost";
+            rt.textContent = "まちがえた問題に再挑戦（" + missed + "問）";
+            rt.addEventListener("click", function () { earnStart(cat, "retry"); });
+            btns.appendChild(rt);
+          }
+          if (solved >= total) {
+            var done = document.createElement("p");
+            done.className = "note";
+            done.style.margin = "0";
+            done.textContent = "全問正解でクリアしました。この部門は100円確定です。";
+            btns.appendChild(done);
+          }
+          row.appendChild(btns);
+          wrap.appendChild(row);
+        });
+      }
+      $("btn-e-next").addEventListener("click", function () {
+        if (!es) return;
+        if (es.idx + 1 >= es.queue.length) { earnFinish(); return; }
+        es.idx++;
+        saveEarnSession();
+        earnRender();
+      });
+      $("btn-e-quit").addEventListener("click", function () {
+        saveEarnSession();
+        show("screen-home");
+        refreshEarn();
+        if (typeof refreshHome === "function") refreshHome();
+      });
+      $("btn-e-home").addEventListener("click", function () {
+        show("screen-home");
+        refreshEarn();
+        if (typeof refreshHome === "function") refreshHome();
+      });
+      $("btn-e-more").addEventListener("click", function () { if (es) earnStart(es.cat, "main"); });
+      $("btn-e-retry").addEventListener("click", function () { if (es) earnStart(es.cat, "retry"); });
+
+      /* ---------- お小遣い稼ぎコーナー スクショ用カード ---------- */
+      function renderEarnShotCard() {
+        var now = new Date();
+        var wdays = ["日", "月", "火", "水", "木", "金", "土"];
+        $("esc-date").textContent = now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日（" + wdays[now.getDay()] + "）";
+        var ses = $("esc-session");
+        if (lastEarnSession) {
+          var meta = EARN_CATS[lastEarnSession.cat];
+          ses.innerHTML = "";
+          ses.appendChild(document.createTextNode("今回は「" + meta.name + (lastEarnSession.mode === "retry" ? "・再挑戦" : "") + "」で " + lastEarnSession.total + "問中 " + lastEarnSession.correctCount + "問正解、"));
+          var b = document.createElement("b");
+          b.textContent = lastEarnSession.gotYen + "円";
+          ses.appendChild(b);
+          ses.appendChild(document.createTextNode("ゲットしました。"));
+        } else {
+          ses.textContent = "";
+        }
+        var tb = $("esc-breakdown");
+        tb.innerHTML = "";
+        ["read", "write", "calc"].forEach(function (cat) {
+          var m = EARN_CATS[cat];
+          var solved = earnSolvedCount(cat);
+          var total = EARN_BANK[cat].length;
+          var tr = document.createElement("tr");
+          tr.innerHTML = "<td></td><td class=\"num\"></td><td class=\"num\"></td>";
+          var dot = document.createElement("span");
+          dot.className = "dot-inline";
+          dot.style.background = "var(--" + m.badgeCls + ")";
+          tr.children[0].appendChild(dot);
+          tr.children[0].appendChild(document.createTextNode(m.name + (solved >= total ? "（クリア！）" : "")));
+          tr.children[1].textContent = solved + " / " + total + "問";
+          tr.children[2].textContent = solved + "円 / " + total + "円";
+          tb.appendChild(tr);
+        });
+        $("esc-total").textContent = earnTotalYen();
+      }
+      $("btn-e-shot").addEventListener("click", function () {
+        renderEarnShotCard();
+        show("screen-earn-shot");
+      });
+      $("btn-esc-back").addEventListener("click", function () { show("screen-earn"); });
+
+      /* ---------- ホームの教科ボタン ---------- */
+      (function buildSubjectButtons() {
+        var grid = $("subject-grid");
+        Object.keys(SUBJECTS).forEach(function (s) {
+          var n = Math.min(10, bySubject(s).length);
+          var b = document.createElement("button");
+          b.className = "subject-btn";
+          var name = document.createElement("span");
+          name.className = "sname";
+          name.textContent = SUBJECTS[s].name;
+          name.style.color = "var(--" + SUBJECTS[s].cls + ")";
+          var cnt = document.createElement("span");
+          cnt.className = "scount";
+          cnt.textContent = n + "問れんしゅう";
+          b.appendChild(name); b.appendChild(cnt);
+          b.addEventListener("click", function () { start(buildSubject(s), "subject"); });
+          grid.appendChild(b);
+        });
+      })();
+
+      $("btn-shot").addEventListener("click", function () {
+        renderShotCard();
+        $("shot-area").classList.add("hidden");
+        show("screen-shot");
+      });
+      $("btn-shot-back").addEventListener("click", function () { show("screen-result"); });
+      $("btn-shot-png").addEventListener("click", function () {
+        if (document.fonts && document.fonts.ready) { document.fonts.ready.then(makeResultCardImage); }
+        else makeResultCardImage();
+      });
+      $("btn-start-mix").addEventListener("click", function () { start(getTodayMix(), "mix"); });
+      $("btn-next").addEventListener("click", next);
+      $("btn-hint").addEventListener("click", showHint);
+      $("btn-retry-same").addEventListener("click", function () {
+        start(state.lastList.map(reprepare), "retry");
+      });
+      // 同日中は新しいセットを作らない。ボタンが無効化されていなくても、今日の保存済みセットを再開するだけにする。
+      // buildMix() 自体も同日中は保存済みセットを返すので、ここから上書きされることはない。
+      $("btn-again").addEventListener("click", function () {
+        ensureToday();
+        if (store.mixList && store.mixList.length === 20) {
+          start(store.mixList.map(reprepare), "retry");
+          return;
+        }
+        start(buildMix(), "mix");
+      });
+      $("btn-home").addEventListener("click", function () { show("screen-home"); refreshHome(); });
+      // 問題の途中でホームに戻る：途中経過は saveProgress で保存済みなので、そのままホームへ
+      $("btn-quiz-home").addEventListener("click", function () {
+        saveProgress();
+        show("screen-home");
+        refreshHome();
+      });
+      $("btn-retry-miss").addEventListener("click", function () {
+        var misses = state.results.filter(function (r) { return !r.ok; }).map(function (r) { return r.q; });
+        start(shuffle(misses).map(function (q) { return q; }), "miss");
+      });
+      $("btn-view-result").addEventListener("click", function () {
+        ensureToday();
+        var c = store.completed;
+        if (!c || !c.results) return;
+        state = { list: c.list, idx: Math.max(0, c.list.length - 1), answered: true, picked: null, results: c.results, lastList: c.list, runDate: c.runDate, kind: c.kind, restoring: true, restoredWasFirst: !!c.wasFirst, hintFlags: {} };
+        renderResult();
+      });
+
+      // ホームの「さっきの続き」カード：途中で止まっているセットがあるときだけ出す。
+      // 終わったセットは progress / session が消えているので出てこない。
+      function refreshResumeCard() {
+        var cardEl = $("home-resume-card");
+        if (!cardEl) return;
+        var btns = $("home-resume-btns");
+        btns.innerHTML = "";
+        var notes = [];
+        var p = (store.dateKey === todayKey()) ? store.progress : null;
+        if (p && p.runDate === todayKey() && p.list && p.list.length && p.idx < p.list.length) {
+          var kindName = p.kind === "miss" ? "間違えた問題のふり返り" : (p.kind === "subject" ? "教科べつ練習" : (p.kind === "retry" ? "もう一度の練習" : "今日の20問"));
+          notes.push(kindName + "が " + (p.idx + 1) + "問目で止まっています。");
+          var bq = document.createElement("button");
+          bq.className = "btn btn-primary";
+          bq.textContent = "さっきの続きからやる（" + kindName + "）";
+          bq.addEventListener("click", function () { resumeQuizProgress(); });
+          btns.appendChild(bq);
+        }
+        var sn = earnStore.session;
+        if (sn && EARN_CATS[sn.cat] && sn.queue && sn.queue.length && sn.idx < sn.queue.length) {
+          var catName = EARN_CATS[sn.cat].name + (sn.mode === "retry" ? "・再挑戦" : "");
+          notes.push("お小遣い稼ぎコーナー「" + catName + "」が " + (sn.idx + 1) + "問目で止まっています。");
+          var be = document.createElement("button");
+          be.className = "btn " + (btns.children.length ? "btn-ghost" : "btn-primary");
+          be.textContent = "さっきの続きからやる（" + catName + "）";
+          be.addEventListener("click", function () { resumeEarnSession(); });
+          btns.appendChild(be);
+        }
+        if (notes.length) {
+          $("home-resume-note").textContent = notes.join(" ");
+          cardEl.classList.remove("hidden");
+        } else {
+          cardEl.classList.add("hidden");
+        }
+      }
+
+      // ホームの「今日の記録」カードの表示切り替え
+      function refreshHome() {
+        if (typeof refreshEarn === "function") refreshEarn();
+        refreshResumeCard();
+        refreshTotalUI();
+        var cardEl = $("home-done-card");
+        if (!cardEl) return;
+        if (store.dateKey === todayKey() && store.completed && store.first) {
+          var homeYen = store.missCleared ? 30 : rewardFor(store.bestCorrect, 20);
+          $("home-done-note").textContent = "今日のベストは " + store.bestCorrect + "問正解、今日のごほうびは " + homeYen + "円です。" + (store.missCleared ? "間違えた問題のふり返りも全問正解できています。" : "") + "結果カードはこの下のボタンからいつでも見られます。";
+          cardEl.classList.remove("hidden");
+        } else {
+          cardEl.classList.add("hidden");
+        }
+      }
+
+      // 保存済みの途中経過から再開する（ホームの「さっきの続きからやる」と読み込み時復元で共用）。
+      // 終わったセットは store.progress が消えているので、ここには入ってこない。
+      function resumeQuizProgress() {
+        ensureToday();
+        var p = store.progress;
+        if (!p || p.runDate !== todayKey() || !p.list || !p.list.length || p.idx >= p.list.length) return false;
+        state = { list: p.list, idx: p.idx, answered: false, picked: null, results: p.results || [], lastList: p.list, runDate: p.runDate, kind: p.kind, restoring: false, restoredWasFirst: false, hintFlags: p.hintFlags || {} };
+        show("screen-quiz");
+        renderQuestion();
+        if (p.answered && p.picked !== null && p.picked !== undefined) {
+          state.answered = true;
+          state.picked = p.picked;
+          paintAnswered(p.picked);
+        }
+        return true;
+      }
+
+      /* ================= 累計お小遣いと進捗同期 ================= */
+      // 累計 = 毎日のご褒美（日付ごとに記録し、二重計上しない）＋ お小遣い稼ぎコーナーの獲得額。
+      // 土台として 2026-12-7 に獲得済みの30円を含む。
+      var SYNC_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdA5eY6OM6Tz_pz4q270q42zqd7HZs6rMOhwsHWOmHZxMCQRA/formResponse";
+      var TOTAL_KEY = "souta-g6-total-v1";
+      function loadTotalStore() {
+        var d = { days: { "2026-12-7": 30 }, code: "そうた", codeSet: false, lastSentTotal: 0 };
+        try {
+          var raw = window.localStorage.getItem(TOTAL_KEY);
+          if (raw) {
+            var s = JSON.parse(raw);
+            if (s && typeof s === "object") {
+              if (s.days && typeof s.days === "object") d.days = s.days;
+              if (typeof s.code === "string") d.code = s.code;
+              if (typeof s.codeSet === "boolean") d.codeSet = s.codeSet;
+              if (typeof s.lastSentTotal === "number") d.lastSentTotal = s.lastSentTotal;
+            }
+          }
+        } catch (err) { /* 保存できない環境では初期値で動く */ }
+        if ((d.days["2026-12-7"] || 0) < 30) d.days["2026-12-7"] = 30;
+        if (!d.code) d.code = "そうた";
+        return d;
+      }
+      var totalStore = loadTotalStore();
+      function saveTotalStore() {
+        try { window.localStorage.setItem(TOTAL_KEY, JSON.stringify(totalStore)); } catch (err) { /* 保存できない環境ではメモリ内だけで動く */ }
+      }
+      // 今日のご褒美を日付の記録へ反映する（その日の金額が増えた分だけを上書きし、二重計上しない）
+      function syncDailyToTotal() {
+        if (day && day.first && day.dateKey === todayKey()) {
+          var y = dayYen();
+          if ((totalStore.days[day.dateKey] || 0) < y) {
+            totalStore.days[day.dateKey] = y;
+            saveTotalStore();
+          }
+        }
+      }
+      function dailyTotalYen() {
+        var sum = 0;
+        Object.keys(totalStore.days).forEach(function (k) { sum += totalStore.days[k] || 0; });
+        return sum;
+      }
+      function grandTotal() {
+        syncDailyToTotal();
+        return dailyTotalYen() + earnTotalYen();
+      }
+      function refreshTotalUI() {
+        var el = $("grand-total-yen");
+        if (el) el.textContent = grandTotal();
+      }
+      function buildPayload(total) {
+        var earnInfo = {};
+        ["read", "write", "calc"].forEach(function (c) {
+          var n = earnSolvedCount(c);
+          earnInfo[c] = { yen: n, correct: n };
+        });
+        return {
+          total: total,
+          dailyTotal: dailyTotalYen(),
+          earnTotal: earnTotalYen(),
+          days: totalStore.days,
+          today: {
+            date: todayKey(),
+            first: day && day.first ? { correct: day.first.correct, total: day.first.total } : null,
+            bestCorrect: day ? day.bestCorrect : 0,
+            yen: day && day.first ? dayYen() : 0,
+            missCleared: day ? !!day.missCleared : false
+          },
+          earn: earnInfo,
+          datetime: new Date().toISOString()
+        };
+      }
+      function buildReport(total) {
+        var todayPart = (day && day.first)
+          ? "初回 " + day.first.correct + "/" + day.first.total + "問・ベスト " + day.bestCorrect + "問・今日のご褒美 " + dayYen() + "円"
+          : "未挑戦";
+        return "爽太 累計お小遣い " + total + "円（毎日のご褒美 " + dailyTotalYen() + "円 ＋ お小遣い稼ぎ " + earnTotalYen() + "円）／今日の20問：" + todayPart +
+          "／漢字読み " + earnSolvedCount("read") + "円・漢字書き " + earnSolvedCount("write") + "円・計算 " + earnSolvedCount("calc") + "円";
+      }
+      // コード未入力の間は送信しない。送信に失敗しても画面には何も出さない。
+      function sendProgress(force) {
+        if (!totalStore.code) return;
+        syncDailyToTotal();
+        var total = grandTotal();
+        if (!force && total <= (totalStore.lastSentTotal || 0)) return;
+        totalStore.lastSentTotal = total;
+        saveTotalStore();
+        try {
+          var params = new URLSearchParams();
+          params.append("entry.2029554401", totalStore.code);
+          params.append("entry.1050754369", String(total));
+          params.append("entry.1852627252", buildReport(total));
+          params.append("entry.888713290", JSON.stringify(buildPayload(total)));
+          fetch(SYNC_FORM_URL, { method: "POST", mode: "no-cors", body: params }).catch(function () {});
+        } catch (err) { /* 送信できない環境では何もしない */ }
+      }
+      (function initCodeInput() {
+        var inp = $("code-input");
+        if (!inp) return;
+        var btn = $("code-send"), done = $("code-done"), label = $("code-label"), note = $("code-sent-note");
+        function showDone() {
+          inp.classList.add("hidden");
+          if (btn) btn.classList.add("hidden");
+          if (label) label.classList.add("hidden");
+          if (done) done.classList.remove("hidden");
+        }
+        function showForm() {
+          inp.classList.remove("hidden");
+          if (btn) btn.classList.remove("hidden");
+          if (label) label.classList.remove("hidden");
+          if (done) done.classList.add("hidden");
+        }
+        inp.value = totalStore.code || "";
+        // コード保存済みの端末では、入力欄は出さず「コード入力済み」とだけ表示する
+        if (totalStore.codeSet && totalStore.code) showDone(); else showForm();
+        inp.addEventListener("change", function () {
+          totalStore.code = inp.value.replace(/^\s+|\s+$/g, "");
+          inp.value = totalStore.code;
+          saveTotalStore();
+        });
+        if (btn) btn.addEventListener("click", function () {
+          totalStore.code = inp.value.replace(/^\s+|\s+$/g, "");
+          inp.value = totalStore.code;
+          if (!totalStore.code) return;
+          totalStore.codeSet = true;
+          saveTotalStore();
+          sendProgress(true);
+          showDone();
+          if (note) note.classList.remove("hidden");
+        });
+      })();
+
+      // 読み込み時の復元：今日の途中の問題があれば続きから再開する（前日の分は loadStore で無効化済み）
+      (function restoreOnLoad() {
+        refreshHome();
+        resumeQuizProgress();
+      })();
+    </script>
+  </body>
+</html>
