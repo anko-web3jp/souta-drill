@@ -481,7 +481,7 @@
         </div>
         <div class="notyet-area" id="q-notyet-area">
           <button class="notyet-btn" id="btn-notyet" type="button">まだ習ってない</button>
-          <p class="note" style="margin-top:6px">まだ習ってない問題は、解説を見てから同じ問題を解けます。</p>
+          <p class="note" style="margin-top:6px">まだ習ってない問題は、解説を見てから同じ問題を解けます。解説は何度でも見直せます。</p>
           <div class="notyet-box hidden" id="q-notyet-box">
             <span class="notyet-label">解説</span>
             <div class="exp" id="q-notyet-exp"></div>
@@ -2341,15 +2341,15 @@
         saveProgress();
       }
       // 「まだ習ってない」：その問題の解説を表示する。閉じてから同じ問題を解き、結果は通常どおり採点する。
-      // 使った回数と教科・分野を記録し、進捗同期のスナップショットに含める。1問につき1回まで。
+      // 使った回数と教科・分野を記録し、進捗同期のスナップショットに含める。解説は何度でも開き直せるが、記録は初回だけ数える。
       function openNotYet() {
         if (state.answered) return;
         var q = state.list[state.idx];
         if (!q) return;
         if (!state.notYetFlags) state.notYetFlags = {};
-        if (state.notYetFlags[state.idx]) return;
+        var firstTime = !state.notYetFlags[state.idx];
         state.notYetFlags[state.idx] = true;
-        recordNotYet(q);
+        if (firstTime) recordNotYet(q);
         $("q-notyet-exp").innerHTML = expHTML(q);
         $("q-notyet-box").classList.remove("hidden");
         $("btn-notyet").disabled = true;
@@ -2366,8 +2366,8 @@
         var buttons = $("q-choices").querySelectorAll(".choice");
         buttons.forEach(function (b) { b.disabled = false; });
         var nyBtn = $("btn-notyet");
-        nyBtn.disabled = true;
-        nyBtn.textContent = "解説を見ました";
+        nyBtn.disabled = false;
+        nyBtn.textContent = "解説をもう一度見る";
         if (!(state.hintFlags && state.hintFlags[state.idx])) $("btn-hint").disabled = false;
       }
 
@@ -2506,8 +2506,8 @@
           $("q-notyet-area").classList.remove("hidden");
           var nyBtn = $("btn-notyet");
           if (state.notYetFlags && state.notYetFlags[state.idx]) {
-            nyBtn.disabled = true;
-            nyBtn.textContent = "解説を見ました";
+            nyBtn.disabled = false;
+            nyBtn.textContent = "解説をもう一度見る";
           } else {
             nyBtn.disabled = false;
             nyBtn.textContent = "まだ習ってない";
