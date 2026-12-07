@@ -380,16 +380,7 @@
         </div>
 
         <div class="reward-card">
-          <h2>がんばれば毎日30円ゲット！</h2>
-          <p class="note" style="margin:0">今日の20問の正解数で、お小遣いが決まります。</p>
-          <div class="reward-steps">
-            <div class="reward-step"><span>10問正解</span><span class="yen">10円ゲット</span></div>
-            <div class="reward-step"><span>15問正解</span><span class="yen">20円ゲット</span></div>
-            <div class="reward-step"><span>20問 全問正解</span><span class="yen">30円ゲット</span></div>
-            <div class="reward-step"><span>間違えた問題のふり返り全問正解</span><span class="yen">30円ゲット</span></div>
-          </div>
-          <p class="note">9問以下は0円。毎日全問正解をねらおう！</p>
-          <p class="note">お小遣いは、その日のベスト結果で決まります。やり直して記録を上げれば、お小遣いも上がります（1日30円まで）。間違えた問題だけを集めたふり返りで、間違えた問題を全部正解できたときも、その日のお小遣いは30円になります。ふり返りは何回でも挑戦できます。</p>
+          <h2 style="margin:0">1問2円　最大40円</h2>
         </div>
 
         <div class="card hidden" id="home-resume-card">
@@ -2465,19 +2456,15 @@
         saveProgress();
         renderQuestion();
       }
-      // お小遣い：20問モードのみ対象。10問→10円、15問→20円、20問全問正解→30円、9問以下→0円
+      // お小遣い：20問モードのみ対象。2026-12-8から新単価：正解1問につき2円（20問全問正解で40円が上限）。
+      // それ以前の日付の記録は totalStore.days に金額として保存済みで、ここでは再計算しない（過去分は旧単価のまま）。
       function rewardFor(correct, total) {
         if (total !== 20) return null;
-        if (correct >= 20) return 30;
-        if (correct >= 15) return 20;
-        if (correct >= 10) return 10;
-        return 0;
+        return Math.min(correct, 20) * 2;
       }
       function rewardNextText(best) {
-        if (best >= 20) return "ベストは全問正解！ 30円は上限です";
-        if (best >= 15) return "ベストをあと " + (20 - best) + " 問上げると 30円";
-        if (best >= 10) return "ベストをあと " + (15 - best) + " 問上げると 20円";
-        return "ベストをあと " + (10 - best) + " 問上げると 10円";
+        if (best >= 20) return "ベストは全問正解！ 40円は上限です";
+        return "ベストをあと1問上げると " + ((best + 1) * 2) + "円（1問2円）";
       }
       // 問題を一意に指すキー（ふり返りで正解できた問題の記録に使う）
       function qkey(q) { return q.s + "|" + q.q; }
@@ -2544,8 +2531,8 @@
           hintCount: results.filter(function (r) { return r.hint; }).length
         };
       }
-      // その日のごほうび金額。ふり返り全問正解ならベスト結果によらず上限30円
-      function dayYen() { return day.missCleared ? 30 : rewardFor(day.bestCorrect, 20); }
+      // その日のごほうび金額。ふり返り全問正解ならベスト結果によらず上限40円
+      function dayYen() { return day.missCleared ? 40 : rewardFor(day.bestCorrect, 20); }
       function missRemain() { return day.firstMissKeys.filter(function (k) { return !day.missFixed[k]; }).length; }
       function computeRecords() {
         var key = todayKey();
@@ -2571,7 +2558,7 @@
           if (snap.correct > day.bestCorrect) day.bestCorrect = snap.correct;
         }
         // 間違えた問題だけのふり返りも報酬対象：初回で間違えた問題をふり返りで正解できたら記録し、
-        // 全部正解できたら missCleared が立ち、その日のごほうびは上限30円になる（何回でも挑戦可）
+        // 全部正解できたら missCleared が立ち、その日のごほうびは上限40円になる（何回でも挑戦可）
         if (state.kind === "miss" && day.first && state.runDate === key && day.firstMissKeys.length) {
           state.results.forEach(function (r) {
             if (r.ok && day.firstMissKeys.indexOf(qkey(r.q)) >= 0) day.missFixed[qkey(r.q)] = true;
@@ -2631,18 +2618,18 @@
           $("r-reward-label").textContent = "今日のごほうび";
           $("r-reward").textContent = rec.yen > 0 ? rec.yen + "円ゲット！" : "0円";
           $("r-reward-next").textContent = rec.missCleared
-            ? "間違えた問題のふり返りを全問正解したので、上限の30円です！"
-            : "ふり返りであと " + rec.missRemain + " 問正解すれば、今日のごほうびは上限の30円になります。何回でも挑戦できます。";
+            ? "間違えた問題のふり返りを全問正解したので、上限の40円です！"
+            : "ふり返りであと " + rec.missRemain + " 問正解すれば、今日のごほうびは上限の40円になります。何回でも挑戦できます。";
         } else {
           $("r-reward-label").textContent = "今回の獲得額";
           $("r-reward").textContent = reward === null ? "対象外" : (reward > 0 ? reward + "円ゲット！" : "0円");
           $("r-reward-next").textContent = rec.hasRecord
-            ? (rec.missCleared ? "間違えた問題のふり返りを全問正解したので、上限の30円です！" : rewardNextText(rec.bestCorrect))
+            ? (rec.missCleared ? "間違えた問題のふり返りを全問正解したので、上限の40円です！" : rewardNextText(rec.bestCorrect))
             : "「今日の20問」で記録がつきます";
         }
         $("r-best").textContent = !rec.hasRecord ? "まだ20問に挑戦していません"
-          : (rec.missCleared && rec.bestCorrect < 20 ? "ふり返り全問正解 ・ 30円ゲット（上限30円）"
-          : "ベスト " + rec.bestCorrect + "問正解 ・ " + rec.yen + "円ゲット（上限30円）");
+          : (rec.missCleared && rec.bestCorrect < 20 ? "ふり返り全問正解 ・ 40円ゲット（上限40円）"
+          : "ベスト " + rec.bestCorrect + "問正解 ・ " + rec.yen + "円ゲット（上限40円）");
         var papaMsg;
         var pctVal = ratio * 100;
         if (ratio >= 1) papaMsg = "実は天才だったんですね";
@@ -2851,7 +2838,7 @@
         var dateTxt = $("r-date").textContent;
         var msgTxt = $("r-msg").textContent;
         var papaTxt = $("r-papa").textContent;
-        // 画像カードも正式記録（初回）を表示し、お小遣いはその日の金額（ふり返り全問正解なら30円）で表示する
+        // 画像カードも正式記録（初回）を表示し、お小遣いはその日の金額（ふり返り全問正解なら40円）で表示する
         var reward = rec.hasRecord ? rec.yen : null;
         var rows = Object.keys(SUBJECTS).map(function (s) {
           var row = display.rows[s];
@@ -3580,7 +3567,7 @@
         var cardEl = $("home-done-card");
         if (!cardEl) return;
         if (store.dateKey === todayKey() && store.completed && store.first) {
-          var homeYen = store.missCleared ? 30 : rewardFor(store.bestCorrect, 20);
+          var homeYen = store.missCleared ? 40 : rewardFor(store.bestCorrect, 20);
           $("home-done-note").textContent = "今日のベストは " + store.bestCorrect + "問正解、今日のごほうびは " + homeYen + "円です。" + (store.missCleared ? "間違えた問題のふり返りも全問正解できています。" : "") + "結果カードはこの下のボタンからいつでも見られます。";
           cardEl.classList.remove("hidden");
         } else {
