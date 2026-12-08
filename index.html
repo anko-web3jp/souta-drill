@@ -250,6 +250,10 @@
       .earn-cat-btns { display: grid; gap: 8px; }
       .earn-cat-btns .btn { font-size: 15.5px; padding: 11px 14px; min-height: 48px; }
       .earn-qtext { font-size: 21px; }
+      /* ---------- 鬼連チャン ---------- */
+      .oni-streak { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 15px; color: var(--accent); white-space: nowrap; }
+      .oni-done-num { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 46px; line-height: 1.1; }
+      .oni-done-num small { font-size: 20px; color: var(--ink-soft); }
       /* ---------- お小遣い稼ぎコーナー スクショ用カード ---------- */
       .esc-session { font-size: 15px; font-weight: 700; margin: 8px 0 0; line-height: 1.6; }
       .esc-session b { font-family: "Zen Maru Gothic", sans-serif; font-size: 19px; color: var(--gold); }
@@ -445,6 +449,19 @@
         </div>
 
         <div class="card">
+          <div class="earn-cat-head">
+            <span class="earn-cat-name">鬼連チャン</span>
+            <span class="clear-badge hidden" id="oni-clear-badge">クリア済み</span>
+            <span class="earn-cat-yen">1000円</span>
+          </div>
+          <p class="note" style="margin:6px 0 0">5教科ミックス全50問。1問でも間違えたらその場で終了。全問正解で1000円（1回だけ）。ヒントと「まだ習ってない」は使えません。</p>
+          <p class="note" id="oni-status" style="margin-top:6px"></p>
+          <div style="margin-top:12px">
+            <button class="btn btn-primary" id="btn-oni-start">鬼連チャンに挑戦する</button>
+          </div>
+        </div>
+
+        <div class="card">
           <h2>教科ごとに練習</h2>
           <div class="subject-grid" id="subject-grid"></div>
           <p class="note">教科ごとの練習（10問）は、お小遣いの対象ではありません。</p>
@@ -566,6 +583,52 @@
         </div>
         <div class="btn-stack">
           <button class="btn btn-primary" id="btn-esc-back">結果画面にもどる</button>
+        </div>
+      </section>
+
+      <!-- 鬼連チャン -->
+      <section id="screen-oni" class="hidden">
+        <div id="oni-quiz-area">
+          <div class="quiz-head">
+            <span class="badge" id="o-badge">国語</span>
+            <span class="qcount" id="o-count">1 / 50</span>
+            <span class="oni-streak" id="o-streak">連続正解 0問</span>
+            <span class="qfield" id="o-field"></span>
+          </div>
+          <div class="bar"><div id="o-bar"></div></div>
+          <p class="qins" id="o-ins"></p>
+          <div class="passage hidden" id="o-passage"></div>
+          <p class="qtext" id="o-text"></p>
+          <div class="choices" id="o-choices"></div>
+          <div id="o-feedback" class="hidden">
+            <p class="verdict" id="o-verdict"></p>
+            <div class="exp" id="o-exp"></div>
+            <div class="next-row">
+              <button class="btn btn-primary" id="btn-o-next">つぎの問題へ</button>
+            </div>
+          </div>
+          <div style="margin-top:20px">
+            <button class="btn btn-ghost" id="btn-o-quit">やめてホームにもどる</button>
+            <p class="note" style="text-align:center">鬼連チャンは途中で保存されません。やめると今回の挑戦は終わります。</p>
+          </div>
+        </div>
+        <div id="oni-done-area" class="hidden">
+          <div class="card">
+            <h2 id="oni-done-title">鬼連チャン終了</h2>
+            <p style="margin:0">連続正解</p>
+            <p style="margin:0"><span class="oni-done-num"><span id="oni-done-streak">0</span><small> / 50問</small></span></p>
+            <p id="oni-done-text" style="margin:8px 0 0"></p>
+            <p class="note" id="oni-done-best" style="margin-top:8px"></p>
+            <div id="oni-miss-wrap" class="hidden">
+              <h3 style="margin:16px 0 4px">間違えた問題の解説</h3>
+              <p id="oni-miss-q" style="margin:0 0 8px; font-weight:700"></p>
+              <div class="exp" id="oni-miss-exp"></div>
+            </div>
+          </div>
+          <div class="btn-stack">
+            <button class="btn btn-primary" id="btn-oni-again">もう一度挑戦する</button>
+            <button class="btn btn-ghost" id="btn-oni-home">ホームにもどる</button>
+          </div>
         </div>
       </section>
 
@@ -2374,7 +2437,7 @@
       function $(id) { return document.getElementById(id); }
       function bySubject(s) { return BANK.filter(function (q) { return q.s === s; }); }
       function show(id) {
-        ["screen-home", "screen-quiz", "screen-result", "screen-earn", "screen-shot", "screen-earn-shot"].forEach(function (x) {
+        ["screen-home", "screen-quiz", "screen-result", "screen-earn", "screen-shot", "screen-earn-shot", "screen-oni"].forEach(function (x) {
           $(x).classList.toggle("hidden", x !== id);
         });
         window.scrollTo(0, 0);
@@ -3675,6 +3738,7 @@
       // ホームの「今日の記録」カードの表示切り替え
       function refreshHome() {
         if (typeof refreshEarn === "function") refreshEarn();
+        if (typeof refreshOni === "function") refreshOni();
         refreshResumeCard();
         refreshTotalUI();
         var todayYenEl = $("today-yen");
@@ -3712,6 +3776,174 @@
         }
         return true;
       }
+
+      /* ================= 鬼連チャン ================= */
+      // 5教科ミックス全50問（各教科10問）。1問でも間違えたらその場で終了し、連続正解数と間違えた問題の解説を出す。
+      // 全問正解で1000円を1回だけ累計お小遣いに加算する。何回でも挑戦でき、挑戦のたびに問題は入れ替わる（同じ挑戦内で重複なし）。
+      // ヒントと「まだ習ってない」は、この画面には置かないので使えない。
+      var ONI_KEY = "souta-g6-oni-v1";
+      function loadOniStore() {
+        var d = { cleared: false, best: 0, attempts: 0 };
+        try {
+          var raw = window.localStorage.getItem(ONI_KEY);
+          if (raw) {
+            var s = JSON.parse(raw);
+            if (s && typeof s === "object") {
+              if (typeof s.cleared === "boolean") d.cleared = s.cleared;
+              if (typeof s.best === "number") d.best = s.best;
+              if (typeof s.attempts === "number") d.attempts = s.attempts;
+            }
+          }
+        } catch (err) { /* 保存できない環境では初期値で動く */ }
+        return d;
+      }
+      var oniStore = loadOniStore();
+      function saveOniStore() {
+        try { window.localStorage.setItem(ONI_KEY, JSON.stringify(oniStore)); } catch (err) { /* 保存できない環境ではメモリ内だけで動く */ }
+      }
+      function oniYen() { return oniStore.cleared ? 1000 : 0; }
+      var oni = null;
+      function buildOniList() {
+        var list = [];
+        Object.keys(SUBJECTS).forEach(function (s) {
+          shuffle(bySubject(s)).slice(0, 10).forEach(function (q) { list.push(q); });
+        });
+        return shuffle(list).map(prepare);
+      }
+      function oniStart() {
+        oni = { list: buildOniList(), idx: 0, answered: false, picked: null, streak: 0, missed: null };
+        oniStore.attempts++;
+        saveOniStore();
+        show("screen-oni");
+        $("oni-quiz-area").classList.remove("hidden");
+        $("oni-done-area").classList.add("hidden");
+        oniRender();
+      }
+      function oniRender() {
+        var q = oni.list[oni.idx];
+        var sub = SUBJECTS[q.s];
+        var badge = $("o-badge");
+        badge.textContent = sub.name;
+        badge.className = "badge " + sub.cls;
+        $("o-count").textContent = (oni.idx + 1) + " / 50";
+        $("o-field").textContent = q.f;
+        $("o-streak").textContent = "連続正解 " + oni.streak + "問";
+        $("o-bar").style.width = (oni.idx / 50 * 100) + "%";
+        $("o-ins").textContent = q.ins || instructionFor(q);
+        var pas = $("o-passage");
+        if (q.p) { pas.textContent = q.p; pas.classList.remove("hidden"); }
+        else { pas.classList.add("hidden"); }
+        $("o-text").textContent = q.q;
+        $("o-feedback").classList.add("hidden");
+        oni.answered = false;
+        oni.picked = null;
+        var box = $("o-choices");
+        box.innerHTML = "";
+        q.choices.forEach(function (text, i) {
+          var b = document.createElement("button");
+          b.className = "choice";
+          var mark = document.createElement("span");
+          mark.className = "mark"; mark.textContent = LETTERS[i];
+          var span = document.createElement("span");
+          span.textContent = text;
+          b.appendChild(mark); b.appendChild(span);
+          b.addEventListener("click", function () { oniAnswer(i); });
+          box.appendChild(b);
+        });
+      }
+      function oniAnswer(i) {
+        if (!oni || oni.answered) return;
+        oni.answered = true;
+        oni.picked = i;
+        var q = oni.list[oni.idx];
+        var ok = (i === q.a);
+        if (ok) {
+          oni.streak++;
+          $("btn-o-next").textContent = (oni.idx + 1 >= oni.list.length) ? "結果を見る" : "つぎの問題へ";
+        } else {
+          oni.missed = q;
+          $("btn-o-next").textContent = "結果を見る";
+        }
+        oniPaint(i);
+      }
+      // 回答済みの見た目（正解・不正解の色と解説）を描く。記録の更新はしない
+      function oniPaint(i) {
+        var q = oni.list[oni.idx];
+        var ok = (i === q.a);
+        var buttons = $("o-choices").querySelectorAll(".choice");
+        buttons.forEach(function (b, bi) {
+          b.disabled = true;
+          if (bi === q.a) b.classList.add("correct");
+          else if (bi === i) b.classList.add("wrong");
+          else b.classList.add("dim");
+        });
+        var v = $("o-verdict");
+        v.textContent = ok ? "正解！ " + oni.streak + "問連続正解" : "ざんねん、不正解… 鬼連チャンはここで終了です";
+        v.className = "verdict " + (ok ? "ok" : "ng");
+        $("o-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[q.a] + "：" + q.choices[q.a] + "</p>" + expHTML(q);
+        $("o-streak").textContent = "連続正解 " + oni.streak + "問";
+        $("o-bar").style.width = ((oni.idx + 1) / 50 * 100) + "%";
+        $("o-feedback").classList.remove("hidden");
+      }
+      function oniNext() {
+        if (!oni) return;
+        var failed = oni.missed !== null;
+        if (!failed && oni.idx + 1 < oni.list.length) {
+          oni.idx++;
+          oniRender();
+          return;
+        }
+        oniFinish(!failed);
+      }
+      function oniFinish(clearedRun) {
+        var streak = oni.streak;
+        var missed = oni.missed;
+        var firstClear = false;
+        if (clearedRun && !oniStore.cleared) { oniStore.cleared = true; firstClear = true; }
+        if (streak > oniStore.best) oniStore.best = streak;
+        saveOniStore();
+        $("oni-quiz-area").classList.add("hidden");
+        $("oni-done-area").classList.remove("hidden");
+        window.scrollTo(0, 0);
+        $("oni-done-streak").textContent = streak;
+        if (clearedRun) {
+          $("oni-done-title").textContent = "全問正解！ 鬼連チャンクリア！";
+          $("oni-done-text").textContent = firstClear
+            ? "50問連続正解！ 1000円ゲットして、累計お小遣いに加わりました。"
+            : "50問連続正解！（1000円はクリア済みのため、すでに累計に入っています）";
+          $("oni-miss-wrap").classList.add("hidden");
+        } else {
+          $("oni-done-title").textContent = "鬼連チャン終了";
+          $("oni-done-text").textContent = (oni.idx + 1) + "問目で間違えて終了です。あと " + (50 - streak) + " 問でクリアでした。何回でも挑戦できます。";
+          $("oni-miss-wrap").classList.remove("hidden");
+          $("oni-miss-q").textContent = "【" + SUBJECTS[missed.s].name + "・" + missed.f + "】" + missed.q;
+          $("oni-miss-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[missed.a] + "：" + missed.choices[missed.a] + "</p>" + expHTML(missed);
+        }
+        $("oni-done-best").textContent = "ベスト連続正解 " + oniStore.best + "問" + (oniStore.cleared ? " ・ クリア済み（1000円は累計お小遣いに入っています）" : "");
+        oni = null;
+        refreshTotalUI();
+        refreshOni();
+        sendProgress(true);
+      }
+      function refreshOni() {
+        var st = $("oni-status");
+        if (!st) return;
+        st.textContent = oniStore.cleared
+          ? "クリア済み！ 1000円は累計お小遣いに入っています。ベスト連続正解 " + oniStore.best + "問。"
+          : "ベスト連続正解 " + oniStore.best + "問。50問連続正解で1000円ゲット！";
+        var badge = $("oni-clear-badge");
+        if (badge) badge.classList.toggle("hidden", !oniStore.cleared);
+      }
+      $("btn-oni-start").addEventListener("click", function () { oniStart(); });
+      $("btn-o-next").addEventListener("click", function () { oniNext(); });
+      $("btn-o-quit").addEventListener("click", function () {
+        if (oni && oni.streak > oniStore.best) { oniStore.best = oni.streak; saveOniStore(); }
+        oni = null;
+        show("screen-home");
+        refreshHome();
+      });
+      $("btn-oni-again").addEventListener("click", function () { oniStart(); });
+      $("btn-oni-home").addEventListener("click", function () { show("screen-home"); refreshHome(); });
 
       /* ================= 累計お小遣いと進捗同期 ================= */
       // 累計 = 毎日のご褒美（日付ごとに記録し、二重計上しない）＋ お小遣い稼ぎコーナーの獲得額。
@@ -3757,7 +3989,7 @@
       }
       function grandTotal() {
         syncDailyToTotal();
-        return dailyTotalYen() + earnTotalYen();
+        return dailyTotalYen() + earnTotalYen() + oniYen();
       }
       function refreshTotalUI() {
         var el = $("grand-total-yen");
@@ -3782,6 +4014,7 @@
             missCleared: day ? !!day.missCleared : false
           },
           earn: earnInfo,
+          oni: { cleared: oniStore.cleared, best: oniStore.best, attempts: oniStore.attempts, yen: oniYen() },
           notYet: { total: notYetStore.total, items: notYetList() },
           datetime: new Date().toISOString()
         };
@@ -3794,8 +4027,9 @@
         var nyPart = nyItems.length
           ? "／まだ習ってない解説 " + notYetStore.total + "回（" + nyItems.map(function (it) { return SUBJECTS[it.s].name + "・" + it.f + " " + it.count + "回"; }).join("、") + "）"
           : "";
-        return "爽太 累計お小遣い " + total + "円（毎日のご褒美 " + dailyTotalYen() + "円 ＋ お小遣い稼ぎ " + earnTotalYen() + "円）／今日の20問：" + todayPart +
-          "／漢字読み " + earnSolvedCount("read") + "円・漢字書き " + earnSolvedCount("write") + "円・計算 " + earnSolvedCount("calc") + "円" + nyPart;
+        var oniPart = "／鬼連チャン " + (oniStore.cleared ? "クリア済み（1000円獲得）" : "未クリア") + "・ベスト連続正解 " + oniStore.best + "問";
+        return "爽太 累計お小遣い " + total + "円（毎日のご褒美 " + dailyTotalYen() + "円 ＋ お小遣い稼ぎ " + earnTotalYen() + "円" + (oniStore.cleared ? " ＋ 鬼連チャン 1000円" : "") + "）／今日の20問：" + todayPart +
+          "／漢字読み " + earnSolvedCount("read") + "円・漢字書き " + earnSolvedCount("write") + "円・計算 " + earnSolvedCount("calc") + "円" + nyPart + oniPart;
       }
       // コード未入力の間は送信しない。送信に失敗しても画面には何も出さない。
       function sendProgress(force) {
