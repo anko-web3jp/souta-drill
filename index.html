@@ -156,6 +156,10 @@
         font-size: 15.5px; color: var(--accent); margin: 12px 0 0; line-height: 1.6;
       }
       .qtext { font-size: 18px; font-weight: 700; margin: 16px 0 14px; line-height: 1.7; white-space: pre-wrap; }
+      /* 分数：分子と分母を上下に積み、横線で区切る本物の分数表示（「1/6」のような斜線表記だと分数に見えないため） */
+      .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.14em; font-size: 0.8em; line-height: 1.12; font-weight: 700; }
+      .frac .fr-n { padding: 0 0.3em 0.1em; white-space: nowrap; }
+      .frac .fr-d { padding: 0.1em 0.3em 0; border-top: 2px solid currentColor; white-space: nowrap; }
       .choices { display: grid; gap: 10px; }
       .choice {
         display: flex; align-items: flex-start; gap: 10px;
@@ -2559,7 +2563,7 @@
         var q = state.list[state.idx];
         if (!q) return;
         state.hintFlags[state.idx] = true;
-        $("q-hint-text").textContent = hintFor(q);
+        $("q-hint-text").innerHTML = mathHTML(hintFor(q));
         $("q-hint-box").classList.remove("hidden");
         $("btn-hint").disabled = true;
         $("btn-hint").textContent = "ヒントを表示中";
@@ -2689,10 +2693,24 @@
         };
         saveStore();
       }
+      function pdEsc(s) {
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      /* 分数は「1/6」のような斜線表記では分数に見えないので、分子と分母を上下に積み、
+         横線で区切った本物の分数の形で表示する。対象は整数/整数だけ（cm/s などの単位や
+         10/0.5 のような小数を含む割り算は変換しない）。
+         入力はエスケープ済みの文字列 */
+      function fracHTML(esc) {
+        return String(esc == null ? "" : esc).replace(/(^|[^\d.])(\d{1,3})\s*\/\s*(\d{1,3})(?![\d.])/g, function (m, pre, num, den) {
+          return pre + '<span class="frac"><span class="fr-n">' + num + '</span><span class="fr-d">' + den + "</span></span>";
+        });
+      }
+      /* プレーンテキストを安全にHTML化し、分数も本物の形にする */
+      function mathHTML(s) { return fracHTML(pdEsc(s)); }
       function expHTML(q) {
-        return "<h3>正解と理由</h3><p>" + q.good + "</p>" +
-          "<h3>ほかの選択肢がちがう理由</h3><p>" + q.bad + "</p>" +
-          "<h3>基礎のポイント</h3><p>" + q.base + "</p>";
+        return "<h3>正解と理由</h3><p>" + mathHTML(q.good) + "</p>" +
+          "<h3>ほかの選択肢がちがう理由</h3><p>" + mathHTML(q.bad) + "</p>" +
+          "<h3>基礎のポイント</h3><p>" + mathHTML(q.base) + "</p>";
       }
       function renderQuestion() {
         var q = state.list[state.idx];
@@ -2705,14 +2723,14 @@
         $("q-bar").style.width = ((state.idx) / state.list.length * 100) + "%";
         $("q-ins").textContent = q.ins || instructionFor(q);
         var pas = $("q-passage");
-        if (q.p) { pas.textContent = q.p; pas.classList.remove("hidden"); }
+        if (q.p) { pas.innerHTML = mathHTML(q.p); pas.classList.remove("hidden"); }
         else { pas.classList.add("hidden"); }
-        $("q-text").textContent = q.q;
+        $("q-text").innerHTML = mathHTML(q.q);
         $("q-feedback").classList.add("hidden");
         // ヒント表示のリセット（この問題で既に使っていれば開いた状態で復元する）
         if (!state.hintFlags) state.hintFlags = {};
         if (state.hintFlags[state.idx]) {
-          $("q-hint-text").textContent = hintFor(q);
+          $("q-hint-text").innerHTML = mathHTML(hintFor(q));
           $("q-hint-box").classList.remove("hidden");
           $("btn-hint").disabled = true;
           $("btn-hint").textContent = "ヒントを表示中";
@@ -2747,7 +2765,7 @@
           var mark = document.createElement("span");
           mark.className = "mark"; mark.textContent = LETTERS[i];
           var span = document.createElement("span");
-          span.textContent = text;
+          span.innerHTML = mathHTML(text);
           b.appendChild(mark); b.appendChild(span);
           b.addEventListener("click", function () { answer(i); });
           box.appendChild(b);
@@ -2778,7 +2796,7 @@
         var v = $("q-verdict");
         v.textContent = ok ? "正解！ よくできました" : "ざんねん、不正解… 解説を読んでみよう";
         v.className = "verdict " + (ok ? "ok" : "ng");
-        $("q-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[q.a] + "：" + q.choices[q.a] + "</p>" + expHTML(q);
+        $("q-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[q.a] + "：" + mathHTML(q.choices[q.a]) + "</p>" + expHTML(q);
         $("btn-next").textContent = (state.idx + 1 >= state.list.length) ? "結果を見る" : "つぎの問題へ";
         $("btn-hint").disabled = true;
         $("btn-notyet").disabled = true;
@@ -3069,11 +3087,11 @@
             var d = document.createElement("details");
             d.className = "miss-item";
             var sm = document.createElement("summary");
-            sm.textContent = (n + 1) + ". " + (r.q.ins ? r.q.ins + "　" : "") + r.q.q.replace(/\n/g, " ") + (r.hint ? "［ヒント使用］" : "");
+            sm.innerHTML = (n + 1) + ". " + mathHTML((r.q.ins ? r.q.ins + "　" : "") + r.q.q.replace(/\n/g, " ") + (r.hint ? "［ヒント使用］" : ""));
             var body = document.createElement("div");
             body.className = "exp";
-            body.innerHTML = "<p class=\"ans\">正解は " + LETTERS[r.q.a] + "：" + r.q.choices[r.q.a] +
-              "（あなたは " + LETTERS[r.picked] + "：" + r.q.choices[r.picked] + " を選びました）</p>" + expHTML(r.q);
+            body.innerHTML = "<p class=\"ans\">正解は " + LETTERS[r.q.a] + "：" + mathHTML(r.q.choices[r.q.a]) +
+              "（あなたは " + LETTERS[r.picked] + "：" + mathHTML(r.q.choices[r.picked]) + " を選びました）</p>" + expHTML(r.q);
             d.appendChild(sm); d.appendChild(body);
             listEl.appendChild(d);
           });
@@ -3563,7 +3581,7 @@
         $("e-field").textContent = "獲得 " + earnSolvedCount(es.cat) + "円 / 100円";
         $("e-bar").style.width = earnSolvedCount(es.cat) + "%";
         $("e-ins").textContent = q.ins || instructionFor(q);
-        $("e-text").textContent = q.q;
+        $("e-text").innerHTML = mathHTML(q.q);
         $("e-feedback").classList.add("hidden");
         es.answered = false;
         es.picked = null;
@@ -3575,7 +3593,7 @@
           var mark = document.createElement("span");
           mark.className = "mark"; mark.textContent = LETTERS[i];
           var span = document.createElement("span");
-          span.textContent = text;
+          span.innerHTML = mathHTML(text);
           b.appendChild(mark); b.appendChild(span);
           b.addEventListener("click", function () { earnAnswer(i); });
           box.appendChild(b);
@@ -3617,7 +3635,7 @@
         var v = $("e-verdict");
         v.textContent = ok ? "正解！ 1円ゲット！" : "ざんねん、不正解… 解説を読んでみよう";
         v.className = "verdict " + (ok ? "ok" : "ng");
-        $("e-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[q.a] + "：" + q.choices[q.a] + "</p>" + expHTML(q);
+        $("e-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[q.a] + "：" + mathHTML(q.choices[q.a]) + "</p>" + expHTML(q);
         $("btn-e-next").textContent = (es.idx + 1 >= es.queue.length) ? "結果を見る" : "つぎの問題へ";
         $("e-field").textContent = "獲得 " + earnSolvedCount(es.cat) + "円 / 100円";
         $("e-bar").style.width = earnSolvedCount(es.cat) + "%";
@@ -3996,9 +4014,9 @@
         $("o-bar").style.width = (oni.idx / 50 * 100) + "%";
         $("o-ins").textContent = q.ins || instructionFor(q);
         var pas = $("o-passage");
-        if (q.p) { pas.textContent = q.p; pas.classList.remove("hidden"); }
+        if (q.p) { pas.innerHTML = mathHTML(q.p); pas.classList.remove("hidden"); }
         else { pas.classList.add("hidden"); }
-        $("o-text").textContent = q.q;
+        $("o-text").innerHTML = mathHTML(q.q);
         $("o-feedback").classList.add("hidden");
         oni.answered = false;
         oni.picked = null;
@@ -4010,7 +4028,7 @@
           var mark = document.createElement("span");
           mark.className = "mark"; mark.textContent = LETTERS[i];
           var span = document.createElement("span");
-          span.textContent = text;
+          span.innerHTML = mathHTML(text);
           b.appendChild(mark); b.appendChild(span);
           b.addEventListener("click", function () { oniAnswer(i); });
           box.appendChild(b);
@@ -4046,7 +4064,7 @@
         var v = $("o-verdict");
         v.textContent = ok ? "正解！ " + oni.streak + "問連続正解" : "ざんねん、不正解… 鬼連チャンはここで終了です";
         v.className = "verdict " + (ok ? "ok" : "ng");
-        $("o-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[q.a] + "：" + q.choices[q.a] + "</p>" + expHTML(q);
+        $("o-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[q.a] + "：" + mathHTML(q.choices[q.a]) + "</p>" + expHTML(q);
         $("o-streak").textContent = "連続正解 " + oni.streak + "問";
         $("o-bar").style.width = ((oni.idx + 1) / 50 * 100) + "%";
         $("o-feedback").classList.remove("hidden");
@@ -4082,8 +4100,8 @@
           $("oni-done-title").textContent = "鬼連チャン終了";
           $("oni-done-text").textContent = (oni.idx + 1) + "問目で間違えて終了です。あと " + (50 - streak) + " 問でクリアでした。何回でも挑戦できます。";
           $("oni-miss-wrap").classList.remove("hidden");
-          $("oni-miss-q").textContent = "【" + SUBJECTS[missed.s].name + "・" + missed.f + "】" + missed.q;
-          $("oni-miss-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[missed.a] + "：" + missed.choices[missed.a] + "</p>" + expHTML(missed);
+          $("oni-miss-q").innerHTML = mathHTML("【" + SUBJECTS[missed.s].name + "・" + missed.f + "】" + missed.q);
+          $("oni-miss-exp").innerHTML = "<p class=\"ans\">正解は " + LETTERS[missed.a] + "：" + mathHTML(missed.choices[missed.a]) + "</p>" + expHTML(missed);
         }
         $("oni-done-best").textContent = "ベスト連続正解 " + oniStore.best + "問" + (oniStore.cleared ? " ・ クリア済み（1000円は累計お小遣いに入っています）" : "");
         oni = null;
@@ -4353,7 +4371,7 @@
         gQuiz.q = pq;
         gQuiz.locked = false;
         $("g-quiz-ins").textContent = (gQuiz.mode === "revive" ? "復活クイズ" : "ショップ購入クイズ") + "：あと" + (gQuiz.need - gQuiz.streak) + "問連続正解（" + SUBJECTS[pq.s].name + "・" + pq.f + "）";
-        $("g-quiz-q").textContent = (pq.ins ? pq.ins + "\n" : "") + pq.q;
+        $("g-quiz-q").innerHTML = mathHTML((pq.ins ? pq.ins + "\n" : "") + pq.q).replace(/\n/g, "<br>");
         $("g-quiz-note").textContent = gQuiz.streak > 0 ? gQuiz.streak + "問連続正解中！ このまま全問正解しよう。" : "まちがえたら最初からやり直しです。";
         var box = $("g-quiz-choices");
         box.innerHTML = "";
@@ -4365,7 +4383,7 @@
           mark.className = "mark";
           mark.textContent = LETTERS[i];
           var span = document.createElement("span");
-          span.textContent = choiceText;
+          span.innerHTML = mathHTML(choiceText);
           b.appendChild(mark); b.appendChild(span);
           b.addEventListener("click", function () { gameQuizAnswer(i); });
           box.appendChild(b);
@@ -4404,7 +4422,7 @@
         } else {
           sfx("ng");
           gQuiz.streak = 0;
-          $("g-quiz-note").textContent = "ざんねん、不正解… 正解は「" + pq.choices[pq.a] + "」。最初からやり直しです。";
+          $("g-quiz-note").innerHTML = mathHTML("ざんねん、不正解… 正解は「" + pq.choices[pq.a] + "」。最初からやり直しです。");
           setTimeout(nextGameQuizQuestion, 1300);
         }
       }
@@ -4438,7 +4456,7 @@
       }
       function setObjective(text) {
         var el = $("g-objective");
-        if (text) { el.textContent = text; el.classList.remove("hidden"); }
+        if (text) { el.innerHTML = "<span>" + mathHTML(text) + "</span>"; el.classList.remove("hidden"); }
         else { el.textContent = ""; el.classList.add("hidden"); }
       }
       function fitCanvas() {
