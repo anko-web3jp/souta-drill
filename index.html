@@ -544,7 +544,7 @@
             <h2>あんこシューティング</h2>
             <span class="game-yen"><span id="game-yen">0円／10円</span><small> クリアで10円・1日1回</small></span>
           </div>
-          <p class="note" style="margin:6px 0 0">指でドラッグして あんこ号を動かす横スクロールシューティング。ショットは自動で出ます。通常面と特殊面（計算隕石・もんだいゲート）が交互に出てきます。全6ステージ、最後まで行くと……お楽しみに！</p>
+          <p class="note" style="margin:6px 0 0">指でドラッグして あんこ号を動かす横スクロールシューティング。ショットは自動で出ます。通常面と特殊面（計算隕石・もんだいゲート）が交互に出てきます。全19ステージ、最後まで行くと……お楽しみに！</p>
           <div class="ticket-line">
             <span>プレイ券</span><span class="ticket-count">×<span id="game-tickets">3</span></span>
             <span class="note" style="margin:0" id="game-ticket-note">ドリルの問題を5問解くと1枚もらえます</span>
@@ -4112,12 +4112,12 @@
       $("btn-oni-home").addEventListener("click", function () { show("screen-home"); refreshHome(); });
 
       /* ================= あんこシューティング（ミニゲーム） ================= */
-      // 爽太版：通常面と特殊面（計算隕石・もんだいゲート）が交互に出る全6ステージ。ループはなし。
+      // 爽太版：通常面と特殊面（計算隕石・もんだいゲート）が交互に出る全19ステージ（來海版と同じ面数）。ループはなし。
       // もんだいゲート・復活クイズ・ショップの問題は、このドリルの問題バンク（小6範囲）から出す。
       // プレイ券：ドリルの問題を5問解くごとに1枚（最大99枚）。その日はじめてのステージクリアで10円（1日1回）。
       var GAME_KEY = "souta-g6-game-v1";
       var GAME_YEN = 10;
-      var MAX_STAGE = 6;
+      var MAX_STAGE = 19;
       var TICKET_MAX = 99;
       var TICKET_PER = 5;
       var TICKET_START = 3;
@@ -4127,8 +4127,21 @@
         { name: "計算隕石", type: "calc", need: 10, sky: ["#141c3a", "#3b2d63"] },
         { name: "うみのステージ", type: "normal", bossAt: 44, bossHp: 85, bossKind: "tako", sky: ["#0e5a7a", "#8fd8c8"] },
         { name: "もんだいゲート", type: "gate", need: 8, questions: 10, sky: ["#1d2440", "#41497a"] },
-        { name: "うちゅうステージ", type: "normal", bossAt: 48, bossHp: 115, bossKind: "queen", sky: ["#0b1030", "#35255e"] },
-        { name: "さいごのボス", type: "normal", bossAt: 8, bossHp: 175, bossKind: "final", sky: ["#160b26", "#4a1740"] }
+        { name: "さばくのステージ", type: "normal", bossAt: 46, bossHp: 100, bossKind: "scorp", sky: ["#8a3b2e", "#e8a34e"] },
+        { name: "計算隕石・レベル2", type: "calc", need: 12, sky: ["#1b0f38", "#472a73"] },
+        { name: "ゆきのステージ", type: "normal", bossAt: 48, bossHp: 120, bossKind: "snow", sky: ["#274b63", "#bfe3ff"] },
+        { name: "もんだいゲート・レベル2", type: "gate", need: 9, questions: 12, sky: ["#14224a", "#4a5a9e"] },
+        { name: "かざんのステージ", type: "normal", bossAt: 50, bossHp: 135, bossKind: "magma", sky: ["#57160f", "#f08a4d"] },
+        { name: "計算隕石・レベル3", type: "calc", need: 14, sky: ["#20082e", "#5e1d6e"] },
+        { name: "よるのもり", type: "normal", bossAt: 50, bossHp: 150, bossKind: "ghost", sky: ["#101a12", "#3a6628"] },
+        { name: "もんだいゲート・レベル3", type: "gate", need: 10, questions: 14, sky: ["#101d3a", "#54648f"] },
+        { name: "うちゅうステージ", type: "normal", bossAt: 52, bossHp: 165, bossKind: "queen", sky: ["#0b1030", "#35255e"] },
+        { name: "計算隕石・レベル4", type: "calc", need: 16, sky: ["#2b0a1e", "#7a1d4e"] },
+        { name: "ロボこうじょう", type: "normal", bossAt: 52, bossHp: 180, bossKind: "robot", sky: ["#23232b", "#55556a"] },
+        { name: "もんだいゲート・レベル4", type: "gate", need: 11, questions: 16, sky: ["#0d1526", "#3f5a7a"] },
+        { name: "ロボぐんだん", type: "normal", bossAt: 46, bossHp: 200, bossKind: "robot", sky: ["#1a1a33", "#4a3a6e"] },
+        { name: "計算隕石・ファイナル", type: "calc", need: 18, sky: ["#160b26", "#4a1740"] },
+        { name: "さいごのボス", type: "normal", bossAt: 8, bossHp: 230, bossKind: "final", sky: ["#160b26", "#4a1740"] }
       ];
       function gameDefaultRec() {
         return { tickets: TICKET_START, tProg: 0, stage: 1, clearedMax: 0, days: {}, best: 0, allCleared: false,
@@ -4146,7 +4159,9 @@
           gameRec.tProg = Math.max(0, Math.min(TICKET_PER - 1, Math.floor(gameRec.tProg) || 0));
           gameRec.clearedMax = Math.max(0, Math.min(MAX_STAGE, Math.floor(gameRec.clearedMax) || 0));
           gameRec.stage = Math.max(1, Math.min(MAX_STAGE, Math.floor(gameRec.stage) || 1));
-          if (gameRec.clearedMax >= MAX_STAGE) gameRec.allCleared = true;
+          // ステージが増えたとき用：全クリ扱いは現在の最終面まで進んだ場合だけ。旧版で全クリ済みでも続きの面が開く。
+          gameRec.allCleared = gameRec.clearedMax >= MAX_STAGE;
+          if (!gameRec.allCleared && gameRec.stage <= gameRec.clearedMax) gameRec.stage = Math.min(MAX_STAGE, gameRec.clearedMax + 1);
           if (!gameRec.ships || typeof gameRec.ships !== "object") gameRec.ships = { normal: true };
           gameRec.ships.normal = true;
           if (!gameRec.ships[gameRec.ship]) gameRec.ship = "normal";
@@ -5119,6 +5134,88 @@
           c.fillStyle = "#222222";
           c.beginPath(); c.arc(-6, -34, 2.4, 0, Math.PI * 2); c.fill();
           c.beginPath(); c.arc(6, -34, 2.4, 0, Math.PI * 2); c.fill();
+        } else if (b.kind === "scorp") {
+          // 大サソリ：丸い体と大きなハサミ、頭の上から回す毒針のしっぽ
+          c.strokeStyle = flash ? "#ffffff" : "#b3541e"; c.lineWidth = 8; c.lineCap = "round";
+          for (var li = 0; li < 3; li++) {
+            var ly = 4 + li * 13;
+            c.beginPath(); c.moveTo(-18, ly); c.lineTo(-40, ly + 17); c.stroke();
+            c.beginPath(); c.moveTo(18, ly); c.lineTo(40, ly + 17); c.stroke();
+          }
+          c.fillStyle = flash ? "#ffffff" : "#d97b3f";
+          c.beginPath(); c.ellipse(0, 6, 40, 26, 0, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.ellipse(-48, -16, 16, 11, -0.5, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.ellipse(48, -16, 16, 11, 0.5, 0, Math.PI * 2); c.fill();
+          var tailX = 34 + Math.sin(b.t * 2.2) * 6;
+          c.strokeStyle = flash ? "#ffffff" : "#b3541e"; c.lineWidth = 9;
+          c.beginPath(); c.moveTo(0, -14); c.quadraticCurveTo(6, -54, tailX, -46); c.stroke();
+          c.fillStyle = flash ? "#ffffff" : "#7a2d8e";
+          c.beginPath(); c.moveTo(tailX, -46); c.lineTo(tailX + 15, -38); c.lineTo(tailX + 2, -31); c.closePath(); c.fill();
+          c.fillStyle = "#222222";
+          c.beginPath(); c.arc(-11, -2, 3.4, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(11, -2, 3.4, 0, Math.PI * 2); c.fill();
+        } else if (b.kind === "snow") {
+          // ゆきだるまボス：バケツの帽子と木の枝の腕
+          c.fillStyle = flash ? "#ffffff" : "#eef6fb";
+          c.beginPath(); c.arc(0, 26, 34, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(0, -22, 24, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = "#7a4a21"; c.lineWidth = 5; c.lineCap = "round";
+          var wa = Math.sin(b.t * 2.4) * 6;
+          c.beginPath(); c.moveTo(-28, 16); c.lineTo(-52, 4 + wa); c.stroke();
+          c.beginPath(); c.moveTo(28, 16); c.lineTo(52, 4 - wa); c.stroke();
+          c.fillStyle = flash ? "#ffffff" : "#3f8efc";
+          c.fillRect(-16, -54, 32, 13);
+          c.fillRect(-21, -42, 42, 5);
+          c.fillStyle = "#222222";
+          c.beginPath(); c.arc(-8, -26, 3, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(8, -26, 3, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(0, 16, 3.4, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(0, 32, 3.4, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#f08a2d";
+          c.beginPath(); c.moveTo(0, -20); c.lineTo(-22, -15); c.lineTo(0, -13); c.closePath(); c.fill();
+        } else if (b.kind === "magma") {
+          // マグマスライム：ゆらめく溶岩の体と怒った目
+          var wob = Math.sin(b.t * 3.2) * 4;
+          c.fillStyle = flash ? "#ffffff" : "#e2481d";
+          c.beginPath(); c.ellipse(0, 8, 46 + wob, 40 - wob * 0.5, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = flash ? "#ffffff" : "#f2701d";
+          c.beginPath(); c.ellipse(0, 2, 34 + wob * 0.6, 30, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = flash ? "#ffffff" : "#ffb703";
+          c.beginPath(); c.ellipse(0, -2, 20, 17, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = flash ? "#ffffff" : "#e2481d";
+          [-24, 0, 24].forEach(function (dx2, di) {
+            var drip = 34 + Math.sin(b.t * 2.4 + di * 2.1) * 7;
+            c.beginPath(); c.ellipse(dx2, drip, 6, 10, 0, 0, Math.PI * 2); c.fill();
+          });
+          c.strokeStyle = "#57160f"; c.lineWidth = 4; c.lineCap = "round";
+          c.beginPath(); c.moveTo(-20, -16); c.lineTo(-7, -10); c.stroke();
+          c.beginPath(); c.moveTo(20, -16); c.lineTo(7, -10); c.stroke();
+          c.fillStyle = "#57160f";
+          c.beginPath(); c.arc(-12, -2, 3.6, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(12, -2, 3.6, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.ellipse(0, 12, 8, 5, 0, 0, Math.PI * 2); c.fill();
+        } else if (b.kind === "ghost") {
+          // おばけボス：白い体に波打つすそ、ゆらゆら浮く
+          var sway = Math.sin(b.t * 2.1) * 5;
+          c.fillStyle = flash ? "#ffffff" : "#eef2ff";
+          c.beginPath();
+          c.moveTo(-38 + sway, 34);
+          c.lineTo(-38 + sway, -8);
+          c.arc(sway, -8, 38, Math.PI, 0);
+          c.lineTo(38 + sway, 34);
+          for (var gi = 0; gi < 4; gi++) {
+            var gx = 38 + sway - gi * 19;
+            c.quadraticCurveTo(gx - 5, 22 + Math.sin(b.t * 4 + gi) * 3, gx - 9.5, 34);
+            c.quadraticCurveTo(gx - 14, 22 - Math.sin(b.t * 4 + gi) * 3, gx - 19, 34);
+          }
+          c.closePath(); c.fill();
+          c.fillStyle = "rgba(183,154,245,0.5)";
+          c.beginPath(); c.ellipse(-20 + sway, 6, 7, 5, 0, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.ellipse(20 + sway, 6, 7, 5, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#2c1454";
+          c.beginPath(); c.ellipse(-13 + sway, -12, 5, 8, 0, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.ellipse(13 + sway, -12, 5, 8, 0, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.ellipse(sway, 4, 6, 9, 0, 0, Math.PI * 2); c.fill();
         } else {
           c.fillStyle = flash ? "#ffffff" : "#3a3f58";
           roundRect(c, -52, -58, 104, 116, 16); c.fill();
