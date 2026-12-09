@@ -61,9 +61,10 @@
         }
       }
       * { box-sizing: border-box; }
-      html { -webkit-text-size-adjust: 100%; }
+      html { -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
       body {
         margin: 0;
+        overscroll-behavior: none;
         background: var(--bg);
         color: var(--ink);
         font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
@@ -421,16 +422,20 @@
       .game-stage {
         position: relative; margin-top: 10px; border-radius: 14px; overflow: hidden;
         border: 1.5px solid var(--line); background: #1d2440; box-shadow: var(--shadow);
+        touch-action: none;
       }
       .game-stage.pinch { border-color: var(--bad); animation: gamePinch 0.7s ease-in-out infinite alternate; }
       @keyframes gamePinch { from { box-shadow: 0 0 0 rgba(179, 55, 42, 0); } to { box-shadow: 0 0 22px rgba(179, 55, 42, 0.55); } }
       #g-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
       /* 横持ち専用：ゲーム画面は全画面オーバーレイ */
-      body.game-on { overflow: hidden !important; }
+      body.game-on { overflow: hidden !important; overscroll-behavior: none; touch-action: none; }
+      /* ゲーム中はbody自体を固定して、ページのスクロールとバウンス（引っ張り）を止める。
+         topはJS（lockGameScroll）が、固定する直前のスクロール位置ぶんだけ負にずらして指定する */
+      body.game-on.game-lock { position: fixed; left: 0; right: 0; width: 100%; }
       body.game-on #screen-game {
         position: fixed; inset: 0; z-index: 85; background: #0b0e1d; color: #eef1f3;
         width: 100vw; height: 100vh; width: 100dvw; height: 100dvh;
-        display: flex; flex-direction: column; overflow: hidden;
+        display: flex; flex-direction: column; overflow: hidden; touch-action: none;
         padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
       }
       body.game-on #screen-game .game-stage { flex: 1; min-height: 0; margin-top: 6px; }
@@ -483,10 +488,12 @@
          見えている範囲（visualViewport）にゲーム画面をぴったり合わせ続ける。
          JSが --gvv-* に実寸を入れる。縦向き回転中は幅と高さを入れ替える */
       body.game-on.game-fsx #screen-game {
+        position: fixed;
         inset: auto; left: var(--gvv-x, 0px); top: var(--gvv-y, 0px);
         width: var(--gvv-w, 100dvw); height: var(--gvv-h, 100dvh);
       }
       body.game-on.game-rot.game-fsx #screen-game {
+        position: fixed;
         left: 50%; top: 50%;
         width: var(--gvv-h, 100dvh); height: var(--gvv-w, 100dvw);
       }
@@ -504,7 +511,7 @@
         position: absolute; right: 10px; bottom: 10px; z-index: 7;
         width: 108px; min-height: 62px; border: none; border-radius: 12px; cursor: pointer;
         background: #b3372a; color: #fff; font-family: inherit; font-weight: 900; font-size: 16px; line-height: 1.3;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); touch-action: manipulation;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); touch-action: none;
       }
       #btn-g-bomb small { font-size: 11.5px; font-weight: 700; }
       #btn-g-bomb:active { transform: scale(0.97); }
@@ -10764,6 +10771,33 @@ function syncFsBtn() {
 }
 document.addEventListener("fullscreenchange", syncFsBtn);
 document.addEventListener("webkitfullscreenchange", syncFsBtn);
+/* ゲーム中はページ自体を一切スクロール・バウンスさせない（ドラッグ操作で画面が動かないことが最優先）。
+   bodyを position:fixed で固定し（game-lock）、touchmove は document で受けて preventDefault する。
+   結果・復活などのパネル（.game-panel）の中だけは、パネル自身のスクロールを許可する */
+var gameLockY = null;
+function lockGameScroll() {
+  if (gameLockY !== null) return;
+  gameLockY = window.scrollY || window.pageYOffset || 0;
+  document.body.style.top = (-gameLockY) + "px";
+  document.body.classList.add("game-lock");
+}
+function unlockGameScroll() {
+  if (gameLockY === null) return;
+  var y = gameLockY;
+  gameLockY = null;
+  document.body.classList.remove("game-lock");
+  document.body.style.top = "";
+  try { window.scrollTo(0, y); } catch (e) {}
+}
+document.addEventListener("touchmove", function (ev) {
+  if (!document.body.classList.contains("game-on")) return;
+  var t = ev.target;
+  if (t && t.closest && t.closest("#screen-game .game-panel")) return;
+  ev.preventDefault();
+}, { passive: false });
+document.addEventListener("gesturestart", function (ev) {
+  if (document.body.classList.contains("game-on")) ev.preventDefault();
+});
 /* ビューポートが縦向きかどうかは matchMedia の orientation ではなく実際の幅・高さで見る
    （iPhoneのアプリ内ブラウザでは orientation が切り替わらないことがあるため）。
    縦向きなら game-rot を付けて、CSSでゲーム画面ごと90度回転させて横向きレイアウトにする */
@@ -10792,6 +10826,7 @@ function openTrialGame() {
   updateShipNowLabel();
   unlockGameAudio();
   document.body.classList.add("game-on");
+  lockGameScroll();
   syncGameRot();
   show("screen-game");
   enterGameFullscreen();
@@ -10810,6 +10845,7 @@ function openGame(stageNum) {
   updateShipNowLabel();
   unlockGameAudio(); // 「あそぶ」ボタンのタップを起点に音声を解錠する（BGMが確実に鳴るように）
   document.body.classList.add("game-on");
+  lockGameScroll();
   syncGameRot();
   show("screen-game");
   enterGameFullscreen();
@@ -11142,6 +11178,7 @@ function gameGoHome() {
   game = null;
   exitGameFullscreen();
   document.body.classList.remove("game-on");
+  unlockGameScroll();
   document.body.classList.remove("game-rot");
   $("g-stage").classList.remove("pinch");
   show("screen-home");
