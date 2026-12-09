@@ -390,6 +390,84 @@
         .shot-area img { border-radius: 10px; }
       }
       @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
+      /* ---------- あんこシューティング（ミニゲーム） ---------- */
+      :root { --game: #6d4fc2; --game-bg: #efeafd; }
+      @media (prefers-color-scheme: dark) { :root { --game: #b79af5; --game-bg: #2a2140; } }
+      .card-game { background: var(--game-bg); }
+      .card-game .btn-primary { background: var(--game); }
+      .badge.game { background: var(--game); }
+      .game-yen { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 22px; color: var(--game); white-space: nowrap; line-height: 1.2; }
+      .game-yen small { font-size: 15px; color: var(--ink-soft); font-weight: 700; }
+      .ticket-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-weight: 700; font-size: 15px; }
+      .ticket-count { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 20px; color: var(--game); }
+      .stage-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .stage-pick .btn { flex: 1 1 29%; min-height: 42px; font-size: 13.5px; padding: 6px 4px; border-radius: 10px; }
+      .stage-pick .btn.current { border: 2px solid var(--game); color: var(--game); font-weight: 900; }
+      .game-area-btns { display: grid; gap: 10px; margin-top: 12px; }
+      /* ゲーム画面（全画面） */
+      body.game-on { overflow: hidden !important; }
+      body.game-on #screen-game {
+        position: fixed; inset: 0; z-index: 60;
+        background: #10182b; color: #eef1f3;
+        display: flex; flex-direction: column;
+        padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      }
+      body.game-on #screen-game .quiz-head { margin-bottom: 4px; }
+      body.game-on #screen-game .qcount { color: #eef1f3; font-size: 16px; }
+      body.game-on #screen-game .qfield { color: #a9b4bc; }
+      .game-objective {
+        background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.25);
+        border-radius: 10px; padding: 6px 12px; margin: 2px 0 6px;
+        font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 16.5px; line-height: 1.5;
+        min-height: 40px; display: flex; align-items: center;
+      }
+      .game-stage {
+        position: relative; flex: 1; min-height: 0;
+        border-radius: 12px; overflow: hidden;
+        background: #0b1220; border: 1.5px solid #33415e;
+        touch-action: none;
+      }
+      .game-stage.pinch { border-color: var(--bad); animation: gamePinch 0.7s ease-in-out infinite alternate; }
+      @keyframes gamePinch { from { box-shadow: 0 0 0 rgba(240, 138, 125, 0); } to { box-shadow: 0 0 22px rgba(240, 138, 125, 0.55); } }
+      @media (prefers-reduced-motion: reduce) { .game-stage.pinch { animation: none; } }
+      #g-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+      .game-panel {
+        position: absolute; inset: 0; z-index: 5;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: rgba(10, 14, 26, 0.88); color: #eef1f3;
+        padding: 18px; text-align: center; overflow-y: auto;
+      }
+      .game-panel h3 { margin: 4px 0 6px; font-size: 20px; color: #fff; }
+      .game-panel p { margin: 6px 0; font-size: 15px; line-height: 1.6; max-width: 520px; }
+      .game-over-main { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 24px; line-height: 1.45; margin: 6px 0 4px; color: #fff; }
+      .game-panel .btn-stack { width: min(420px, 100%); }
+      .game-panel .btn-ghost { background: #232946; color: #eef1f3; border-color: #4a5480; }
+      .game-gate-note {
+        background: rgba(109, 79, 194, 0.25); border: 1.5px solid var(--game);
+        border-radius: 10px; padding: 8px 12px; font-size: 13.5px !important;
+      }
+      .game-quiz-q { font-size: 17px; font-weight: 700; line-height: 1.65; max-width: 560px; margin: 4px 0 10px !important; text-align: left; }
+      .game-quiz-ins { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 14px; color: #b79af5; margin: 0 !important; }
+      .game-panel .choices { width: min(520px, 100%); }
+      .game-panel .choice { background: #1c2440; color: #eef1f3; border-color: #4a5480; }
+      .game-panel .choice .mark { border-color: #4a5480; }
+      .game-panel .choice.correct { border-color: var(--good); background: #173528; }
+      .game-panel .choice.wrong { border-color: var(--bad); background: #3d2320; }
+      .game-top-btns { display: flex; gap: 8px; margin-top: 8px; }
+      .game-top-btns .btn { min-height: 42px; font-size: 14px; padding: 8px 12px; }
+      .g-rotate-note { display: none; font-size: 13px; font-weight: 700; color: #ffd97a; margin: 4px 0 0; }
+      @media (orientation: portrait) { body.game-on .g-rotate-note { display: block; } }
+      /* ショップ */
+      .shop-note { font-size: 13.5px; color: var(--ink-soft); margin: 4px 0 8px; }
+      .shop-card { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: var(--surface); }
+      .shop-card.equipped { border-color: var(--game); box-shadow: 0 0 0 2px var(--game) inset; }
+      .shop-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .shop-card-name { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 16.5px; }
+      .shop-card-desc { font-size: 13.5px; color: var(--ink-soft); margin: 2px 0 8px; }
+      .shop-card .btn { min-height: 44px; font-size: 15px; padding: 9px 12px; }
+      canvas.shop-preview { width: 100%; aspect-ratio: 4 / 3; display: block; border-radius: 8px; background: #232c52; margin-bottom: 8px; }
+      .owned-badge { background: var(--good); color: #fff; font-weight: 900; font-size: 12px; border-radius: 999px; padding: 2px 10px; }
+      @media (prefers-color-scheme: dark) { .owned-badge { color: #14181c; } }
     </style>
   </head>
   <body>
@@ -458,6 +536,32 @@
           <p class="note" id="oni-status" style="margin-top:6px"></p>
           <div style="margin-top:12px">
             <button class="btn btn-primary" id="btn-oni-start">鬼連チャンに挑戦する</button>
+          </div>
+        </div>
+
+        <div class="card card-game" id="game-card">
+          <div class="today-head">
+            <h2>あんこシューティング</h2>
+            <span class="game-yen"><span id="game-yen">0円／10円</span><small> クリアで10円・1日1回</small></span>
+          </div>
+          <p class="note" style="margin:6px 0 0">指でドラッグして あんこ号を動かす横スクロールシューティング。ショットは自動で出ます。通常面と特殊面（計算隕石・もんだいゲート）が交互に出てきます。全6ステージ、最後まで行くと……お楽しみに！</p>
+          <div class="ticket-line">
+            <span>プレイ券</span><span class="ticket-count">×<span id="game-tickets">3</span></span>
+            <span class="note" style="margin:0" id="game-ticket-note">ドリルの問題を5問解くと1枚もらえます</span>
+          </div>
+          <div class="stage-pick" id="game-stage-pick"></div>
+          <div class="game-area-btns">
+            <button class="btn btn-primary" id="btn-game-start">ステージ1をはじめる</button>
+            <button class="btn btn-ghost" id="btn-game-shop">機体ショップ</button>
+          </div>
+          <p class="note" id="game-status"></p>
+          <div class="hidden" id="g-panel-shop">
+            <p class="verdict ok" style="margin-top:14px">機体ショップ</p>
+            <p class="shop-note">お小遣いでは買いません。爽太ドリルの問題に<strong>連続で</strong>正解すると買えます（ふつうは3問、UFOは5問）。まちがえたら最初からやり直しです。買った機体・着せ替えは、ここで選んで装備できます。</p>
+            <div id="gs-list"></div>
+            <div class="btn-stack" style="margin-top:12px">
+              <button class="btn btn-ghost" id="btn-gs-close" type="button">ショップをとじる</button>
+            </div>
           </div>
         </div>
 
@@ -732,6 +836,64 @@
           <img id="shot-img" alt="今日の結果カードの画像" />
           <a class="btn btn-ghost shot-dl" id="shot-dl" download="kyo-no-kekka.png">画像をダウンロード</a>
           <p class="note" style="text-align:center">ダウンロードできないときは、画像を長押しして保存してね。</p>
+        </div>
+      </section>
+
+      <!-- あんこシューティング -->
+      <section id="screen-game" class="hidden">
+        <div class="quiz-head">
+          <span class="badge game">シューティング</span>
+          <span class="qcount" id="g-count">STAGE 1</span>
+          <span class="qfield" id="g-field">プレイ券 ×3</span>
+        </div>
+        <div class="game-objective hidden" id="g-objective"></div>
+        <p class="g-rotate-note">横向きにすると遊びやすいよ</p>
+        <div class="game-stage" id="g-stage">
+          <canvas id="g-canvas" aria-label="あんこの横スクロールシューティングゲーム"></canvas>
+
+          <div class="game-panel hidden" id="g-panel-over">
+            <p class="game-over-main" id="g-over-main">やられちゃった…</p>
+            <p id="g-over-text"></p>
+            <p class="game-gate-note">券1枚だけ＝ステージのはじめから。券1枚＋問題3問正解＝死んだ地点から復活。</p>
+            <div class="btn-stack">
+              <button class="btn btn-primary" id="btn-g-revive" type="button">券1枚＋問題3問で復活する</button>
+              <button class="btn btn-ghost" id="btn-g-retry" type="button">券1枚でステージのはじめから</button>
+              <button class="btn btn-ghost" id="btn-g-over-home" type="button">ホームにもどる</button>
+            </div>
+          </div>
+
+          <div class="game-panel hidden" id="g-panel-quiz">
+            <p class="game-quiz-ins" id="g-quiz-ins">問題</p>
+            <p class="game-quiz-q" id="g-quiz-q"></p>
+            <div class="choices" id="g-quiz-choices"></div>
+            <p id="g-quiz-note"></p>
+            <div class="btn-stack">
+              <button class="btn btn-ghost" id="btn-g-quiz-cancel" type="button">やめる</button>
+            </div>
+          </div>
+
+          <div class="game-panel hidden" id="g-panel-clear">
+            <p class="game-over-main" id="g-clear-main">ステージクリア！</p>
+            <p id="g-clear-text"></p>
+            <div class="btn-stack">
+              <button class="btn btn-primary" id="btn-g-next-stage" type="button">次のステージへ</button>
+              <button class="btn btn-ghost" id="btn-g-clear-home" type="button">ホームにもどる</button>
+            </div>
+          </div>
+
+          <div class="game-panel hidden" id="g-panel-allclear">
+            <p class="game-over-main">クリア〜！</p>
+            <canvas id="g-anko-canvas" width="220" height="220" style="width:180px;height:180px" aria-label="手を振るあんこ"></canvas>
+            <p>全ステージクリア、おめでとう！<br />更新をお楽しみに！</p>
+            <p id="g-allclear-text"></p>
+            <div class="btn-stack">
+              <button class="btn btn-primary" id="btn-g-allclear-home" type="button">トップに戻る</button>
+            </div>
+          </div>
+        </div>
+        <div class="game-top-btns">
+          <button class="btn btn-ghost" id="btn-g-sound" type="button">音：オン</button>
+          <button class="btn btn-ghost" id="btn-g-quit" type="button">やめてホームにもどる</button>
         </div>
       </section>
     </main>
@@ -2437,7 +2599,7 @@
       function $(id) { return document.getElementById(id); }
       function bySubject(s) { return BANK.filter(function (q) { return q.s === s; }); }
       function show(id) {
-        ["screen-home", "screen-quiz", "screen-result", "screen-earn", "screen-shot", "screen-earn-shot", "screen-oni"].forEach(function (x) {
+        ["screen-home", "screen-quiz", "screen-result", "screen-earn", "screen-shot", "screen-earn-shot", "screen-oni", "screen-game"].forEach(function (x) {
           $(x).classList.toggle("hidden", x !== id);
         });
         window.scrollTo(0, 0);
@@ -2598,6 +2760,7 @@
         var q = state.list[state.idx];
         var ok = (i === q.a);
         state.results.push({ q: q, picked: i, ok: ok, hint: !!(state.hintFlags && state.hintFlags[state.idx]), notYet: !!(state.notYetFlags && state.notYetFlags[state.idx]) });
+        if (typeof gameOnAnswer === "function") gameOnAnswer();
         paintAnswered(i);
         saveProgress();
       }
@@ -3434,6 +3597,7 @@
           earnStore[es.cat].missed[qi] = true;
         }
         saveEarn();
+        if (typeof gameOnAnswer === "function") gameOnAnswer();
         earnPaint(i);
         saveEarnSession();
         refreshTotalUI();
@@ -3739,6 +3903,7 @@
       function refreshHome() {
         if (typeof refreshEarn === "function") refreshEarn();
         if (typeof refreshOni === "function") refreshOni();
+        if (typeof refreshGameCard === "function") refreshGameCard();
         refreshResumeCard();
         refreshTotalUI();
         var todayYenEl = $("today-yen");
@@ -3854,6 +4019,7 @@
       function oniAnswer(i) {
         if (!oni || oni.answered) return;
         oni.answered = true;
+        if (typeof gameOnAnswer === "function") gameOnAnswer();
         oni.picked = i;
         var q = oni.list[oni.idx];
         var ok = (i === q.a);
@@ -3945,6 +4111,1315 @@
       $("btn-oni-again").addEventListener("click", function () { oniStart(); });
       $("btn-oni-home").addEventListener("click", function () { show("screen-home"); refreshHome(); });
 
+      /* ================= あんこシューティング（ミニゲーム） ================= */
+      // 爽太版：通常面と特殊面（計算隕石・もんだいゲート）が交互に出る全6ステージ。ループはなし。
+      // もんだいゲート・復活クイズ・ショップの問題は、このドリルの問題バンク（小6範囲）から出す。
+      // プレイ券：ドリルの問題を5問解くごとに1枚（最大99枚）。その日はじめてのステージクリアで10円（1日1回）。
+      var GAME_KEY = "souta-g6-game-v1";
+      var GAME_YEN = 10;
+      var MAX_STAGE = 6;
+      var TICKET_MAX = 99;
+      var TICKET_PER = 5;
+      var TICKET_START = 3;
+      var STAGES = [
+        null,
+        { name: "そらのステージ", type: "normal", bossAt: 38, bossHp: 60, bossKind: "ufo", sky: ["#79c7e3", "#e8f9ff"] },
+        { name: "計算隕石", type: "calc", need: 10, sky: ["#141c3a", "#3b2d63"] },
+        { name: "うみのステージ", type: "normal", bossAt: 44, bossHp: 85, bossKind: "tako", sky: ["#0e5a7a", "#8fd8c8"] },
+        { name: "もんだいゲート", type: "gate", need: 8, questions: 10, sky: ["#1d2440", "#41497a"] },
+        { name: "うちゅうステージ", type: "normal", bossAt: 48, bossHp: 115, bossKind: "queen", sky: ["#0b1030", "#35255e"] },
+        { name: "さいごのボス", type: "normal", bossAt: 8, bossHp: 175, bossKind: "final", sky: ["#160b26", "#4a1740"] }
+      ];
+      function gameDefaultRec() {
+        return { tickets: TICKET_START, tProg: 0, stage: 1, clearedMax: 0, days: {}, best: 0, allCleared: false,
+          ships: { normal: true }, ship: "normal", costumes: { none: true }, costume: "none" };
+      }
+      var gameRec = gameDefaultRec();
+      (function loadGame() {
+        try {
+          var raw = window.localStorage.getItem(GAME_KEY);
+          if (!raw) return;
+          var d = JSON.parse(raw);
+          if (!d || typeof d !== "object") return;
+          Object.keys(gameRec).forEach(function (k) { if (d[k] !== undefined) gameRec[k] = d[k]; });
+          gameRec.tickets = Math.max(0, Math.min(TICKET_MAX, Math.floor(gameRec.tickets) || 0));
+          gameRec.tProg = Math.max(0, Math.min(TICKET_PER - 1, Math.floor(gameRec.tProg) || 0));
+          gameRec.clearedMax = Math.max(0, Math.min(MAX_STAGE, Math.floor(gameRec.clearedMax) || 0));
+          gameRec.stage = Math.max(1, Math.min(MAX_STAGE, Math.floor(gameRec.stage) || 1));
+          if (gameRec.clearedMax >= MAX_STAGE) gameRec.allCleared = true;
+          if (!gameRec.ships || typeof gameRec.ships !== "object") gameRec.ships = { normal: true };
+          gameRec.ships.normal = true;
+          if (!gameRec.ships[gameRec.ship]) gameRec.ship = "normal";
+          if (!gameRec.costumes || typeof gameRec.costumes !== "object") gameRec.costumes = { none: true };
+          gameRec.costumes.none = true;
+          if (!gameRec.costumes[gameRec.costume]) gameRec.costume = "none";
+          if (!gameRec.days || typeof gameRec.days !== "object") gameRec.days = {};
+        } catch (err) { /* 保存できない環境では初期値で動く */ }
+      })();
+      function saveGame() {
+        try { window.localStorage.setItem(GAME_KEY, JSON.stringify(gameRec)); } catch (err) { /* 保存できない環境ではメモリ内だけで動く */ }
+      }
+      function gameTodayYen() { return gameRec.days[todayKey()] ? GAME_YEN : 0; }
+      function gameYenTotal() {
+        var sum = 0;
+        Object.keys(gameRec.days).forEach(function (k) { if (gameRec.days[k]) sum += GAME_YEN; });
+        return sum;
+      }
+      // ドリルの問題を1問解くたびに呼ばれる（20問・教科練習・稼ぎコーナー・鬼連チャン共通）。5問でプレイ券1枚。
+      function gameOnAnswer() {
+        if (gameRec.tickets < TICKET_MAX) {
+          gameRec.tProg++;
+          if (gameRec.tProg >= TICKET_PER) {
+            gameRec.tProg = 0;
+            gameRec.tickets = Math.min(TICKET_MAX, gameRec.tickets + 1);
+          }
+          saveGame();
+        }
+        refreshGameCard();
+      }
+      var gameSelStage = Math.min(MAX_STAGE, gameRec.clearedMax + 1);
+      function refreshGameCard() {
+        var yenEl = $("game-yen");
+        if (!yenEl) return;
+        yenEl.textContent = gameTodayYen() + "円／10円";
+        $("game-tickets").textContent = gameRec.tickets;
+        $("game-ticket-note").textContent = gameRec.tickets >= TICKET_MAX
+          ? "プレイ券はいっぱいです"
+          : "ドリルの問題を5問解くと1枚もらえます（あと" + (TICKET_PER - gameRec.tProg) + "問）";
+        if (gameSelStage > gameRec.clearedMax + 1) gameSelStage = Math.min(MAX_STAGE, gameRec.clearedMax + 1);
+        var pick = $("game-stage-pick");
+        pick.innerHTML = "";
+        for (var i = 1; i <= MAX_STAGE; i++) {
+          (function (n) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "btn btn-ghost" + (n === gameSelStage ? " current" : "");
+            b.textContent = "ステージ" + n + (n <= gameRec.clearedMax ? " ✓" : "");
+            b.disabled = n > gameRec.clearedMax + 1;
+            b.addEventListener("click", function () { gameSelStage = n; refreshGameCard(); });
+            pick.appendChild(b);
+          })(i);
+        }
+        var st = STAGES[gameSelStage];
+        var cost = gameSelStage <= gameRec.clearedMax ? 1 : 0;
+        var startBtn = $("btn-game-start");
+        startBtn.textContent = "ステージ" + gameSelStage + "「" + st.name + "」をはじめる" + (cost ? "（プレイ券1枚）" : "");
+        startBtn.disabled = cost > 0 && gameRec.tickets < cost;
+        var status = $("game-status");
+        if (gameRec.allCleared) status.textContent = "全ステージクリア済み！ おつかれさま。クリア済みステージはプレイ券1枚で再プレイできます。";
+        else if (cost > 0 && gameRec.tickets < cost) status.textContent = "プレイ券がありません。ドリルの問題を解くとプレイ券がたまります。";
+        else status.textContent = "挑戦できるのはステージ" + Math.min(MAX_STAGE, gameRec.clearedMax + 1) + "まで。クリアすると次のステージが開きます。やられたときは、プレイ券1枚で最初から、券＋問題3問正解で死んだ地点から復活できます。";
+      }
+
+      /* ---------- 効果音（WebAudioの小さなシンセ） ---------- */
+      var gSound = true;
+      var audioCtx = null;
+      function ensureAudio() {
+        if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; } }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      }
+      function beep(freq, dur, type, vol, slideTo, delay) {
+        if (!audioCtx) return;
+        var t = audioCtx.currentTime + (delay || 0);
+        var o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+        o.type = type || "square";
+        o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+        gn.gain.setValueAtTime(vol || 0.04, t);
+        gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(gn); gn.connect(audioCtx.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      }
+      var lastShootSfx = 0;
+      function sfx(kind) {
+        if (!gSound || !audioCtx) return;
+        try {
+          if (kind === "shoot") { var now = performance.now(); if (now - lastShootSfx < 80) return; lastShootSfx = now; beep(920, 0.06, "square", 0.018, 500); }
+          else if (kind === "boom") beep(160, 0.25, "sawtooth", 0.06, 40);
+          else if (kind === "bigboom") { beep(110, 0.55, "sawtooth", 0.09, 30); beep(70, 0.7, "triangle", 0.09, 24, 0.08); }
+          else if (kind === "hit") beep(220, 0.14, "square", 0.06, 110);
+          else if (kind === "power") { beep(660, 0.09, "sine", 0.05); beep(880, 0.09, "sine", 0.05, null, 0.08); beep(1320, 0.13, "sine", 0.05, null, 0.16); }
+          else if (kind === "ok") { beep(784, 0.1, "sine", 0.06); beep(1046, 0.16, "sine", 0.06, null, 0.09); }
+          else if (kind === "ng") beep(196, 0.25, "square", 0.05, 130);
+          else if (kind === "cancel") beep(1400, 0.05, "sine", 0.03, 900);
+        } catch (e) { /* 音が出なくてもゲームは続ける */ }
+      }
+
+      /* ---------- ショップ ---------- */
+      var SHOP_ITEMS = [
+        { kind: "ship", id: "normal", name: "ノーマル号", need: 0, desc: "最初の機体。青いボディ。" },
+        { kind: "ship", id: "camo", name: "カモフラージュ号", need: 3, desc: "みどり色の迷彩ボディ。" },
+        { kind: "ship", id: "lightning", name: "ライトニング号", need: 3, desc: "黄色いボディ。ショットが少し速くなる。" },
+        { kind: "ship", id: "fighter", name: "ファイター号", need: 3, desc: "赤い戦闘機ボディ。弾が少し太くなる。" },
+        { kind: "ship", id: "ufo", name: "UFO", need: 5, desc: "まるいUFO。当たり判定が少し小さくなる。" },
+        { kind: "costume", id: "none", name: "着せ替えなし", need: 0, desc: "いつものあんこ。" },
+        { kind: "costume", id: "cap", name: "ぼうし", need: 3, desc: "青いキャップをかぶる。" },
+        { kind: "costume", id: "ribbon", name: "リボン", need: 3, desc: "大きな赤いリボンをつける。" },
+        { kind: "costume", id: "nekomimi", name: "ねこみみ", need: 3, desc: "ねこの耳をつける。" }
+      ];
+      function shopOwned(item) { return item.kind === "ship" ? !!gameRec.ships[item.id] : !!gameRec.costumes[item.id]; }
+      function shopEquipped(item) { return item.kind === "ship" ? gameRec.ship === item.id : gameRec.costume === item.id; }
+      function renderShop() {
+        var list = $("gs-list");
+        if (!list) return;
+        list.innerHTML = "";
+        SHOP_ITEMS.forEach(function (item) {
+          var card = document.createElement("div");
+          card.className = "shop-card" + (shopEquipped(item) ? " equipped" : "");
+          var pv = document.createElement("canvas");
+          pv.className = "shop-preview";
+          pv.width = 240; pv.height = 180;
+          card.appendChild(pv);
+          var head = document.createElement("div");
+          head.className = "shop-card-head";
+          var nm = document.createElement("span");
+          nm.className = "shop-card-name";
+          nm.textContent = item.name;
+          head.appendChild(nm);
+          if (shopOwned(item)) {
+            var bd = document.createElement("span");
+            bd.className = "owned-badge";
+            bd.textContent = shopEquipped(item) ? "装備中" : "購入済み";
+            head.appendChild(bd);
+          }
+          card.appendChild(head);
+          var ds = document.createElement("p");
+          ds.className = "shop-card-desc";
+          ds.textContent = item.desc + (shopOwned(item) ? "" : " 買うには問題" + item.need + "問連続正解。");
+          card.appendChild(ds);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn " + (shopEquipped(item) ? "btn-ghost" : "btn-primary");
+          if (shopEquipped(item)) { btn.textContent = "装備中"; btn.disabled = true; }
+          else if (shopOwned(item)) {
+            btn.textContent = "装備する";
+            btn.addEventListener("click", function () {
+              if (item.kind === "ship") gameRec.ship = item.id; else gameRec.costume = item.id;
+              saveGame(); renderShop();
+            });
+          } else {
+            btn.textContent = "問題" + item.need + "問に挑戦して買う";
+            btn.addEventListener("click", function () { openGameQuiz("shop", item); });
+          }
+          card.appendChild(btn);
+          list.appendChild(card);
+          drawShopPreview(pv, item);
+        });
+      }
+      function drawShopPreview(cv, item) {
+        var c = cv.getContext("2d");
+        var grad = c.createLinearGradient(0, 0, 0, 180);
+        grad.addColorStop(0, "#232c52"); grad.addColorStop(1, "#141a33");
+        c.fillStyle = grad; c.fillRect(0, 0, 240, 180);
+        c.fillStyle = "rgba(255,255,255,0.7)";
+        for (var i = 0; i < 24; i++) { c.fillRect((i * 67) % 240, (i * 41) % 180, 2, 2); }
+        var ship = item.kind === "ship" ? item.id : gameRec.ship;
+        var costume = item.kind === "costume" ? item.id : gameRec.costume;
+        c.save(); c.scale(1.6, 1.6);
+        drawAnkoShip(c, 75, 58, ship, costume, 0.4);
+        c.restore();
+      }
+
+      /* ---------- 問題パネル（復活クイズ・ショップ購入） ---------- */
+      // 出題はドリルの問題バンクから。文章題（p付き）はパネルに出さない。
+      var gQuiz = null;
+      function openGameQuiz(mode, item) {
+        ensureAudio();
+        gQuiz = { mode: mode, item: item || null, streak: 0, need: mode === "revive" ? 3 : item.need, q: null, locked: false };
+        enterGameScreen();
+        showGamePanel("g-panel-quiz");
+        nextGameQuizQuestion();
+      }
+      function nextGameQuizQuestion() {
+        var pool = BANK.filter(function (q) { return !q.p; });
+        var src = pool[Math.floor(Math.random() * pool.length)];
+        var pq = prepare(src);
+        gQuiz.q = pq;
+        gQuiz.locked = false;
+        $("g-quiz-ins").textContent = (gQuiz.mode === "revive" ? "復活クイズ" : "ショップ購入クイズ") + "：あと" + (gQuiz.need - gQuiz.streak) + "問連続正解（" + SUBJECTS[pq.s].name + "・" + pq.f + "）";
+        $("g-quiz-q").textContent = (pq.ins ? pq.ins + "\n" : "") + pq.q;
+        $("g-quiz-note").textContent = gQuiz.streak > 0 ? gQuiz.streak + "問連続正解中！ このまま全問正解しよう。" : "まちがえたら最初からやり直しです。";
+        var box = $("g-quiz-choices");
+        box.innerHTML = "";
+        pq.choices.forEach(function (choiceText, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "choice";
+          var mark = document.createElement("span");
+          mark.className = "mark";
+          mark.textContent = LETTERS[i];
+          var span = document.createElement("span");
+          span.textContent = choiceText;
+          b.appendChild(mark); b.appendChild(span);
+          b.addEventListener("click", function () { gameQuizAnswer(i); });
+          box.appendChild(b);
+        });
+      }
+      function gameQuizAnswer(i) {
+        if (!gQuiz || gQuiz.locked) return;
+        gQuiz.locked = true;
+        var pq = gQuiz.q;
+        var ok = i === pq.a;
+        var buttons = $("g-quiz-choices").querySelectorAll(".choice");
+        buttons.forEach(function (b, bi) {
+          b.disabled = true;
+          if (bi === pq.a) b.classList.add("correct");
+          else if (bi === i) b.classList.add("wrong");
+          else b.classList.add("dim");
+        });
+        if (ok) {
+          sfx("ok");
+          gQuiz.streak++;
+          if (gQuiz.streak >= gQuiz.need) {
+            var mode = gQuiz.mode, item = gQuiz.item;
+            gQuiz = null;
+            if (mode === "revive") { doRevive(); return; }
+            if (item.kind === "ship") { gameRec.ships[item.id] = true; gameRec.ship = item.id; }
+            else { gameRec.costumes[item.id] = true; gameRec.costume = item.id; }
+            saveGame();
+            exitGameScreen();
+            $("g-panel-shop").classList.remove("hidden");
+            renderShop();
+            refreshGameCard();
+            return;
+          }
+          $("g-quiz-note").textContent = "正解！ あと" + (gQuiz.need - gQuiz.streak) + "問。";
+          setTimeout(nextGameQuizQuestion, 700);
+        } else {
+          sfx("ng");
+          gQuiz.streak = 0;
+          $("g-quiz-note").textContent = "ざんねん、不正解… 正解は「" + pq.choices[pq.a] + "」。最初からやり直しです。";
+          setTimeout(nextGameQuizQuestion, 1300);
+        }
+      }
+
+      /* ---------- ゲーム画面の出入り ---------- */
+      var GW = 960, GH = 540;
+      var g = null;          // 実行中のラン
+      var gDeath = null;     // 復活用スナップショット
+      var gRaf = 0, gLastTs = 0;
+      var gPointer = { down: false };
+      var gKeys = {};
+      var ankoWaveRaf = 0;
+
+      function enterGameScreen() {
+        document.body.classList.add("game-on");
+        show("screen-game");
+        fitCanvas();
+      }
+      function exitGameScreen() {
+        stopGameLoop();
+        stopAnkoWave();
+        g = null;
+        document.body.classList.remove("game-on");
+        show("screen-home");
+        refreshHome();
+      }
+      function showGamePanel(id) {
+        ["g-panel-over", "g-panel-quiz", "g-panel-clear", "g-panel-allclear"].forEach(function (x) {
+          $(x).classList.toggle("hidden", x !== id);
+        });
+      }
+      function setObjective(text) {
+        var el = $("g-objective");
+        if (text) { el.textContent = text; el.classList.remove("hidden"); }
+        else { el.textContent = ""; el.classList.add("hidden"); }
+      }
+      function fitCanvas() {
+        var cv = $("g-canvas");
+        var stage = $("g-stage");
+        if (!cv || !stage) return;
+        var r = stage.getBoundingClientRect();
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        cv.width = Math.max(320, Math.round(r.width * dpr));
+        cv.height = Math.max(240, Math.round(r.height * dpr));
+      }
+      function updateGameHead() { $("g-field").textContent = "プレイ券 ×" + gameRec.tickets; }
+
+      /* ---------- ランの生成 ---------- */
+      function makeBoss(kind, hp) {
+        return { kind: kind, x: GW + 80, y: GH / 2, hp: hp, maxHp: hp, t: 0, patT: 1.4, pat: 0, burst: 0, burstT: 0, r: kind === "final" ? 76 : 56, flash: 0 };
+      }
+      function gateQuestionPool() {
+        // 文章なしでは答えられない問題（長文・参照だけの問題）はゲートに出さない
+        return BANK.filter(function (q) {
+          if (q.p || !q.c || q.c.length !== 4) return false;
+          for (var i = 0; i < q.c.length; i++) { if (String(q.c[i]).length > 10) return false; }
+          if (q.q.length > 110) return false;
+          if (/次の文章|この文章|上の文章|下の文章|文章中|物語/.test(q.q)) return false;
+          return true;
+        });
+      }
+      function newRun(stageNum, reviveFrom) {
+        var def = STAGES[stageNum];
+        var run = {
+          stage: stageNum, def: def,
+          time: reviveFrom ? reviveFrom.time : 0,
+          lives: reviveFrom ? 2 : 3,
+          score: reviveFrom ? reviveFrom.score : 0,
+          over: false, cleared: false, paused: false,
+          player: { x: 120, y: GH / 2, tx: 120, ty: GH / 2, r: gameRec.ship === "ufo" ? 13 : 16, inv: reviveFrom ? 3 : 0 },
+          bullets: [], ebullets: [], enemies: [], parts: [], powers: [],
+          fireT: 0, coreT: 0.5, cannonT: 0,
+          mg: 0, wide: 0, laserT: 0, cannonModeT: 0, barrier: false,
+          spawnT: 1.2, bossSpawned: false, boss: null,
+          calcTarget: 0, calcGot: 0, calcMistakes: 0, meteorT: 0.5,
+          gateQs: [], gateIdx: 0, gateOk: 0, gateWall: null, gateWait: 1.4,
+          shake: 0, msg: "", msgT: 0
+        };
+        if (def.type === "gate") {
+          run.gateQs = shuffle(gateQuestionPool().slice()).slice(0, def.questions).map(prepare);
+        }
+        if (reviveFrom && reviveFrom.boss) {
+          run.boss = makeBoss(def.bossKind, Math.max(reviveFrom.boss.hp, Math.round(def.bossHp * 0.3)));
+          run.boss.x = 790;
+          run.bossSpawned = true;
+        }
+        return run;
+      }
+      function startStage(n, reviveFrom) {
+        ensureAudio();
+        gameSelStage = n;
+        enterGameScreen();
+        g = newRun(n, reviveFrom || null);
+        showGamePanel(null);
+        $("g-count").textContent = "STAGE " + n + "　" + STAGES[n].name;
+        updateGameHead();
+        if (g.def.type === "calc") { newCalcTarget(); setObjective(calcObjectiveText()); }
+        else if (g.def.type === "gate") setObjective("もんだいゲート：正しい答えのゲートをくぐろう");
+        else setObjective(null);
+        fitCanvas();
+        drawGame();
+        startGameLoop();
+      }
+
+      /* ---------- 計算隕石 ---------- */
+      function calcExpr(forceVal) {
+        var a, b, text, val, type;
+        if (forceVal !== null && forceVal !== undefined) {
+          var T = forceVal;
+          type = ["add", "sub", "mul", "div"][Math.floor(Math.random() * 4)];
+          if (type === "add") { a = 2 + Math.floor(Math.random() * (T - 3)); b = T - a; text = a + "＋" + b; val = T; }
+          else if (type === "sub") { b = 2 + Math.floor(Math.random() * 20); a = T + b; text = a + "－" + b; val = T; }
+          else if (type === "mul") {
+            var fac = [];
+            for (var f = 2; f <= 9; f++) { if (T % f === 0 && T / f >= 2 && T / f <= 12) fac.push(f); }
+            if (fac.length) { a = fac[Math.floor(Math.random() * fac.length)]; b = T / a; text = a + "×" + b; val = T; }
+            else { a = 2 + Math.floor(Math.random() * (T - 3)); b = T - a; text = a + "＋" + b; val = T; }
+          } else { b = 2 + Math.floor(Math.random() * 8); a = T * b; text = a + "÷" + b; val = T; }
+          return { text: text, val: val };
+        }
+        type = ["mul", "div", "add", "sub", "mix"][Math.floor(Math.random() * 5)];
+        if (type === "mul") { a = 3 + Math.floor(Math.random() * 7); b = 3 + Math.floor(Math.random() * 7); text = a + "×" + b; val = a * b; }
+        else if (type === "div") { b = 3 + Math.floor(Math.random() * 7); val = 3 + Math.floor(Math.random() * 7); a = b * val; text = a + "÷" + b; }
+        else if (type === "add") { a = 12 + Math.floor(Math.random() * 60); b = 11 + Math.floor(Math.random() * 50); text = a + "＋" + b; val = a + b; }
+        else if (type === "sub") { a = 30 + Math.floor(Math.random() * 60); b = 11 + Math.floor(Math.random() * Math.max(2, a - 15)); text = a + "－" + b; val = a - b; }
+        else { a = 2 + Math.floor(Math.random() * 8); b = 2 + Math.floor(Math.random() * 8); var c2 = 2 + Math.floor(Math.random() * 5); text = "（" + a + "＋" + b + "）×" + c2; val = (a + b) * c2; }
+        return { text: text, val: val };
+      }
+      function newCalcTarget() {
+        var cand;
+        do { cand = calcExpr(null); } while (cand.val < 6 || cand.val > 81);
+        g.calcTarget = cand.val;
+      }
+      function calcObjectiveText() {
+        return "答えが " + g.calcTarget + " になる隕石だけを撃とう！（正解 " + g.calcGot + "／" + g.def.need + "）";
+      }
+      function spawnMeteor() {
+        var correct = Math.random() < 0.45;
+        var ex = correct ? calcExpr(g.calcTarget) : calcExpr(null);
+        if (!correct && ex.val === g.calcTarget) ex = calcExpr(null);
+        if (!correct && ex.val === g.calcTarget) return;
+        g.enemies.push({ kind: "meteor", x: GW + 50, y: 50 + Math.random() * (GH - 100), hp: 3, t: Math.random() * 3, r: 36, fireT: 0, expr: ex.text, val: ex.val, correct: ex.val === g.calcTarget, vx: 62 + Math.random() * 40, vy: (Math.random() - 0.5) * 34, rot: 0 });
+      }
+      function calcMistake(msg) {
+        g.calcMistakes++;
+        sfx("ng");
+        if (g.calcMistakes >= 3) {
+          g.calcMistakes = 0;
+          setObjective(calcObjectiveText() + "　" + msg + " ミス3回で1ダメージ！");
+          loseLife();
+        } else {
+          setObjective(calcObjectiveText() + "　" + msg + "（ミス " + g.calcMistakes + "／3）");
+        }
+      }
+
+      /* ---------- 敵の出現 ---------- */
+      function spawnWave() {
+        var st = g.stage;
+        var pick = Math.random();
+        var yBase = 70 + Math.random() * (GH - 140);
+        var i, j, k;
+        if (pick < 0.34) {
+          for (i = 0; i < 4; i++) g.enemies.push({ kind: "drone", x: GW + 40 + i * 52, y: yBase + (i % 2) * 26 - 13, hp: 2, t: Math.random() * 2, r: 17, fireT: 0 });
+        } else if (pick < 0.58) {
+          var n = st >= 3 ? 2 : 1;
+          for (j = 0; j < n; j++) g.enemies.push({ kind: "shooter", x: GW + 40 + j * 70, y: 80 + Math.random() * (GH - 160), hp: 4, t: 0, r: 19, fireT: 1 + Math.random(), stopX: 690 + Math.random() * 120 });
+        } else if (pick < 0.82 || st < 3) {
+          for (k = 0; k < 3; k++) g.enemies.push({ kind: "weaver", x: GW + 40 + k * 64, y: GH / 2, hp: 3, t: k * 0.7, r: 17, fireT: 0, baseY: 90 + Math.random() * (GH - 180) });
+        } else {
+          g.enemies.push({ kind: "spiky", x: GW + 50, y: yBase, hp: 9999, t: 0, r: 24, fireT: 0 });
+          g.enemies.push({ kind: "drone", x: GW + 130, y: Math.max(40, yBase - 76), hp: 2, t: 0, r: 17, fireT: 0 });
+          g.enemies.push({ kind: "drone", x: GW + 130, y: Math.min(GH - 40, yBase + 76), hp: 2, t: 0, r: 17, fireT: 0 });
+        }
+      }
+      function fireAimed(e, speed) {
+        var dx = g.player.x - e.x, dy = g.player.y - e.y;
+        var d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+        g.ebullets.push({ x: e.x - 10, y: e.y, vx: dx / d * speed, vy: dy / d * speed, r: 5 });
+      }
+
+      /* ---------- メインループ ---------- */
+      function startGameLoop() {
+        stopGameLoop();
+        gLastTs = 0;
+        var step = function (ts) {
+          if (!g || g.over || g.cleared) { gRaf = 0; return; }
+          if (!gLastTs) gLastTs = ts;
+          var dt = Math.min(0.033, (ts - gLastTs) / 1000);
+          gLastTs = ts;
+          if (!g.paused) { updateGame(dt); drawGame(); }
+          gRaf = requestAnimationFrame(step);
+        };
+        gRaf = requestAnimationFrame(step);
+      }
+      function stopGameLoop() { if (gRaf) cancelAnimationFrame(gRaf); gRaf = 0; }
+
+      function updateGame(dt) {
+        var p = g.player;
+        g.time += dt;
+        var kvx = 0, kvy = 0;
+        if (gKeys.ArrowLeft || gKeys.a) kvx -= 1;
+        if (gKeys.ArrowRight || gKeys.d) kvx += 1;
+        if (gKeys.ArrowUp || gKeys.w) kvy -= 1;
+        if (gKeys.ArrowDown || gKeys.s) kvy += 1;
+        if (kvx || kvy) { p.tx += kvx * 430 * dt; p.ty += kvy * 430 * dt; }
+        p.tx = Math.max(30, Math.min(GW - 30, p.tx));
+        p.ty = Math.max(30, Math.min(GH - 30, p.ty));
+        p.x += (p.tx - p.x) * Math.min(1, dt * 18);
+        p.y += (p.ty - p.y) * Math.min(1, dt * 18);
+        if (p.inv > 0) p.inv -= dt;
+        if (g.shake > 0) g.shake -= dt;
+        if (g.msgT > 0) g.msgT -= dt;
+        if (g.laserT > 0) g.laserT -= dt;
+        if (g.cannonModeT > 0) g.cannonModeT -= dt;
+
+        var type = g.def.type;
+        if (type === "normal") {
+          if (!g.bossSpawned) {
+            g.spawnT -= dt;
+            if (g.spawnT <= 0) { spawnWave(); g.spawnT = Math.max(1.3, 2.3 - g.stage * 0.12); }
+            if (g.time >= g.def.bossAt) {
+              g.boss = makeBoss(g.def.bossKind, g.def.bossHp);
+              g.bossSpawned = true;
+              setObjective("ボス出現！ コア弾（水色）と砲丸は敵の弾を打ち消せるよ");
+            }
+          }
+        } else if (type === "calc") {
+          g.meteorT -= dt;
+          if (g.meteorT <= 0) { spawnMeteor(); g.meteorT = 1.5; }
+        } else if (type === "gate") {
+          updateGate(dt);
+          if (g.over || g.cleared) return;
+        }
+
+        if (type !== "gate") updateFire(dt);
+        updateEnemies(dt);
+        if (g.over) return;
+        if (g.boss) updateBoss(dt);
+        updateBullets(dt);
+        if (g.over || g.cleared) return;
+        updatePowers(dt);
+        for (var i = g.parts.length - 1; i >= 0; i--) {
+          var pt = g.parts[i];
+          pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+          if (pt.life <= 0) g.parts.splice(i, 1);
+        }
+        $("g-stage").classList.toggle("pinch", g.lives <= 1);
+      }
+
+      function updateFire(dt) {
+        var p = g.player;
+        var interval = 0.16 * (gameRec.ship === "lightning" ? 0.85 : 1) * (1 - g.mg * 0.16);
+        g.fireT -= dt;
+        if (g.fireT <= 0) {
+          g.fireT = interval;
+          var bx = p.x + 26, by = p.y;
+          var mk = function (ang) {
+            g.bullets.push({ x: bx, y: by, vx: Math.cos(ang) * 640, vy: Math.sin(ang) * 640, r: gameRec.ship === "fighter" ? 5.5 : 4, dmg: g.laserT > 0 ? 2 : 1, pierce: g.laserT > 0, kind: "shot" });
+          };
+          mk(0);
+          if (g.wide >= 1) { mk(-0.15); mk(0.15); }
+          if (g.wide >= 2) { mk(-0.3); mk(0.3); }
+          sfx("shoot");
+        }
+        g.coreT -= dt;
+        if (g.coreT <= 0) {
+          g.coreT = 1.1;
+          g.bullets.push({ x: p.x + 24, y: p.y, vx: 400, vy: 0, r: 9, dmg: 2, pierce: true, kind: "core" });
+        }
+        if (g.cannonModeT > 0) {
+          g.cannonT -= dt;
+          if (g.cannonT <= 0) {
+            g.cannonT = 0.8;
+            g.bullets.push({ x: p.x + 24, y: p.y, vx: 300, vy: 0, r: 13, dmg: 6, pierce: true, kind: "cannon" });
+          }
+        }
+      }
+
+      function updateEnemies(dt) {
+        for (var i = g.enemies.length - 1; i >= 0; i--) {
+          if (g.over || g.cleared) return;
+          var e = g.enemies[i];
+          e.t += dt;
+          if (e.kind === "drone") { e.x -= 150 * dt; e.y += Math.sin(e.t * 3) * 26 * dt; }
+          else if (e.kind === "weaver") { e.x -= 120 * dt; e.y = e.baseY + Math.sin(e.t * 2.4) * 90; }
+          else if (e.kind === "shooter") {
+            if (e.x > e.stopX) e.x -= 170 * dt;
+            else { e.fireT -= dt; if (e.fireT <= 0) { e.fireT = 1.7; fireAimed(e, 215); } }
+          }
+          else if (e.kind === "spiky") { e.x -= 85 * dt; }
+          else if (e.kind === "meteor") {
+            e.x -= e.vx * dt; e.y += e.vy * dt; e.rot += dt * 0.6;
+            if (e.y < 42) { e.y = 42; e.vy = Math.abs(e.vy); }
+            if (e.y > GH - 42) { e.y = GH - 42; e.vy = -Math.abs(e.vy); }
+          }
+          if (e.x < -60) {
+            if (e.kind === "meteor" && e.correct) calcMistake("正しい隕石を逃した！");
+            g.enemies.splice(i, 1);
+            continue;
+          }
+          var dx = e.x - g.player.x, dy = e.y - g.player.y;
+          var rr = e.r + g.player.r - 4;
+          if (dx * dx + dy * dy < rr * rr) {
+            if (e.kind === "meteor") { explodeAt(e.x, e.y, "#b08968"); g.enemies.splice(i, 1); }
+            else if (e.kind !== "spiky") { g.enemies.splice(i, 1); destroyEnemy(e); }
+            hitPlayer();
+            if (g.over) return;
+          }
+        }
+      }
+
+      function updateBoss(dt) {
+        var b = g.boss;
+        b.t += dt;
+        if (b.flash > 0) b.flash -= dt;
+        b.y = GH / 2 + Math.sin(b.t * 0.9) * (GH / 2 - 115);
+        if (b.x > 790) b.x -= 70 * dt;
+        if (b.burst > 0) {
+          b.burstT -= dt;
+          if (b.burstT <= 0) { b.burstT = 0.18; b.burst--; fireAimed(b, 250); }
+        }
+        b.patT -= dt;
+        if (b.patT <= 0) {
+          b.patT = b.kind === "final" ? 1.9 : 2.4;
+          b.pat = (b.pat + 1) % 3;
+          if (b.pat === 0) b.burst = 3;
+          else if (b.pat === 1) {
+            for (var a = -3; a <= 3; a++) {
+              var ang = Math.PI + a * 0.16;
+              g.ebullets.push({ x: b.x - 30, y: b.y, vx: Math.cos(ang) * 205, vy: Math.sin(ang) * 205, r: 5 });
+            }
+          } else {
+            for (var s = 0; s < 2; s++) g.enemies.push({ kind: "drone", x: b.x - 40, y: b.y + (s ? 48 : -48), hp: 2, t: 0, r: 17, fireT: 0 });
+            if (b.kind === "final") g.enemies.push({ kind: "spiky", x: b.x - 30, y: GH / 2, hp: 9999, t: 0, r: 24, fireT: 0 });
+          }
+        }
+      }
+
+      function updateBullets(dt) {
+        var p = g.player;
+        for (var i = g.bullets.length - 1; i >= 0; i--) {
+          var bl = g.bullets[i];
+          bl.x += bl.vx * dt; bl.y += bl.vy * dt;
+          if (bl.x > GW + 30 || bl.y < -30 || bl.y > GH + 30) { g.bullets.splice(i, 1); continue; }
+          if (bl.kind === "core" || bl.kind === "cannon") {
+            for (var j = g.ebullets.length - 1; j >= 0; j--) {
+              var eb = g.ebullets[j];
+              var dx = eb.x - bl.x, dy = eb.y - bl.y, rr = eb.r + bl.r + 2;
+              if (dx * dx + dy * dy < rr * rr) { g.ebullets.splice(j, 1); g.score += 10; sfx("cancel"); }
+            }
+          }
+          var consumed = false;
+          for (var k = g.enemies.length - 1; k >= 0; k--) {
+            var e = g.enemies[k];
+            var ddx = e.x - bl.x, ddy = e.y - bl.y, r2 = e.r + bl.r;
+            if (ddx * ddx + ddy * ddy < r2 * r2) {
+              if (e.kind === "spiky") { if (!bl.pierce) consumed = true; }
+              else {
+                e.hp -= bl.dmg;
+                if (e.hp <= 0) { g.enemies.splice(k, 1); destroyEnemy(e); if (g.cleared || g.over) return; }
+                if (!bl.pierce) consumed = true;
+              }
+              break;
+            }
+          }
+          if (!consumed && g.boss) {
+            var b = g.boss;
+            var bdx = b.x - bl.x, bdy = b.y - bl.y, br = b.r + bl.r;
+            if (bdx * bdx + bdy * bdy < br * br) {
+              b.hp -= bl.dmg; b.flash = 0.08;
+              if (!bl.pierce) consumed = true;
+              if (b.hp <= 0) { bossDown(); return; }
+            }
+          }
+          if (consumed) g.bullets.splice(i, 1);
+        }
+        for (var m = g.ebullets.length - 1; m >= 0; m--) {
+          var eb2 = g.ebullets[m];
+          eb2.x += eb2.vx * dt; eb2.y += eb2.vy * dt;
+          if (eb2.x < -20 || eb2.x > GW + 20 || eb2.y < -20 || eb2.y > GH + 20) { g.ebullets.splice(m, 1); continue; }
+          if (p.inv <= 0) {
+            var pdx = eb2.x - p.x, pdy = eb2.y - p.y, pr = eb2.r + p.r - 3;
+            if (pdx * pdx + pdy * pdy < pr * pr) {
+              g.ebullets.splice(m, 1);
+              hitPlayer();
+              if (g.over) return;
+            }
+          }
+        }
+      }
+
+      /* ---------- パワーアップ ---------- */
+      var POWER_TYPES = ["mg", "wide", "laser", "cannon", "barrier"];
+      var POWER_LABEL = { mg: "連射", wide: "3WAY", laser: "レーザー", cannon: "砲丸", barrier: "バリア", "1up": "1UP" };
+      function maybeDropPower(x, y) {
+        var roll = Math.random();
+        if (roll < 0.05) g.powers.push({ x: x, y: y, kind: "1up", t: 0 });
+        else if (roll < 0.24) g.powers.push({ x: x, y: y, kind: POWER_TYPES[Math.floor(Math.random() * POWER_TYPES.length)], t: 0 });
+      }
+      function updatePowers(dt) {
+        for (var i = g.powers.length - 1; i >= 0; i--) {
+          var pw = g.powers[i];
+          pw.t += dt;
+          pw.x -= 55 * dt;
+          pw.y += Math.sin(pw.t * 3) * 18 * dt;
+          if (pw.x < -30) { g.powers.splice(i, 1); continue; }
+          var dx = pw.x - g.player.x, dy = pw.y - g.player.y;
+          if (dx * dx + dy * dy < 36 * 36) { applyPower(pw.kind); g.powers.splice(i, 1); }
+        }
+      }
+      function applyPower(kind) {
+        sfx("power");
+        if (kind === "mg") g.mg = Math.min(3, g.mg + 1);
+        else if (kind === "wide") g.wide = Math.min(2, g.wide + 1);
+        else if (kind === "laser") g.laserT = 12;
+        else if (kind === "cannon") { g.cannonModeT = 18; g.cannonT = 0; }
+        else if (kind === "barrier") g.barrier = true;
+        else if (kind === "1up") g.lives = Math.min(5, g.lives + 1);
+        g.msg = POWER_LABEL[kind] + " ゲット！";
+        g.msgT = 1.6;
+      }
+
+      /* ---------- 被弾・撃破・クリア ---------- */
+      function explodeAt(x, y, col) {
+        if (!g) return;
+        for (var i = 0; i < 14; i++) {
+          var a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 160;
+          g.parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.4 + Math.random() * 0.3, max: 0.7, col: col, size: 3 + Math.random() * 5 });
+        }
+      }
+      function destroyEnemy(e) {
+        explodeAt(e.x, e.y, e.kind === "meteor" ? "#b08968" : "#ffb703");
+        if (e.kind === "meteor") {
+          if (e.correct) {
+            g.calcGot++;
+            g.score += 300;
+            sfx("ok");
+            if (g.calcGot >= g.def.need) { stageClear(); return; }
+            newCalcTarget();
+          } else {
+            g.score = Math.max(0, g.score - 100);
+            calcMistake("ちがう隕石を撃っちゃった！");
+            if (g.over) return;
+          }
+          setObjective(calcObjectiveText());
+          return;
+        }
+        g.score += e.kind === "shooter" ? 200 : 100;
+        sfx("boom");
+        maybeDropPower(e.x, e.y);
+      }
+      function bossDown() {
+        var b = g.boss;
+        explodeAt(b.x, b.y, "#ff8fa3");
+        explodeAt(b.x - 24, b.y + 18, "#ffb703");
+        explodeAt(b.x + 18, b.y - 20, "#ffe45e");
+        g.score += 2000;
+        g.boss = null;
+        g.ebullets = [];
+        sfx("bigboom");
+        stageClear();
+      }
+      function hitPlayer() {
+        if (!g || g.player.inv > 0 || g.over) return;
+        if (g.barrier) {
+          g.barrier = false;
+          g.player.inv = 1.6;
+          sfx("hit");
+          g.msg = "バリアが守ってくれた！";
+          g.msgT = 1.4;
+          return;
+        }
+        loseLife();
+      }
+      function loseLife() {
+        g.lives--;
+        g.shake = 0.35;
+        sfx("hit");
+        explodeAt(g.player.x, g.player.y, "#ff6b5e");
+        g.mg = 0; g.wide = 0; g.laserT = 0; g.cannonModeT = 0;
+        if (g.lives <= 0) { gameOver("やられちゃった…"); return; }
+        g.player.inv = 2.5;
+        g.player.tx = 120; g.player.ty = GH / 2;
+      }
+      function setupOverPanel(main, text) {
+        $("g-over-main").textContent = main;
+        $("g-over-text").textContent = text;
+        var canTicket = gameRec.tickets >= 1;
+        $("btn-g-revive").disabled = !canTicket;
+        $("btn-g-retry").disabled = !canTicket;
+        $("btn-g-revive").textContent = canTicket ? "券1枚＋問題3問で復活する" : "券がないので復活できません";
+        $("btn-g-retry").textContent = canTicket ? "券1枚でステージのはじめから" : "券がないので再挑戦できません";
+        showGamePanel("g-panel-over");
+      }
+      function gameOver(main) {
+        g.over = true;
+        gDeath = { time: g.time, score: g.score, boss: g.boss ? { kind: g.boss.kind, hp: g.boss.hp } : null };
+        if (g.score > gameRec.best) { gameRec.best = g.score; saveGame(); }
+        stopGameLoop();
+        drawGame();
+        setupOverPanel(main, "ステージ" + g.stage + "「" + g.def.name + "」 スコア " + g.score + "点。プレイ券は " + gameRec.tickets + "枚あります。");
+      }
+      function doRevive() {
+        if (gameRec.tickets < 1 || !g) return;
+        gameRec.tickets--;
+        saveGame();
+        startStage(g.stage, gDeath);
+        updateGameHead();
+      }
+      function stageClear() {
+        if (!g || g.cleared) return;
+        g.cleared = true;
+        stopGameLoop();
+        drawGame();
+        var firstToday = !gameRec.days[todayKey()];
+        if (firstToday) gameRec.days[todayKey()] = GAME_YEN;
+        if (g.stage > gameRec.clearedMax) gameRec.clearedMax = g.stage;
+        if (gameRec.clearedMax >= MAX_STAGE) gameRec.allCleared = true;
+        gameRec.stage = Math.min(MAX_STAGE, gameRec.clearedMax + 1);
+        if (g.score > gameRec.best) gameRec.best = g.score;
+        saveGame();
+        refreshTotalUI();
+        if (firstToday) sendProgress(false);
+        sfx("ok");
+        if (g.stage >= MAX_STAGE) {
+          $("g-allclear-text").textContent = "スコア " + g.score + "点" + (firstToday ? "。今日のクリアボーナス10円ゲット！" : "。");
+          showGamePanel("g-panel-allclear");
+          startAnkoWave();
+        } else {
+          $("g-clear-main").textContent = "ステージ" + g.stage + " クリア！";
+          $("g-clear-text").textContent = "スコア " + g.score + "点。" + (firstToday ? "今日のクリアボーナス10円ゲット！" : "今日のボーナスは獲得済みです。") + " 次はステージ" + (g.stage + 1) + "「" + STAGES[g.stage + 1].name + "」。";
+          $("btn-g-next-stage").textContent = "ステージ" + (g.stage + 1) + "へ進む";
+          showGamePanel("g-panel-clear");
+        }
+        refreshGameCard();
+      }
+
+      /* ---------- もんだいゲート ---------- */
+      function updateGate(dt) {
+        if (g.gateIdx >= g.gateQs.length) return;
+        var q = g.gateQs[g.gateIdx];
+        if (!g.gateWall) {
+          setObjective("第" + (g.gateIdx + 1) + "問（正解 " + g.gateOk + "／" + g.def.need + "）： " + q.q);
+          g.gateWait -= dt;
+          if (g.gateWait <= 0) g.gateWall = { x: GW + 70, choices: q.choices, a: q.a, judged: false };
+          return;
+        }
+        var w = g.gateWall;
+        w.x -= 95 * dt;
+        if (!w.judged && w.x + 56 <= g.player.x + g.player.r) {
+          w.judged = true;
+          var laneH = GH / 4;
+          var lane = Math.max(0, Math.min(3, Math.floor(g.player.y / laneH)));
+          if (lane === w.a) {
+            g.gateOk++;
+            g.score += 300;
+            sfx("ok");
+            g.msg = "正解ゲート！";
+            g.msgT = 1.2;
+          } else {
+            sfx("ng");
+            g.msg = "ちがうゲート…！ 正解は「" + w.choices[w.a] + "」";
+            g.msgT = 1.8;
+            loseLife();
+            if (g.over) return;
+          }
+          g.gateWall = null;
+          g.gateIdx++;
+          g.gateWait = 1.6;
+          if (g.gateOk >= g.def.need) { stageClear(); return; }
+          if (g.gateIdx >= g.gateQs.length) {
+            g.over = true;
+            gDeath = { time: 0, score: g.score, boss: null };
+            if (g.score > gameRec.best) { gameRec.best = g.score; saveGame(); }
+            stopGameLoop();
+            drawGame();
+            setupOverPanel("あと少しだった…", "正解 " + g.gateOk + "／" + g.def.need + " 問。あと" + (g.def.need - g.gateOk) + "問正解でクリアでした。プレイ券は " + gameRec.tickets + "枚あります。");
+          }
+        }
+      }
+
+      /* ---------- 描画 ---------- */
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+      var SHIP_COLORS = { normal: "#3f8efc", camo: "#5d8a4a", lightning: "#f2b705", fighter: "#e0483e", ufo: "#9aa7b8" };
+      function drawAnkoShip(c, x, y, ship, costume, t) {
+        c.save();
+        c.translate(x, y);
+        var col = SHIP_COLORS[ship] || SHIP_COLORS.normal;
+        var headY = ship === "ufo" ? -4 : -6;
+        if (ship === "ufo") {
+          c.fillStyle = "#c7d2de";
+          c.beginPath(); c.ellipse(0, 9, 30, 10, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "rgba(160,220,255,0.65)";
+          c.beginPath(); c.arc(0, 0, 16, Math.PI, 0); c.fill();
+        } else {
+          c.fillStyle = col;
+          c.beginPath();
+          c.moveTo(30, 0); c.lineTo(6, -7); c.lineTo(-16, -13); c.lineTo(-26, -20); c.lineTo(-22, -2);
+          c.lineTo(-26, 16); c.lineTo(-14, 12); c.lineTo(6, 7); c.closePath(); c.fill();
+          c.fillStyle = "rgba(255,255,255,0.35)";
+          c.beginPath(); c.ellipse(13, -1, 8, 4.5, 0, 0, Math.PI * 2); c.fill();
+          var fl = 8 + Math.sin(t * 40) * 3;
+          c.fillStyle = "#ff9d3c";
+          c.beginPath(); c.moveTo(-25, -4); c.lineTo(-25 - fl, 0); c.lineTo(-25, 4); c.closePath(); c.fill();
+        }
+        // あんこの顔
+        c.fillStyle = "#ffd9b3";
+        c.beginPath(); c.arc(0, headY, 12, 0, Math.PI * 2); c.fill();
+        // 金髪（前髪＋おだんご）と紫のヘアピン
+        c.fillStyle = "#f6c945";
+        c.beginPath(); c.arc(0, headY - 2, 12, Math.PI * 1.02, Math.PI * 1.98); c.fill();
+        c.beginPath(); c.arc(9, headY - 12, 5.5, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#8b5cf6";
+        c.fillRect(-9, headY - 9, 7, 2.6);
+        // 目と口
+        c.fillStyle = "#333";
+        c.beginPath(); c.arc(-4, headY + 1, 1.5, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(4, headY + 1, 1.5, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = "#333"; c.lineWidth = 1.2;
+        c.beginPath(); c.arc(0, headY + 3, 3.4, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+        // 着せ替え
+        var topY = headY - 12;
+        if (costume === "cap") {
+          c.fillStyle = "#2b5ea7";
+          c.beginPath(); c.arc(0, topY + 3, 11, Math.PI, 0); c.fill();
+          c.fillRect(2, topY + 2, 15, 3);
+        } else if (costume === "ribbon") {
+          c.fillStyle = "#e0483e";
+          c.beginPath(); c.moveTo(-2, topY); c.lineTo(-11, topY - 6); c.lineTo(-11, topY + 3); c.closePath(); c.fill();
+          c.beginPath(); c.moveTo(2, topY); c.lineTo(11, topY - 6); c.lineTo(11, topY + 3); c.closePath(); c.fill();
+          c.beginPath(); c.arc(0, topY, 3, 0, Math.PI * 2); c.fill();
+        } else if (costume === "nekomimi") {
+          c.fillStyle = "#f6c945";
+          c.beginPath(); c.moveTo(-10, topY + 2); c.lineTo(-7, topY - 6); c.lineTo(-3, topY + 1); c.closePath(); c.fill();
+          c.beginPath(); c.moveTo(10, topY + 2); c.lineTo(7, topY - 6); c.lineTo(3, topY + 1); c.closePath(); c.fill();
+        }
+        c.restore();
+      }
+      function drawEnemy(c, e) {
+        c.save();
+        c.translate(e.x, e.y);
+        if (e.kind === "drone") {
+          c.fillStyle = "#8d99ae";
+          c.beginPath(); c.ellipse(0, 0, 19, 12, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#ef476f";
+          c.beginPath(); c.arc(0, -3, 6, 0, Math.PI * 2); c.fill();
+        } else if (e.kind === "weaver") {
+          c.fillStyle = "#06d6a0";
+          c.beginPath(); c.moveTo(-18, 0); c.lineTo(4, -13); c.lineTo(18, 0); c.lineTo(4, 13); c.closePath(); c.fill();
+          c.fillStyle = "#073b2e";
+          c.beginPath(); c.arc(2, 0, 4, 0, Math.PI * 2); c.fill();
+        } else if (e.kind === "shooter") {
+          c.fillStyle = "#5a4fcf";
+          c.fillRect(-16, -14, 32, 28);
+          c.fillStyle = "#ffd166";
+          c.fillRect(-25, -3, 9, 6);
+          c.fillStyle = "#fff";
+          c.beginPath(); c.arc(2, -4, 4.5, 0, Math.PI * 2); c.fill();
+        } else if (e.kind === "spiky") {
+          c.strokeStyle = "#d90429"; c.lineWidth = 3;
+          for (var s = 0; s < 8; s++) {
+            var a = s / 8 * Math.PI * 2 + e.t;
+            c.beginPath(); c.moveTo(Math.cos(a) * 12, Math.sin(a) * 12); c.lineTo(Math.cos(a) * 26, Math.sin(a) * 26); c.stroke();
+          }
+          c.fillStyle = "#2b2d42";
+          c.beginPath(); c.arc(0, 0, 15, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#d90429";
+          c.beginPath(); c.arc(0, 0, 5, 0, Math.PI * 2); c.fill();
+        } else if (e.kind === "meteor") {
+          c.save();
+          c.rotate(Math.sin(e.rot) * 0.2);
+          c.fillStyle = "#8a6f55";
+          c.beginPath(); c.arc(0, 0, e.r, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#6f5741";
+          c.beginPath(); c.arc(-10, -8, 9, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(12, 10, 7, 0, Math.PI * 2); c.fill();
+          c.restore();
+          c.font = "900 17px 'Zen Maru Gothic', sans-serif";
+          c.textAlign = "center";
+          var tw = c.measureText(e.expr).width + 14;
+          c.fillStyle = "rgba(10,10,16,0.78)";
+          roundRect(c, -tw / 2, -13, tw, 26, 8); c.fill();
+          c.fillStyle = "#fff";
+          c.fillText(e.expr, 0, 6);
+        }
+        c.restore();
+      }
+      function drawBoss(c, b) {
+        c.save();
+        c.translate(b.x, b.y);
+        var flash = b.flash > 0;
+        if (b.kind === "ufo") {
+          c.fillStyle = flash ? "#ffffff" : "#9aa7b8";
+          c.beginPath(); c.ellipse(0, 10, 62, 22, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = flash ? "#ffffff" : "#ef476f";
+          c.beginPath(); c.arc(0, -8, 30, Math.PI, 0); c.fill();
+          c.fillStyle = "#ffe45e";
+          [-36, 0, 36].forEach(function (lx) { c.beginPath(); c.arc(lx, 14, 5, 0, Math.PI * 2); c.fill(); });
+        } else if (b.kind === "tako") {
+          c.fillStyle = flash ? "#ffffff" : "#f4845f";
+          c.beginPath(); c.arc(0, -6, 40, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = flash ? "#ffffff" : "#f4845f"; c.lineWidth = 9; c.lineCap = "round";
+          for (var i = 0; i < 5; i++) {
+            var lx2 = -36 + i * 18;
+            c.beginPath(); c.moveTo(lx2, 22); c.quadraticCurveTo(lx2 + Math.sin(b.t * 3 + i) * 10, 48, lx2 + Math.sin(b.t * 3 + i + 1) * 14, 62); c.stroke();
+          }
+          c.fillStyle = "#ffffff";
+          c.beginPath(); c.arc(-13, -10, 8, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(13, -10, 8, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#222222";
+          c.beginPath(); c.arc(-13, -10, 3.5, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(13, -10, 3.5, 0, Math.PI * 2); c.fill();
+        } else if (b.kind === "queen") {
+          c.fillStyle = flash ? "#ffffff" : "#7b2d8b";
+          c.beginPath(); c.moveTo(0, -44); c.lineTo(34, 30); c.lineTo(-34, 30); c.closePath(); c.fill();
+          c.fillStyle = flash ? "#ffffff" : "#ffd9b3";
+          c.beginPath(); c.arc(0, -34, 17, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#f2b705";
+          c.beginPath(); c.moveTo(-14, -48); c.lineTo(-14, -60); c.lineTo(-5, -52); c.lineTo(0, -62); c.lineTo(5, -52); c.lineTo(14, -60); c.lineTo(14, -48); c.closePath(); c.fill();
+          c.fillStyle = "#222222";
+          c.beginPath(); c.arc(-6, -34, 2.4, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(6, -34, 2.4, 0, Math.PI * 2); c.fill();
+        } else {
+          c.fillStyle = flash ? "#ffffff" : "#3a3f58";
+          roundRect(c, -52, -58, 104, 116, 16); c.fill();
+          c.fillStyle = flash ? "#ffffff" : "#59617d";
+          roundRect(c, -34, -40, 68, 46, 10); c.fill();
+          c.fillStyle = "#ff5d73";
+          c.beginPath(); c.arc(0, -17, 11 + Math.sin(b.t * 4) * 2, 0, Math.PI * 2); c.fill();
+          c.fillStyle = flash ? "#ffffff" : "#59617d";
+          c.fillRect(-76, -20, 24, 52); c.fillRect(52, -20, 24, 52);
+          c.fillStyle = "#ffd166";
+          c.beginPath(); c.arc(-64, 40, 6, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(64, 40, 6, 0, Math.PI * 2); c.fill();
+        }
+        c.restore();
+        c.fillStyle = "rgba(0,0,0,0.5)";
+        c.fillRect(GW / 2 - 210, 10, 420, 14);
+        c.fillStyle = "#ff5d73";
+        c.fillRect(GW / 2 - 208, 12, 416 * Math.max(0, b.hp / b.maxHp), 10);
+        c.fillStyle = "#ffffff";
+        c.font = "900 12px 'Zen Maru Gothic', sans-serif";
+        c.textAlign = "center";
+        c.fillText("BOSS", GW / 2, 38);
+      }
+      function drawPower(c, pw) {
+        c.save();
+        c.translate(pw.x, pw.y + Math.sin(pw.t * 3) * 3);
+        c.fillStyle = pw.kind === "1up" ? "#ff8fa3" : "#ffd166";
+        c.beginPath(); c.arc(0, 0, 15, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = "rgba(0,0,0,0.25)"; c.lineWidth = 2; c.stroke();
+        c.fillStyle = "#222222";
+        c.font = "900 " + (POWER_LABEL[pw.kind].length > 3 ? 9 : 11) + "px 'Zen Maru Gothic', sans-serif";
+        c.textAlign = "center";
+        c.fillText(POWER_LABEL[pw.kind], 0, 4);
+        c.restore();
+      }
+      function drawCenteredText(c, text, cx, cy, maxW, baseSize) {
+        c.font = "900 " + baseSize + "px 'Zen Maru Gothic', sans-serif";
+        if (c.measureText(text).width <= maxW) { c.fillText(text, cx, cy); return; }
+        var half = Math.ceil(text.length / 2);
+        c.font = "900 " + (baseSize - 3) + "px 'Zen Maru Gothic', sans-serif";
+        c.fillText(text.slice(0, half), cx, cy - 9);
+        c.fillText(text.slice(half), cx, cy + 12);
+      }
+      function drawGate(c) {
+        var laneH = GH / 4;
+        c.strokeStyle = "rgba(255,255,255,0.25)";
+        c.lineWidth = 2;
+        c.setLineDash([14, 12]);
+        for (var i = 1; i < 4; i++) { c.beginPath(); c.moveTo(0, laneH * i); c.lineTo(GW, laneH * i); c.stroke(); }
+        c.setLineDash([]);
+        var w = g.gateWall;
+        if (!w) return;
+        for (var lane = 0; lane < 4; lane++) {
+          var y = lane * laneH + 8;
+          c.fillStyle = "rgba(20,26,48,0.92)";
+          c.fillRect(w.x, y, 58, laneH - 16);
+          c.strokeStyle = "#8ea2ff"; c.lineWidth = 2;
+          c.strokeRect(w.x, y, 58, laneH - 16);
+          c.fillStyle = "#ffffff";
+          c.textAlign = "center";
+          drawCenteredText(c, String(w.choices[lane]), w.x + 29, y + (laneH - 16) / 2 + 6, 52, 17);
+        }
+      }
+      function drawHUD(c) {
+        c.textAlign = "left";
+        c.shadowColor = "rgba(0,0,0,0.5)";
+        c.shadowBlur = 4;
+        for (var i = 0; i < g.lives; i++) {
+          c.fillStyle = "#ff5d73";
+          c.beginPath(); c.arc(22 + i * 24, 22, 8, 0, Math.PI * 2); c.fill();
+        }
+        c.fillStyle = "#ffffff";
+        c.font = "900 17px 'Zen Maru Gothic', sans-serif";
+        c.textAlign = "right";
+        c.fillText("SCORE " + g.score, GW - 14, 28);
+        c.textAlign = "left";
+        var status = [];
+        if (g.mg) status.push("連射Lv" + g.mg);
+        if (g.wide) status.push("ワイドLv" + g.wide);
+        if (g.laserT > 0) status.push("レーザー " + Math.ceil(g.laserT) + "秒");
+        if (g.cannonModeT > 0) status.push("砲丸 " + Math.ceil(g.cannonModeT) + "秒");
+        if (g.barrier) status.push("バリア");
+        if (status.length) {
+          c.font = "700 14px 'Zen Maru Gothic', sans-serif";
+          c.fillStyle = "rgba(255,255,255,0.92)";
+          c.fillText(status.join("　"), 14, GH - 12);
+        }
+        if (g.def.type === "calc") {
+          c.font = "900 16px 'Zen Maru Gothic', sans-serif";
+          c.fillStyle = "#ffffff";
+          c.fillText("正解 " + g.calcGot + "／" + g.def.need, 14, 52);
+        }
+        c.shadowBlur = 0;
+      }
+      function drawGame() {
+        var cv = $("g-canvas");
+        if (!cv || !g) return;
+        var c = cv.getContext("2d");
+        c.setTransform(cv.width / GW, 0, 0, cv.height / GH, 0, 0);
+        var grad = c.createLinearGradient(0, 0, 0, GH);
+        grad.addColorStop(0, g.def.sky[0]);
+        grad.addColorStop(1, g.def.sky[1]);
+        c.fillStyle = grad;
+        c.fillRect(0, 0, GW, GH);
+        c.fillStyle = "rgba(255,255,255,0.55)";
+        var off = (g.time * 40) % 120;
+        for (var i = 0; i < 30; i++) {
+          var sx = ((i * 173) % (GW + 120)) - off - 60;
+          var sy = (i * 97) % GH;
+          c.fillRect(sx, sy, 3, 3);
+        }
+        if (g.shake > 0) c.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+        if (g.def.type === "gate") drawGate(c);
+        g.powers.forEach(function (pw) { drawPower(c, pw); });
+        g.enemies.forEach(function (e) { drawEnemy(c, e); });
+        if (g.boss) drawBoss(c, g.boss);
+        c.fillStyle = "#ff5d73";
+        g.ebullets.forEach(function (eb) { c.beginPath(); c.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2); c.fill(); });
+        g.bullets.forEach(function (bl) {
+          if (bl.kind === "core") {
+            c.fillStyle = "rgba(125,249,255,0.35)";
+            c.beginPath(); c.arc(bl.x, bl.y, bl.r + 5, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "#7df9ff";
+            c.beginPath(); c.arc(bl.x, bl.y, bl.r, 0, Math.PI * 2); c.fill();
+          } else if (bl.kind === "cannon") {
+            c.fillStyle = "#444444";
+            c.beginPath(); c.arc(bl.x, bl.y, bl.r, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "#999999";
+            c.beginPath(); c.arc(bl.x - 3, bl.y - 3, 4, 0, Math.PI * 2); c.fill();
+          } else {
+            c.fillStyle = g.laserT > 0 ? "#4dffdb" : "#ffe45e";
+            c.beginPath(); c.arc(bl.x, bl.y, bl.r, 0, Math.PI * 2); c.fill();
+          }
+        });
+        g.parts.forEach(function (pt) {
+          c.globalAlpha = Math.max(0, pt.life / pt.max);
+          c.fillStyle = pt.col;
+          c.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+        });
+        c.globalAlpha = 1;
+        if (!g.over) {
+          if (!(g.player.inv > 0 && Math.floor(g.time * 12) % 2 === 0)) {
+            drawAnkoShip(c, g.player.x, g.player.y, gameRec.ship, gameRec.costume, g.time);
+          }
+          if (g.barrier) {
+            c.strokeStyle = "rgba(125,249,255,0.8)"; c.lineWidth = 2.5;
+            c.beginPath(); c.arc(g.player.x, g.player.y, 30, 0, Math.PI * 2); c.stroke();
+          }
+        }
+        drawHUD(c);
+        if (g.msgT > 0 && g.msg) {
+          c.font = "900 26px 'Zen Maru Gothic', sans-serif";
+          c.textAlign = "center";
+          var tw = c.measureText(g.msg).width + 30;
+          c.fillStyle = "rgba(0,0,0,0.45)";
+          c.fillRect(GW / 2 - tw / 2, 64, tw, 40);
+          c.fillStyle = "#ffffff";
+          c.fillText(g.msg, GW / 2, 93);
+        }
+        if (g.paused) {
+          c.fillStyle = "rgba(0,0,0,0.55)";
+          c.fillRect(0, 0, GW, GH);
+          c.fillStyle = "#ffffff";
+          c.font = "900 30px 'Zen Maru Gothic', sans-serif";
+          c.textAlign = "center";
+          c.fillText("一時停止中（タップで再開）", GW / 2, GH / 2);
+        }
+      }
+
+      /* ---------- 全クリア画面の手を振るあんこ ---------- */
+      function startAnkoWave() {
+        stopAnkoWave();
+        var cv = $("g-anko-canvas");
+        if (!cv) return;
+        var c = cv.getContext("2d");
+        var t0 = performance.now();
+        var step = function (ts) {
+          var t = (ts - t0) / 1000;
+          c.clearRect(0, 0, 220, 220);
+          c.fillStyle = "#efeafd";
+          roundRect(c, 0, 0, 220, 220, 20); c.fill();
+          c.fillStyle = "#6d4fc2";
+          roundRect(c, 78, 128, 64, 62, 18); c.fill();
+          c.save();
+          c.translate(140, 138);
+          c.rotate(-0.5 + Math.sin(t * 6) * 0.45);
+          c.fillStyle = "#ffd9b3";
+          roundRect(c, -7, -64, 14, 62, 7); c.fill();
+          c.restore();
+          c.fillStyle = "#ffd9b3";
+          roundRect(c, 66, 140, 13, 44, 6); c.fill();
+          c.fillStyle = "#ffd9b3";
+          c.beginPath(); c.arc(110, 88, 44, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#f6c945";
+          c.beginPath(); c.arc(110, 80, 44, Math.PI * 1.02, Math.PI * 1.98); c.fill();
+          c.beginPath(); c.arc(146, 52, 15, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#8b5cf6";
+          c.fillRect(76, 58, 20, 6);
+          c.fillStyle = "#333333";
+          c.beginPath(); c.arc(94, 90, 4, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(126, 90, 4, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = "#333333"; c.lineWidth = 3;
+          c.beginPath(); c.arc(110, 100, 12, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+          c.fillStyle = "rgba(255,120,150,0.5)";
+          c.beginPath(); c.arc(80, 104, 8, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(140, 104, 8, 0, Math.PI * 2); c.fill();
+          ankoWaveRaf = requestAnimationFrame(step);
+        };
+        ankoWaveRaf = requestAnimationFrame(step);
+      }
+      function stopAnkoWave() { if (ankoWaveRaf) cancelAnimationFrame(ankoWaveRaf); ankoWaveRaf = 0; }
+
+      /* ---------- 入力 ---------- */
+      function canvasPos(ev) {
+        var cv = $("g-canvas");
+        var r = cv.getBoundingClientRect();
+        return { x: (ev.clientX - r.left) / r.width * GW, y: (ev.clientY - r.top) / r.height * GH };
+      }
+      function initGameInput() {
+        var cv = $("g-canvas");
+        cv.addEventListener("pointerdown", function (ev) {
+          ensureAudio();
+          if (!g) return;
+          if (g.paused) {
+            g.paused = false;
+            if (g.def.type === "calc") setObjective(calcObjectiveText());
+            drawGame();
+            return;
+          }
+          gPointer.down = true;
+          var pos = canvasPos(ev);
+          g.player.tx = pos.x;
+          g.player.ty = pos.y - 46;
+          try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* キャプチャできなくても続ける */ }
+        });
+        cv.addEventListener("pointermove", function (ev) {
+          if (!g || !gPointer.down) return;
+          var pos = canvasPos(ev);
+          g.player.tx = pos.x;
+          g.player.ty = pos.y - 46;
+        });
+        var end = function () { gPointer.down = false; };
+        cv.addEventListener("pointerup", end);
+        cv.addEventListener("pointercancel", end);
+        window.addEventListener("keydown", function (ev) { if (document.body.classList.contains("game-on")) gKeys[ev.key] = true; });
+        window.addEventListener("keyup", function (ev) { gKeys[ev.key] = false; });
+        window.addEventListener("resize", function () { if (document.body.classList.contains("game-on")) fitCanvas(); });
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden && g && !g.over && !g.cleared) { g.paused = true; drawGame(); }
+        });
+      }
+
+      /* ---------- ボタン配線 ---------- */
+      (function initGame() {
+        initGameInput();
+        $("btn-game-start").addEventListener("click", function () {
+          var n = gameSelStage;
+          var cost = n <= gameRec.clearedMax ? 1 : 0;
+          if (cost && gameRec.tickets < cost) return;
+          if (cost) { gameRec.tickets--; saveGame(); }
+          startStage(n, null);
+        });
+        $("btn-game-shop").addEventListener("click", function () {
+          $("g-panel-shop").classList.remove("hidden");
+          renderShop();
+        });
+        $("btn-gs-close").addEventListener("click", function () { $("g-panel-shop").classList.add("hidden"); });
+        $("btn-g-quit").addEventListener("click", function () { exitGameScreen(); });
+        $("btn-g-over-home").addEventListener("click", function () { exitGameScreen(); });
+        $("btn-g-clear-home").addEventListener("click", function () { exitGameScreen(); });
+        $("btn-g-allclear-home").addEventListener("click", function () { exitGameScreen(); });
+        $("btn-g-retry").addEventListener("click", function () {
+          if (gameRec.tickets < 1 || !g) return;
+          gameRec.tickets--;
+          saveGame();
+          startStage(g.stage, null);
+        });
+        $("btn-g-revive").addEventListener("click", function () {
+          if (gameRec.tickets < 1) return;
+          openGameQuiz("revive", null);
+        });
+        $("btn-g-next-stage").addEventListener("click", function () {
+          if (!g) return;
+          startStage(Math.min(MAX_STAGE, g.stage + 1), null);
+        });
+        $("btn-g-quiz-cancel").addEventListener("click", function () {
+          var mode = gQuiz ? gQuiz.mode : null;
+          gQuiz = null;
+          if (mode === "revive" && g) { showGamePanel("g-panel-over"); return; }
+          exitGameScreen();
+          $("g-panel-shop").classList.remove("hidden");
+          renderShop();
+        });
+        $("btn-g-sound").addEventListener("click", function () {
+          gSound = !gSound;
+          $("btn-g-sound").textContent = gSound ? "音：オン" : "音：オフ";
+          if (gSound) ensureAudio();
+        });
+        refreshGameCard();
+      })();
+
       /* ================= 累計お小遣いと進捗同期 ================= */
       // 累計 = 毎日のご褒美（日付ごとに記録し、二重計上しない）＋ お小遣い稼ぎコーナーの獲得額。
       // 土台として 2026-12-7 に獲得済みの30円を含む。
@@ -3989,7 +5464,7 @@
       }
       function grandTotal() {
         syncDailyToTotal();
-        return dailyTotalYen() + earnTotalYen() + oniYen();
+        return dailyTotalYen() + earnTotalYen() + oniYen() + (typeof gameYenTotal === "function" ? gameYenTotal() : 0);
       }
       function refreshTotalUI() {
         var el = $("grand-total-yen");
@@ -4015,6 +5490,7 @@
           },
           earn: earnInfo,
           oni: { cleared: oniStore.cleared, best: oniStore.best, attempts: oniStore.attempts, yen: oniYen() },
+          game: { yen: gameYenTotal(), todayYen: gameTodayYen(), tickets: gameRec.tickets, stage: gameRec.stage, clearedMax: gameRec.clearedMax, allCleared: gameRec.allCleared, best: gameRec.best },
           notYet: { total: notYetStore.total, items: notYetList() },
           datetime: new Date().toISOString()
         };
@@ -4028,8 +5504,9 @@
           ? "／まだ習ってない解説 " + notYetStore.total + "回（" + nyItems.map(function (it) { return SUBJECTS[it.s].name + "・" + it.f + " " + it.count + "回"; }).join("、") + "）"
           : "";
         var oniPart = "／鬼連チャン " + (oniStore.cleared ? "クリア済み（1000円獲得）" : "未クリア") + "・ベスト連続正解 " + oniStore.best + "問";
-        return "爽太 累計お小遣い " + total + "円（毎日のご褒美 " + dailyTotalYen() + "円 ＋ お小遣い稼ぎ " + earnTotalYen() + "円" + (oniStore.cleared ? " ＋ 鬼連チャン 1000円" : "") + "）／今日の20問：" + todayPart +
-          "／漢字読み " + earnSolvedCount("read") + "円・漢字書き " + earnSolvedCount("write") + "円・計算 " + earnSolvedCount("calc") + "円" + nyPart + oniPart;
+        var gamePart = "／あんこシューティング " + (gameRec.allCleared ? "全ステージクリア済み" : "ステージ" + gameRec.stage + "まで到達（クリア済み " + gameRec.clearedMax + "面）") + "・今日の分 " + gameTodayYen() + "円・プレイ券 " + gameRec.tickets + "枚";
+        return "爽太 累計お小遣い " + total + "円（毎日のご褒美 " + dailyTotalYen() + "円 ＋ お小遣い稼ぎ " + earnTotalYen() + "円" + (oniStore.cleared ? " ＋ 鬼連チャン 1000円" : "") + (gameYenTotal() ? " ＋ シューティング " + gameYenTotal() + "円" : "") + "）／今日の20問：" + todayPart +
+          "／漢字読み " + earnSolvedCount("read") + "円・漢字書き " + earnSolvedCount("write") + "円・計算 " + earnSolvedCount("calc") + "円" + nyPart + oniPart + gamePart;
       }
       // コード未入力の間は送信しない。送信に失敗しても画面には何も出さない。
       function sendProgress(force) {
