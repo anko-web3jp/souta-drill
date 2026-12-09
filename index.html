@@ -4132,7 +4132,7 @@
       /* ================= あんこシューティング（ミニゲーム） ================= */
       // 爽太版：通常面と特殊面（計算隕石・もんだいゲート）が交互に出る全19ステージ（來海版と同じ面数）。ループはなし。
       // もんだいゲート・復活クイズ・ショップの問題は、このドリルの問題バンク（小6範囲）から出す。
-      // プレイ券：ドリルの問題を5問解くごとに1枚（最大99枚）。ご褒美は1面クリアごとに10円（各ステージの初クリア時のみ、全19面で最大190円）。
+      // プレイ券：ドリルの問題を5問解くごとに1枚（最大99枚）。ご褒美はクリアのたびに10円（同じステージを何回クリアしても、そのつど10円）。
       // 旧ルール（その日はじめてのクリアで10円・1日1回）で貯まった分は gameRec.days に残し、合計にそのまま加える。
       // 券が要るのはクリア済みステージの再プレイと、やられたあとの再挑戦・復活だけ。まだクリアしていない次のステージへの挑戦（クリア直後の「次のステージへ」も含む）は券なし。
       var GAME_KEY = "souta-g6-game-v1";
@@ -4164,7 +4164,7 @@
         { name: "さいごのボス", type: "normal", bossAt: 8, bossHp: 230, bossKind: "final", sky: ["#160b26", "#4a1740"] }
       ];
       function gameDefaultRec() {
-        return { tickets: TICKET_START, tProg: 0, stage: 1, clearedMax: 0, days: {}, stageEarn: {}, best: 0, allCleared: false,
+        return { tickets: TICKET_START, tProg: 0, stage: 1, clearedMax: 0, days: {}, stageEarn: {}, clearLog: [], best: 0, allCleared: false,
           ships: { normal: true }, ship: "normal", costumes: { none: true }, costume: "none" };
       }
       var gameRec = gameDefaultRec();
@@ -4190,6 +4190,11 @@
           if (!gameRec.costumes[gameRec.costume]) gameRec.costume = "none";
           if (!gameRec.days || typeof gameRec.days !== "object") gameRec.days = {};
           if (!gameRec.stageEarn || typeof gameRec.stageEarn !== "object") gameRec.stageEarn = {};
+          if (!Array.isArray(gameRec.clearLog)) gameRec.clearLog = [];
+          if (!Array.isArray(d.clearLog)) {
+            // 旧ルール（各ステージ初クリア時のみ10円）からの移行：初クリア済みステージ分を、その日のクリア記録として引き継ぐ。
+            gameRec.clearLog = Object.keys(gameRec.stageEarn).map(function (k) { return gameRec.stageEarn[k]; }).filter(function (v) { return typeof v === "string"; });
+          }
         } catch (err) { /* 保存できない環境では初期値で動く */ }
       })();
       function saveGame() {
@@ -4197,13 +4202,13 @@
       }
       function gameTodayYen() {
         var sum = 0, tk = todayKey();
-        Object.keys(gameRec.stageEarn).forEach(function (k) { if (gameRec.stageEarn[k] === tk) sum += GAME_YEN; });
+        gameRec.clearLog.forEach(function (d) { if (d === tk) sum += GAME_YEN; });
         return sum;
       }
       function gameYenTotal() {
         var sum = 0;
         Object.keys(gameRec.days).forEach(function (k) { if (gameRec.days[k]) sum += GAME_YEN; });
-        Object.keys(gameRec.stageEarn).forEach(function () { sum += GAME_YEN; });
+        sum += gameRec.clearLog.length * GAME_YEN;
         return sum;
       }
       // ドリルの問題を1問解くたびに呼ばれる（20問・教科練習・稼ぎコーナー・鬼連チャン共通）。5問でプレイ券1枚。
@@ -4944,8 +4949,10 @@
         g.cleared = true;
         stopGameLoop();
         drawGame();
-        var earned = !gameRec.stageEarn[g.stage];
-        if (earned) gameRec.stageEarn[g.stage] = todayKey();
+        // クリアのたびに10円（同じステージの再クリアでも毎回）。初クリア日は stageEarn にも残しておく。
+        var earned = true;
+        gameRec.clearLog.push(todayKey());
+        if (!gameRec.stageEarn[g.stage]) gameRec.stageEarn[g.stage] = todayKey();
         if (g.stage > gameRec.clearedMax) gameRec.clearedMax = g.stage;
         if (gameRec.clearedMax >= MAX_STAGE) gameRec.allCleared = true;
         gameRec.stage = Math.min(MAX_STAGE, gameRec.clearedMax + 1);
@@ -4957,12 +4964,12 @@
         if (earned) sendProgress(false);
         sfx("ok");
         if (g.stage >= MAX_STAGE) {
-          $("g-allclear-text").textContent = "スコア " + g.score + "点" + (earned ? "。ステージクリアで10円ゲット！" : "。");
+          $("g-allclear-text").textContent = "スコア " + g.score + "点。ステージクリアで10円ゲット！";
           showGamePanel("g-panel-allclear");
           startAnkoWave();
         } else {
           $("g-clear-main").textContent = "ステージ" + g.stage + " クリア！";
-          $("g-clear-text").textContent = "スコア " + g.score + "点。" + (earned ? "ステージクリアで10円ゲット！" : "このステージの10円はゲット済みです。") + " 次のステージ" + (g.stage + 1) + "「" + STAGES[g.stage + 1].name + "」には、プレイ券なしで進めます。";
+          $("g-clear-text").textContent = "スコア " + g.score + "点。ステージクリアで10円ゲット！" + " 次のステージ" + (g.stage + 1) + "「" + STAGES[g.stage + 1].name + "」には、プレイ券なしで進めます。";
           $("btn-g-next-stage").textContent = "ステージ" + (g.stage + 1) + "へ進む（券なし）";
           showGamePanel("g-panel-clear");
         }
