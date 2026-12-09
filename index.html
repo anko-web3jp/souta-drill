@@ -272,6 +272,8 @@
       }
       .total-banner-label { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 17px; color: var(--gold); }
       .total-banner-yen { font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; font-size: 42px; color: var(--gold); white-space: nowrap; line-height: 1.1; }
+      .study-time-line { margin: 8px 2px 0; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+      .study-time-line span { color: var(--ink); font-variant-numeric: tabular-nums; }
       .code-box { display: flex; align-items: center; gap: 10px; margin: 18px 2px 0; }
       .code-box label { font-size: 13px; font-weight: 700; color: var(--ink-soft); flex: none; }
       .code-box input {
@@ -583,6 +585,7 @@
           <span class="total-banner-label">累計お小遣い</span>
           <span class="total-banner-yen"><span id="grand-total-yen">130</span>円</span>
         </div>
+        <p class="study-time-line">今日の勉強時間 <span id="study-time">0分</span>　／　ゲーム時間 <span id="game-time">0分</span></p>
 
         <div class="card hidden" id="home-resume-card">
           <h2>さっきの続き</h2>
@@ -2724,11 +2727,15 @@
 
       function $(id) { return document.getElementById(id); }
       function bySubject(s) { return BANK.filter(function (q) { return q.s === s; }); }
+      var curScreenId = "screen-home";
       function show(id) {
+        curScreenId = id;
         ["screen-home", "screen-quiz", "screen-result", "screen-earn", "screen-shot", "screen-earn-shot", "screen-oni", "screen-game", "screen-shopquiz"].forEach(function (x) {
           $(x).classList.toggle("hidden", x !== id);
         });
         window.scrollTo(0, 0);
+        // ホーム・結果画面が表示されたら、自動同期のフックを呼ぶ（定義は同期セクション側）
+        if (typeof onScreenShownForSync === "function") onScreenShownForSync(id);
       }
       // 全問題の冒頭に「何をすればいいか」を示す指示文を付ける
       function instructionFor(q) {
@@ -11578,13 +11585,81 @@ $("btn-g-bomb").addEventListener("click", useBomb);
   });
   if (window.visualViewport) window.visualViewport.addEventListener("resize", onGameResize);
 })();
+      /* ================= 今日の勉強時間・ゲーム時間 =================
+         問題画面（ホームとゲーム画面以外）に表示されている時間を勉強時間、
+         ゲーム画面にいる時間をゲーム時間として、その日ごとに累計して保存する。
+         画面が隠れている間は数えない。15秒ごとに保存し、同期スナップショットと
+         報告文にも含める（従来は時間の記録自体が無く、同期にも入っていなかった）。 */
+      var STUDY_TIME_KEY = "souta-g6-study-time-v1";
+      var GAME_TIME_KEY = "souta-g6-game-time-v1";
+      var studyTimeDate = todayKey();
+      var studySec = 0;
+      var studyLastTs = 0;
+      var studySaveT = 0;
+      var gameTimeDate = todayKey();
+      var gameSec = 0;
+      var gameSaveT = 0;
+      try {
+        var srawT = window.localStorage.getItem(STUDY_TIME_KEY);
+        if (srawT) { var sdT = JSON.parse(srawT); if (sdT && sdT.date === studyTimeDate && typeof sdT.sec === "number") studySec = sdT.sec; }
+      } catch (errT) { /* 保存できない環境ではメモリ内だけで動く */ }
+      try {
+        var grawT = window.localStorage.getItem(GAME_TIME_KEY);
+        if (grawT) { var gdT = JSON.parse(grawT); if (gdT && gdT.date === gameTimeDate && typeof gdT.sec === "number") gameSec = gdT.sec; }
+      } catch (errT2) { /* 保存できない環境ではメモリ内だけで動く */ }
+      function saveStudyTime() {
+        try { window.localStorage.setItem(STUDY_TIME_KEY, JSON.stringify({ date: studyTimeDate, sec: Math.floor(studySec) })); } catch (err) { /* 保存できない環境では何もしない */ }
+      }
+      function saveGameTime() {
+        try { window.localStorage.setItem(GAME_TIME_KEY, JSON.stringify({ date: gameTimeDate, sec: Math.floor(gameSec) })); } catch (err) { /* 保存できない環境では何もしない */ }
+      }
+      function fmtStudyTime(sec) {
+        var m = Math.floor((sec || 0) / 60);
+        if (m < 60) return m + "分";
+        var h = Math.floor(m / 60), r = m % 60;
+        return h + "時間" + (r ? r + "分" : "");
+      }
+      function refreshStudyTime() {
+        var el = $("study-time");
+        if (el) el.textContent = fmtStudyTime(studySec);
+        var gel = $("game-time");
+        if (gel) gel.textContent = fmtStudyTime(gameSec);
+      }
+      function isStudyScreen(id) { return !!id && id !== "screen-home" && id !== "screen-game"; }
+      // 前回チェックからの経過時間を、いま表示中の画面に応じて振り分ける。
+      // force のときは画面が隠れた直後でも最後の数秒を取りこぼさない。
+      function flushStudyTick(force) {
+        var now = Date.now();
+        if (!studyLastTs) { studyLastTs = now; return; }
+        var dt = Math.min(5, (now - studyLastTs) / 1000);
+        studyLastTs = now;
+        var today = todayKey();
+        if (today !== studyTimeDate) { studyTimeDate = today; studySec = 0; studySaveT = 0; saveStudyTime(); }
+        if (today !== gameTimeDate) { gameTimeDate = today; gameSec = 0; gameSaveT = 0; saveGameTime(); }
+        if (dt <= 0) return;
+        if (document.hidden && !force) return;
+        if (curScreenId === "screen-game") {
+          gameSec += dt;
+          gameSaveT += dt;
+          if (gameSaveT >= 15) { gameSaveT = 0; saveGameTime(); }
+          refreshStudyTime();
+        } else if (isStudyScreen(curScreenId)) {
+          studySec += dt;
+          studySaveT += dt;
+          if (studySaveT >= 15) { studySaveT = 0; saveStudyTime(); }
+          refreshStudyTime();
+        }
+      }
+      setInterval(function () { flushStudyTick(false); }, 1000);
+      refreshStudyTime();
+
       /* ================= 累計お小遣いと進捗同期 ================= */
       // 累計 = 毎日のご褒美（日付ごとに記録し、二重計上しない）＋ お小遣い稼ぎコーナーの獲得額。
       // 土台として 2026-12-7 に獲得済みの30円を含む。
       var SYNC_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdA5eY6OM6Tz_pz4q270q42zqd7HZs6rMOhwsHWOmHZxMCQRA/formResponse";
       var TOTAL_KEY = "souta-g6-total-v1";
       function loadTotalStore() {
-        var d = { days: { "2026-12-7": 30 }, code: "そうた", codeSet: false, lastSentTotal: 0 };
+        var d = { days: { "2026-12-7": 30 }, code: "そうた", codeSet: false, lastSentTotal: 0, lastSentFp: "" };
         try {
           var raw = window.localStorage.getItem(TOTAL_KEY);
           if (raw) {
@@ -11594,6 +11669,7 @@ $("btn-g-bomb").addEventListener("click", useBomb);
               if (typeof s.code === "string") d.code = s.code;
               if (typeof s.codeSet === "boolean") d.codeSet = s.codeSet;
               if (typeof s.lastSentTotal === "number") d.lastSentTotal = s.lastSentTotal;
+              if (typeof s.lastSentFp === "string") d.lastSentFp = s.lastSentFp;
             }
           }
         } catch (err) { /* 保存できない環境では初期値で動く */ }
@@ -11639,12 +11715,18 @@ $("btn-g-bomb").addEventListener("click", useBomb);
           dailyTotal: dailyTotalYen(),
           earnTotal: earnTotalYen(),
           days: totalStore.days,
+          study: { date: studyTimeDate, min: Math.floor(studySec / 60), sec: Math.floor(studySec) },
+          gameTime: { date: gameTimeDate, min: Math.floor(gameSec / 60), sec: Math.floor(gameSec) },
           today: {
             date: todayKey(),
             first: day && day.first ? { correct: day.first.correct, total: day.first.total } : null,
             bestCorrect: day ? day.bestCorrect : 0,
             yen: day && day.first ? dayYen() : 0,
-            missCleared: day ? !!day.missCleared : false
+            missCleared: day ? !!day.missCleared : false,
+            studyMin: Math.floor(studySec / 60),
+            studySec: Math.floor(studySec),
+            gameMin: Math.floor(gameSec / 60),
+            gameSec: Math.floor(gameSec)
           },
           earn: earnInfo,
           oni: { cleared: oniStore.cleared, best: oniStore.best, attempts: oniStore.attempts, yen: oniYen() },
@@ -11663,26 +11745,115 @@ $("btn-g-bomb").addEventListener("click", useBomb);
           : "";
         var oniPart = "／鬼連チャン " + (oniStore.cleared ? "クリア済み（1000円獲得）" : "未クリア") + "・ベスト連続正解 " + oniStore.best + "問";
         var gamePart = "／あんこシューティング " + ((gameRec.clearedMax >= MAX_STAGE) ? "全ステージクリア済み" : "ステージ" + gameRec.stage + "まで到達（クリア済み " + gameRec.clearedMax + "面）") + "・今日の分 " + gameTodayYen() + "円・プレイ券 " + gameRec.tickets + "枚";
+        var timePart = "／勉強時間 " + fmtStudyTime(studySec) + "・ゲーム時間 " + fmtStudyTime(gameSec);
         return "爽太 累計お小遣い " + total + "円（毎日のご褒美 " + dailyTotalYen() + "円 ＋ お小遣い稼ぎ " + earnTotalYen() + "円" + (oniStore.cleared ? " ＋ 鬼連チャン 1000円" : "") + (gameYenTotal() ? " ＋ シューティング " + gameYenTotal() + "円" : "") + "）／今日の20問：" + todayPart +
-          "／漢字読み " + earnSolvedCount("read") + "円・漢字書き " + earnSolvedCount("write") + "円・計算 " + earnSolvedCount("calc") + "円" + nyPart + oniPart + gamePart;
+          "／漢字読み " + earnSolvedCount("read") + "円・漢字書き " + earnSolvedCount("write") + "円・計算 " + earnSolvedCount("calc") + "円" + nyPart + oniPart + gamePart + timePart;
       }
+      // 送信済み内容の指紋：累計だけでなく、今日の結果・各コーナーの進み具合・
+      // 勉強時間／ゲーム時間（分単位）まで含める。前回送った内容とまったく同じなら
+      // 再送しない（自動同期を何度も発火させても、フォームに同じ行が増えないように）。
+      function syncFingerprint(total) {
+        try {
+          return JSON.stringify({
+            total: total,
+            days: totalStore.days,
+            todayFirst: day && day.first ? [day.first.correct, day.first.total] : null,
+            best: day ? day.bestCorrect : 0,
+            missCleared: day ? !!day.missCleared : false,
+            earn: [earnSolvedCount("read"), earnSolvedCount("write"), earnSolvedCount("calc")],
+            oni: [oniStore.cleared, oniStore.best, oniStore.attempts],
+            game: [gameYenTotal(), gameTodayYen(), gameRec.stage, gameRec.clearedMax, gameRec.tickets],
+            notYet: notYetStore.total,
+            studyMin: Math.floor(studySec / 60),
+            gameMin: Math.floor(gameSec / 60),
+            date: todayKey()
+          });
+        } catch (err) { return String(total) + "|" + Date.now(); }
+      }
+      var syncUseBeacon = false;
       // コード未入力の間は送信しない。送信に失敗しても画面には何も出さない。
-      function sendProgress(force) {
+      // always=true は「送信」ボタンの手動送信専用（内容が同じでも必ず送る）。
+      // それ以外は、内容に変化が無いときは送らない。force は従来どおり
+      // 「累計が増えていなくても、内容が変わっていれば送る」の意味。
+      function sendProgress(force, always) {
         if (!totalStore.code) return;
+        flushStudyTick(false);
         syncDailyToTotal();
         var total = grandTotal();
-        if (!force && total <= (totalStore.lastSentTotal || 0)) return;
+        var fp = syncFingerprint(total);
+        if (!always) {
+          if (fp === (totalStore.lastSentFp || "")) return;
+          if (!force && total <= (totalStore.lastSentTotal || 0) && fp === (totalStore.lastSentFp || "")) return;
+        }
         totalStore.lastSentTotal = total;
+        totalStore.lastSentFp = fp;
         saveTotalStore();
+        saveStudyTime();
+        saveGameTime();
         try {
           var params = new URLSearchParams();
           params.append("entry.2029554401", totalStore.code);
           params.append("entry.1050754369", String(total));
           params.append("entry.1852627252", buildReport(total));
           params.append("entry.888713290", JSON.stringify(buildPayload(total)));
-          fetch(SYNC_FORM_URL, { method: "POST", mode: "no-cors", body: params }).catch(function () {});
+          var sent = false;
+          if (syncUseBeacon && navigator.sendBeacon) {
+            try { sent = navigator.sendBeacon(SYNC_FORM_URL, params); } catch (errB) { sent = false; }
+          }
+          if (!sent) {
+            fetch(SYNC_FORM_URL, { method: "POST", mode: "no-cors", body: params, keepalive: true }).catch(function () {});
+          }
         } catch (err) { /* 送信できない環境では何もしない */ }
       }
+      /* ---------- 自動同期 ----------
+         以前は「送信」ボタンを押した時（と一部の結果表示の時）しか送られず、
+         押されなければ進捗が届かなかった。コード保存済みの端末では、次の
+         タイミングで自動で送るようにする（内容が前回と同じなら送らない）：
+         ・ホーム表示時／結果表示時（show() からのフック）
+         ・ページが隠れる／閉じられる時（visibilitychange / pagehide / beforeunload）
+         ・3分ごと（開きっぱなしでも届くように）
+         ゲーム中（ゲーム画面を表示中）は送らない。 */
+      function isGameActiveForSync() {
+        return curScreenId === "screen-game" || document.body.classList.contains("game-on");
+      }
+      function autoSyncNow() {
+        if (!totalStore.codeSet || !totalStore.code) return;
+        if (isGameActiveForSync()) return;
+        sendProgress(false);
+      }
+      function onScreenShownForSync(id) {
+        if (id === "screen-home" || id === "screen-result" || id === "screen-shot" || id === "screen-earn-shot") {
+          // その画面の記録更新（結果の保存やホーム表示の更新）が終わってから送る
+          setTimeout(autoSyncNow, 350);
+        }
+      }
+      setInterval(function () { autoSyncNow(); }, 3 * 60 * 1000);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") {
+          flushStudyTick(true);
+          saveStudyTime();
+          saveGameTime();
+          syncUseBeacon = true;
+          try { autoSyncNow(); } catch (err) { /* 送信できない環境では何もしない */ }
+          syncUseBeacon = false;
+        } else {
+          studyLastTs = Date.now();
+        }
+      });
+      window.addEventListener("pagehide", function () {
+        flushStudyTick(true);
+        saveStudyTime();
+        saveGameTime();
+        syncUseBeacon = true;
+        try { autoSyncNow(); } catch (err) { /* 送信できない環境では何もしない */ }
+        syncUseBeacon = false;
+      });
+      window.addEventListener("beforeunload", function () {
+        flushStudyTick(true);
+        saveStudyTime();
+        saveGameTime();
+        try { autoSyncNow(); } catch (err) { /* 送信できない環境では何もしない */ }
+      });
       (function initCodeInput() {
         var inp = $("code-input");
         if (!inp) return;
@@ -11713,7 +11884,7 @@ $("btn-g-bomb").addEventListener("click", useBomb);
           if (!totalStore.code) return;
           totalStore.codeSet = true;
           saveTotalStore();
-          sendProgress(true);
+          sendProgress(true, true);
           showDone();
           if (note) note.classList.remove("hidden");
         });
@@ -11722,7 +11893,11 @@ $("btn-g-bomb").addEventListener("click", useBomb);
       // 読み込み時の復元：今日の途中の問題があれば続きから再開する（前日の分は loadStore で無効化済み）
       (function restoreOnLoad() {
         refreshHome();
-        resumeQuizProgress();
+        refreshStudyTime();
+        var resumed = resumeQuizProgress();
+        // 開いた直後（ホーム表示時）にも自動同期する。途中の問題を再開した場合は
+        // ゲーム画面でなければ送る（autoSyncNow 側で判定する）
+        if (!resumed) setTimeout(autoSyncNow, 800);
       })();
     </script>
   </body>
