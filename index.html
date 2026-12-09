@@ -4115,6 +4115,7 @@
       // 爽太版：通常面と特殊面（計算隕石・もんだいゲート）が交互に出る全19ステージ（來海版と同じ面数）。ループはなし。
       // もんだいゲート・復活クイズ・ショップの問題は、このドリルの問題バンク（小6範囲）から出す。
       // プレイ券：ドリルの問題を5問解くごとに1枚（最大99枚）。その日はじめてのステージクリアで10円（1日1回）。
+      // 券が要るのはクリア済みステージの再プレイと、やられたあとの再挑戦・復活だけ。まだクリアしていない次のステージへの挑戦（クリア直後の「次のステージへ」も含む）は券なし。
       var GAME_KEY = "souta-g6-game-v1";
       var GAME_YEN = 10;
       var MAX_STAGE = 19;
@@ -4218,12 +4219,12 @@
         var st = STAGES[gameSelStage];
         var cost = gameSelStage <= gameRec.clearedMax ? 1 : 0;
         var startBtn = $("btn-game-start");
-        startBtn.textContent = "ステージ" + gameSelStage + "「" + st.name + "」をはじめる" + (cost ? "（プレイ券1枚）" : "");
+        startBtn.textContent = "ステージ" + gameSelStage + "「" + st.name + "」をはじめる" + (cost ? "（プレイ券1枚）" : "（券なし）");
         startBtn.disabled = cost > 0 && gameRec.tickets < cost;
         var status = $("game-status");
         if (gameRec.allCleared) status.textContent = "全ステージクリア済み！ おつかれさま。クリア済みステージはプレイ券1枚で再プレイできます。";
         else if (cost > 0 && gameRec.tickets < cost) status.textContent = "プレイ券がありません。ドリルの問題を解くとプレイ券がたまります。";
-        else status.textContent = "挑戦できるのはステージ" + Math.min(MAX_STAGE, gameRec.clearedMax + 1) + "まで。クリアすると次のステージが開きます。やられたときは、プレイ券1枚で最初から、券＋問題3問正解で死んだ地点から復活できます。";
+        else status.textContent = "挑戦できるのはステージ" + Math.min(MAX_STAGE, gameRec.clearedMax + 1) + "まで。クリアすると次のステージが開き、プレイ券なしで進めます（クリア済みステージの再プレイはプレイ券1枚）。やられたときは、プレイ券1枚で最初から、券＋問題3問正解で死んだ地点から復活できます。";
       }
 
       /* ---------- 効果音（WebAudioの小さなシンセ） ---------- */
@@ -4923,6 +4924,8 @@
         if (g.stage > gameRec.clearedMax) gameRec.clearedMax = g.stage;
         if (gameRec.clearedMax >= MAX_STAGE) gameRec.allCleared = true;
         gameRec.stage = Math.min(MAX_STAGE, gameRec.clearedMax + 1);
+        // クリアしたら、次の面はプレイ券なしで進める。ホームの選択も次の面に合わせておく。
+        gameSelStage = Math.min(MAX_STAGE, gameRec.clearedMax + 1);
         if (g.score > gameRec.best) gameRec.best = g.score;
         saveGame();
         refreshTotalUI();
@@ -4934,8 +4937,8 @@
           startAnkoWave();
         } else {
           $("g-clear-main").textContent = "ステージ" + g.stage + " クリア！";
-          $("g-clear-text").textContent = "スコア " + g.score + "点。" + (firstToday ? "今日のクリアボーナス10円ゲット！" : "今日のボーナスは獲得済みです。") + " 次はステージ" + (g.stage + 1) + "「" + STAGES[g.stage + 1].name + "」。";
-          $("btn-g-next-stage").textContent = "ステージ" + (g.stage + 1) + "へ進む";
+          $("g-clear-text").textContent = "スコア " + g.score + "点。" + (firstToday ? "今日のクリアボーナス10円ゲット！" : "今日のボーナスは獲得済みです。") + " 次のステージ" + (g.stage + 1) + "「" + STAGES[g.stage + 1].name + "」には、プレイ券なしで進めます。";
+          $("btn-g-next-stage").textContent = "ステージ" + (g.stage + 1) + "へ進む（券なし）";
           showGamePanel("g-panel-clear");
         }
         refreshGameCard();
