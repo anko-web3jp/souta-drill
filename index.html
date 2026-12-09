@@ -479,6 +479,17 @@
         width: 100vh; height: 100vw; width: 100dvh; height: 100dvw;
         transform: translate(-50%, -50%) rotate(90deg);
       }
+      /* 疑似全画面（iPhoneなど全画面APIが無い・使えない環境向け）：
+         見えている範囲（visualViewport）にゲーム画面をぴったり合わせ続ける。
+         JSが --gvv-* に実寸を入れる。縦向き回転中は幅と高さを入れ替える */
+      body.game-on.game-fsx #screen-game {
+        inset: auto; left: var(--gvv-x, 0px); top: var(--gvv-y, 0px);
+        width: var(--gvv-w, 100dvw); height: var(--gvv-h, 100dvh);
+      }
+      body.game-on.game-rot.game-fsx #screen-game {
+        left: 50%; top: 50%;
+        width: var(--gvv-h, 100dvh); height: var(--gvv-w, 100dvw);
+      }
       /* 装備表示と必殺技ボタンはゲーム画面（ステージ）の中に重ねて置く。操作パッドの表示はなし：
          画面のどこを触っても、触った位置からの相対ドラッグで自機が動く */
       .g-powers {
@@ -10675,10 +10686,46 @@ function lockGameLandscape() {
   } catch (e) {}
 }
 /* 強制横向き全画面：Fullscreen APIを試み、成功したら向きを横に固定する。
-   APIが使えない環境（iframe制限・iPhone等）でも、CSSで画面ごと90度回転させて横向き全画面にする */
+   iPhoneのSafariやアプリ内ブラウザには要素の全画面APIが無い（またはiframe制限で拒否される）ため、
+   その場合は疑似全画面（game-fsx）に切り替える：見えている範囲（visualViewport）の実寸を
+   CSS変数 --gvv-* に流し込み、ゲーム画面をその範囲ぴったりに合わせ続ける。
+   縦向きのときはCSSで画面ごと90度回転させて横向きレイアウトにする（game-rot） */
+var gameFsx = false;
+function fsApiAvailable() {
+  var el = document.documentElement;
+  return !!(el && (el.requestFullscreen || el.webkitRequestFullscreen));
+}
+function syncGameVv() {
+  if (!gameFsx) return;
+  var vv = window.visualViewport;
+  if (!vv) return;
+  var de = document.documentElement;
+  de.style.setProperty("--gvv-w", vv.width + "px");
+  de.style.setProperty("--gvv-h", vv.height + "px");
+  de.style.setProperty("--gvv-x", (vv.offsetLeft || 0) + "px");
+  de.style.setProperty("--gvv-y", (vv.offsetTop || 0) + "px");
+}
+function setGameFsx(on) {
+  gameFsx = !!on;
+  document.body.classList.toggle("game-fsx", gameFsx);
+  if (gameFsx) {
+    syncGameVv();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  syncFsBtn();
+  setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 80);
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", syncGameVv);
+  window.visualViewport.addEventListener("scroll", syncGameVv);
+}
+window.addEventListener("orientationchange", function () {
+  [80, 300, 600].forEach(function (ms) { setTimeout(syncGameVv, ms); });
+});
 function enterGameFullscreen() {
   try {
     if (gameFullscreenEl()) { lockGameLandscape(); return; }
+    if (!fsApiAvailable()) { setGameFsx(true); return; }
     function attempt(target) {
       if (!target) return Promise.reject(new Error("no target"));
       var fn = target.requestFullscreen || target.webkitRequestFullscreen;
@@ -10689,11 +10736,12 @@ function enterGameFullscreen() {
       } catch (e) { return Promise.reject(e); }
     }
     attempt($("screen-game")).then(lockGameLandscape).catch(function () {
-      attempt(document.documentElement).then(lockGameLandscape).catch(function () {});
+      attempt(document.documentElement).then(lockGameLandscape).catch(function () { setGameFsx(true); });
     });
-  } catch (e) {}
+  } catch (e) { setGameFsx(true); }
 }
 function exitGameFullscreen() {
+  if (gameFsx) setGameFsx(false);
   try {
     if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
   } catch (e) {}
@@ -10705,11 +10753,13 @@ function exitGameFullscreen() {
   } catch (e) {}
 }
 function toggleGameFullscreen() {
-  if (gameFullscreenEl()) exitGameFullscreen(); else enterGameFullscreen();
+  if (gameFullscreenEl()) exitGameFullscreen();
+  else if (gameFsx) setGameFsx(false);
+  else enterGameFullscreen();
 }
 function syncFsBtn() {
   var b = $("btn-g-fs");
-  if (b) b.textContent = gameFullscreenEl() ? "⛶ もどす" : "⛶ 全画面";
+  if (b) b.textContent = (gameFullscreenEl() || gameFsx) ? "⛶ もどす" : "⛶ 全画面";
   setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 80);
 }
 document.addEventListener("fullscreenchange", syncFsBtn);
