@@ -5040,7 +5040,7 @@ function newGameState(w, h) {
     isSurvive: ti === 5 || ti === 8, surviveTotal: ti === 5 ? tetrisSurviveSec(stage) : ti === 8 ? chaseSurviveSec(stage) : 0, surviveLeft: ti === 5 ? tetrisSurviveSec(stage) : ti === 8 ? chaseSurviveSec(stage) : 0, survSecShown: -1,
     themeIdx: ti, mode: ti === 7 ? "breakout" : ti === 10 ? "robot" : (ti === 12 || ti === 15 || ti === 16 || ti === 17) ? "quizgate" : ti === 13 ? "typing" : ti === 14 ? "rhythm" : ti === 18 ? "calcmeteor" : "shoot",
     hazards: [], hazardT: 3, blockT: 0, tetraT: 1.4, pillarT: 1.6, wallT: 1.4,
-    chaseX: -200, chaseLungeT: 6, chaseLunge: 0, chaseBeamT: 4.5, chaseBeam: null, chaseMissileT: 3, chaseMissiles: [], chaseStepT: 0, chaseFootT: 11, chaseFoot: null, chaseVanish: 0, bo: null, rb: null, tp: null, cm: null,
+    chaseX: -200, chaseLungeT: 6, chaseLunge: 0, chaseBeamT: 6.5, chaseBeam: null, chaseMissileT: 3, chaseMissiles: [], chaseStepT: 0, chaseFootT: 11, chaseFoot: null, chaseVanish: 0, bo: null, rb: null, tp: null, cm: null,
     phase: "play", bossSpawned: false, bossRef: null, clearT: 0, introT: 2.2, scrollX: 0,
     px: 92, py: h / 2, tx: 92, ty: h / 2, tilt: 0, pointing: false, keys: {},
     hp: effShip === "wide" ? 3 : 2, inv: 0, kills: 0, score: 0, bombUsed: false, bombT: 0, puT: 0, flashMsg: "", flashT: 0,
@@ -6166,9 +6166,11 @@ function stepGame(g, dt) {
       g.wallT -= dtF;
       if (g.wallT <= 0) { spawnBlockColumn(g, g.w + 40); g.wallT = 0.8; }
     }
-    if (g.themeIdx === 8) { // ロボ大追跡：よける障害物の柱が流れてくる
-      g.pillarT -= dtF;
-      if (g.pillarT <= 0) { g.pillarT = 3.6 + Math.random() * 1.2; spawnPillar(g); }
+    if (g.themeIdx === 8) { // ロボ大追跡：よける障害物の柱が流れてくる。ビームの予告・発射中は出さない（逃げ場＝安全地帯を柱でふさがないため）
+      if (!g.chaseBeam) {
+        g.pillarT -= dtF;
+        if (g.pillarT <= 0) { g.pillarT = 3.6 + Math.random() * 1.2; spawnPillar(g); }
+      }
     }
     if (g.isSurvive) {
       // テトリスステージは時間耐久：撃破数ではなく、制限時間を生き残ることが進み具合
@@ -6179,7 +6181,8 @@ function stepGame(g, dt) {
     }
     if (g.themeIdx === 8) {
       // 巨大ロボの接近：体が見える位置まで迫り、ズシズシ踏み込んでくる。腕に触れるとダメージ＋右へ押し出される
-      g.chaseLungeT -= dt;
+      // ビームの予告・発射中は踏み込みタイマーを止める（ビームと踏み込みが重なって逃げ場が消えないように）
+      if (!g.chaseBeam) g.chaseLungeT -= dt;
       if (g.chaseLunge > 0) g.chaseLunge -= dt;
       if (g.chaseLungeT <= 0) { g.chaseLungeT = 6.5 + Math.random() * 2.5; g.chaseLunge = 1.5; gameFlash(g, "ロボが踏み込んできた！ 右へ逃げろ！"); gameBeep(70, 0.3, "sawtooth", 0.06); }
       var lungeX = g.chaseLunge > 0 ? Math.sin(Math.min(1, (1.5 - g.chaseLunge) / 1.5) * Math.PI) * 165 : 0;
@@ -6196,8 +6199,9 @@ function stepGame(g, dt) {
         g.tx = Math.max(g.tx, g.px);
       }
       // ミサイル：肩のポッドから撃ってくる（ゆるく追尾）
-      g.chaseMissileT -= dt;
-      if (g.chaseMissileT <= 0 && !g.chaseFoot) {
+      // ビームの予告・発射中は新規発射もタイマーも止める（ビームとの同時攻撃で安全地帯を消さないため）
+      if (!g.chaseBeam) g.chaseMissileT -= dt;
+      if (g.chaseMissileT <= 0 && !g.chaseFoot && !g.chaseBeam) {
         g.chaseMissileT = 3.4 + Math.random() * 1.6;
         g.chaseMissiles.push({ x: g.chaseX + 28, y: CEIL_H + 49, vx: 205 + g.stage * 3, vy: 0, t: 0 });
         gameFlash(g, "ロボがミサイルを撃った！ よけろ！");
@@ -6206,12 +6210,15 @@ function stepGame(g, dt) {
       for (var cmi = g.chaseMissiles.length - 1; cmi >= 0; cmi--) {
         var cm = g.chaseMissiles[cmi];
         cm.t += dt;
-        var cmCur = Math.atan2(cm.vy, cm.vx);
-        var cmWant = Math.atan2((g.py - 8) - cm.y, g.px - cm.x);
-        var cmDiff = ((cmWant - cmCur + 9.4248) % 6.2832) - 3.1416;
-        var cmAng = cmCur + Math.max(-1.4 * dt, Math.min(1.4 * dt, cmDiff));
-        var cmSpd = Math.hypot(cm.vx, cm.vy);
-        cm.vx = Math.cos(cmAng) * cmSpd; cm.vy = Math.sin(cmAng) * cmSpd;
+        // ビームの予告・発射中は追尾を止めて直進だけにする（帯の外の安全地帯まで追い込まれないように）
+        if (!g.chaseBeam) {
+          var cmCur = Math.atan2(cm.vy, cm.vx);
+          var cmWant = Math.atan2((g.py - 8) - cm.y, g.px - cm.x);
+          var cmDiff = ((cmWant - cmCur + 9.4248) % 6.2832) - 3.1416;
+          var cmAng = cmCur + Math.max(-1.4 * dt, Math.min(1.4 * dt, cmDiff));
+          var cmSpd = Math.hypot(cm.vx, cm.vy);
+          cm.vx = Math.cos(cmAng) * cmSpd; cm.vy = Math.sin(cmAng) * cmSpd;
+        }
         cm.x += cm.vx * dt; cm.y += cm.vy * dt;
         if (Math.random() < 0.6) g.parts.push({ x: cm.x - 8, y: cm.y, vx: -30, vy: 0, life: 0.25, max: 0.25, r: 2, color: "#ffb84d" });
         if (cm.x > g.w + 30 || cm.y < -20 || cm.y > g.h + 20) { g.chaseMissiles.splice(cmi, 1); continue; }
@@ -6220,25 +6227,40 @@ function stepGame(g, dt) {
           if (cmdx * cmdx + cmdy * cmdy < 20 * 20) { g.chaseMissiles.splice(cmi, 1); burst(g, cm.x, cm.y, 12, "#ff8a5c"); damagePlayer(g); if (!game) return; }
         }
       }
-      // ビーム：照準線で狙いを定めてから発射。帯の外へ逃げれば当たらない
+      // ビーム（レーザー）：細い照準線の予告→発射、の順で撃つ。以前は照準が自機に瞬時に吸着（追尾速度＝無限）し、
+      // 予告0.85秒のあいだ位置が分からず、発射した瞬間に必ず帯の中にいて「絶対に逃げ切れない」状態だった。
+      // 対策：①予告を1.4秒に延長 ②照準の追尾は最大110px/秒まで（動き続ければ照準が遅れて外れる）
+      // ③発射0.45秒前に照準が止まる（ロック表示）ので、止まったのを見て帯の外へ出れば必ずよけられる
+      // ④帯の太さ（当たり判定）は±21px→±13pxに細くする ⑤発射時間0.75秒→0.55秒
+      // ⑥次のビームまでの間隔は5.2〜7.4秒→8.5〜11秒 ⑦照準は上下の端から70px以内には来ないよう制限し、
+      // 端側に必ず安全地帯が残るようにする（予告・発射中は柱・ミサイル・踏み込み・足も止め、逃げ場をふさがない）
       if (!g.chaseBeam && !g.chaseFoot) {
         g.chaseBeamT -= dt;
-        if (g.chaseBeamT <= 0) { g.chaseBeam = { state: "aim", y: g.py - 8, t: 0.85 }; gameBeep(1200, 0.1, "square", 0.03); }
+        if (g.chaseBeamT <= 0) { g.chaseBeam = { state: "aim", y: g.py - 8, t: 1.4, lock: false }; gameFlash(g, "ロボの目が光った！ 照準線から逃げ続けろ！"); gameBeep(1200, 0.1, "square", 0.03); }
       } else if (g.chaseBeam) {
         var cb = g.chaseBeam;
         cb.t -= dt;
         if (cb.state === "aim") {
-          cb.y = g.py - 8;
-          if (cb.t <= 0) { cb.state = "fire"; cb.t = 0.75; gameFlash(g, "ビーム！ 帯から逃げろ！"); gameBeep(90, 0.35, "sawtooth", 0.06); }
+          if (cb.t > 0.45) {
+            var cbWant = (g.py - 8) - cb.y;
+            cb.y += Math.max(-110 * dt, Math.min(110 * dt, cbWant)); // 追尾速度の上限：自機の移動（追従率 約22/秒）よりずっと遅い
+          } else if (!cb.lock) {
+            cb.lock = true; // 照準ロック：ここからは照準が動かない。帯の外へ出る猶予が必ずある
+            gameFlash(g, "照準が止まった！ 帯の外へ出ろ！");
+            gameBeep(1500, 0.09, "square", 0.035);
+          }
+          var cbMinY = CEIL_H + 70, cbMaxY = g.h - GROUND_H - 70; // 安全地帯の保証：端から70px以内には照準を置かない
+          if (cbMaxY > cbMinY) cb.y = Math.max(cbMinY, Math.min(cbMaxY, cb.y));
+          if (cb.t <= 0) { cb.state = "fire"; cb.t = 0.55; gameFlash(g, "ビーム！ 帯から逃げろ！"); gameBeep(90, 0.35, "sawtooth", 0.06); }
         } else {
-          if (g.inv <= 0 && Math.abs((g.py - 8) - cb.y) < 21) { damagePlayer(g); if (!game) return; }
-          if (cb.t <= 0) { g.chaseBeam = null; g.chaseBeamT = 5.2 + Math.random() * 2.2; }
+          if (g.inv <= 0 && Math.abs((g.py - 8) - cb.y) < 13) { damagePlayer(g); if (!game) return; }
+          if (cb.t <= 0) { g.chaseBeam = null; g.chaseBeamT = 8.5 + Math.random() * 2.5; }
         }
       }
-      // 頭上からの巨大な足
+      // 頭上からの巨大な足（ビームの予告・発射中はタイマーを止め、足とビームが重ならないようにする）
       if (!g.chaseFoot) {
-        g.chaseFootT -= dt;
-        if (g.chaseFootT <= 0) { g.chaseFoot = { state: "shadow", x: g.px, t: 1.15, y: -300 }; gameFlash(g, "ロボが消えた…？ 頭上に影！"); gameBeep(140, 0.3, "sawtooth", 0.05); }
+        if (!g.chaseBeam) g.chaseFootT -= dt;
+        if (g.chaseFootT <= 0 && !g.chaseBeam) { g.chaseFoot = { state: "shadow", x: g.px, t: 1.15, y: -300 }; gameFlash(g, "ロボが消えた…？ 頭上に影！"); gameBeep(140, 0.3, "sawtooth", 0.05); }
       } else {
         var cf = g.chaseFoot, cgy = g.h - GROUND_H;
         cf.t -= dt;
@@ -10402,20 +10424,27 @@ function drawGame(g) {
     if (g.chaseBeam) {
       var cbD = g.chaseBeam, bx0 = g.chaseX + 130;
       if (cbD.state === "aim") {
+        // 予告表示：細い照準線（破線）＋当たる帯（±13px）のうすい表示。照準が止まったら（ロック）実線にして帯を濃くする
         ctx.save();
-        ctx.strokeStyle = "rgba(255,70,50," + (0.5 + 0.4 * Math.sin(g.t * 18)) + ")";
-        ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+        ctx.fillStyle = cbD.lock ? "rgba(255,70,50,0.22)" : "rgba(255,70,50,0.10)";
+        ctx.fillRect(bx0, cbD.y - 13, w - bx0, 26);
+        ctx.strokeStyle = "rgba(255,70,50," + (cbD.lock ? 0.95 : 0.5 + 0.4 * Math.sin(g.t * 18)) + ")";
+        ctx.lineWidth = cbD.lock ? 3 : 2;
+        if (!cbD.lock) ctx.setLineDash([10, 8]);
         ctx.beginPath(); ctx.moveTo(bx0, cbD.y); ctx.lineTo(w, cbD.y); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = "rgba(255,70,50,0.12)";
-        ctx.fillRect(bx0, cbD.y - 19, w - bx0, 38);
+        ctx.strokeStyle = "rgba(255,120,90,0.6)"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(bx0, cbD.y - 13); ctx.lineTo(w, cbD.y - 13); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx0, cbD.y + 13); ctx.lineTo(w, cbD.y + 13); ctx.stroke();
+        ctx.setLineDash([]);
         ctx.restore();
       } else {
+        // 発射中の帯は細くした（外側±13px／芯±4px。当たり判定も±13px）
         ctx.save();
         ctx.fillStyle = "rgba(255,90,60,0.55)";
-        ctx.fillRect(bx0, cbD.y - 19, w - bx0, 38);
+        ctx.fillRect(bx0, cbD.y - 13, w - bx0, 26);
         ctx.fillStyle = "#fff3c4";
-        ctx.fillRect(bx0, cbD.y - 6, w - bx0, 12);
+        ctx.fillRect(bx0, cbD.y - 4, w - bx0, 8);
         ctx.restore();
       }
     }
