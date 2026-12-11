@@ -4930,9 +4930,9 @@ function stageQuotaFor(n) {
   if (ti === 14) return 40; // リズム：ノーツを40個ジャストで叩けばクリア（長めの面）
   if (ti === 15 || ti === 16 || ti === 17) return 8; // 勉強ステージ（漢字読み書き／社会・歴史／英単語・理科・計算）：問題8問に正しい方へ進めばゴール
   if (ti === 18) return 8; // 計算いん石：正解のいん石を8個撃ち落とせばクリア
-  if (ti === 19) return 16; // 高速ゲート：ゲート16個を通り抜ければクリア（敵・ボスなし）
+  if (ti === 19) return 24; // 高速ゲート：ゲート24個を通り抜ければクリア（敵・ボスなし）
   if (ti === 20) return 8; // もんだいゲート2：問題8問（既存プール）
-  if (ti === 22) return 16; // スケート：途切れた足場16個を渡り切ればクリア（敵・ボスなし・落下死）
+  if (ti === 22) return 24; // スケート：途切れた足場24個を渡り切ればクリア（敵・ボスなし・落下死・後半は猿が投げてくる）
   return q;
 }
 function stageWarnText(ti, stage) {
@@ -4956,10 +4956,10 @@ function stageWarnText(ti, stage) {
     "",
     "",
     "計算いん石ステージ！ 落ちてくる式の答えの数字のいん石だけを撃ち落とせ！ まちがいのいん石をこわすと減点（2回こわすとその問題は失敗）、正解を落とすとその問題はやり直し！",
-    "高速ゲートステージ！ 敵はいない。でもめちゃくちゃ速い！ ゲートの隙間を16回通り抜けろ！ 通過するたびに速くなるぞ！",
+    "高速ゲートステージ！ 敵はいない。でもめちゃくちゃ速い！ ゲートの隙間を24回通り抜けろ！ 通過するたびに速くなるぞ！",
     "",
     "ブロック崩し・鉄ステージ！ 形が変わったぞ。灰色の鉄ブロックは壊せない（キンと弾かれる）から、すき間から狙え！",
-    "スケートステージ！ 足場が途切れてるぞ！ タップでジャンプ（長押しで大ジャンプ）して渡り切れ！ 落ちてもトゲでも即アウト！"
+    "スケートステージ！ 足場が途切れてるぞ！ タップでジャンプ（長押しで大ジャンプ）して渡り切れ！ 落ちてもトゲでも即アウト！ 後半は猿が障害物を投げてくるぞ！"
   ][ti] || "";
 }
 /* 環境ハザード（テーマごとの飛来物）。撃ち落とせるが、当たるとダメージ */
@@ -8721,12 +8721,12 @@ function drawBreakout(g, ctx) {
 
 /* ===== 高速ゲートモード（20面：敵なし。高速スクロールでゲートの隙間を通り抜けるだけ） ===== */
 function setupSpeedGate(g) {
-  g.sg = { total: g.quota || 16, gates: [], spawned: 0, speed: 330, boostT: 0, goalT: 0, lastGapY: g.h / 2, lines: [] };
+  g.sg = { total: g.quota || 24, gates: [], spawned: 0, speed: 330, boostT: 0, goalT: 0, lastGapY: g.h / 2, lines: [] };
   for (var i = 0; i < 46; i++) g.sg.lines.push({ x: Math.random() * g.w, y: CEIL_H + Math.random() * Math.max(40, g.h - GROUND_H - CEIL_H), len: 26 + Math.random() * 70, sp: 0.75 + Math.random() * 0.7 });
   g.px = 92; g.tx = 92; g.py = g.h / 2; g.ty = g.py;
   sgSpawnGate(g, g.w + 260);
 }
-function sgGapH(g) { return Math.max(96, 132 - g.kills * 2.2); } // 進むほど隙間が少し狭くなる
+function sgGapH(g) { return Math.max(96, 132 - g.kills * 1.5); } // 進むほど隙間が少し狭くなる
 function sgSpawnGate(g, x) {
   var sg = g.sg, gy = g.h - GROUND_H, gapH = sgGapH(g);
   var lo = CEIL_H + gapH / 2 + 12, hi = gy - gapH / 2 - 12;
@@ -8753,7 +8753,7 @@ function stepSpeedGate(g, dt) {
   g.trail.unshift({ x: g.px, y: g.py });
   if (g.trail.length > 40) g.trail.length = 40;
   // 速さ：通過するごとに上がる（330→最大540px/s）。通過直後は背景がさらに流れる
-  sg.speed = Math.min(540, 330 + g.kills * 14);
+  sg.speed = Math.min(540, 330 + g.kills * 9);
   if (sg.boostT > 0) sg.boostT -= dt;
   var effSpeed = sg.speed * (sg.boostT > 0 ? 1.45 : 1);
   g.scrollX += effSpeed * dt;
@@ -8867,7 +8867,7 @@ function drawSpeedGate(g, ctx) {
 
 /* ===== スケートモード（23面：途切れた足場をタップジャンプで渡る。落ちたら死亡。難しめ・スピード感あり） ===== */
 function setupSkate(g) {
-  g.sk = { total: g.quota || 16, plats: [], obs: [], spawned: 0, speed: 335, vy: 0, grounded: true, coyote: 0, buffer: 0, prevTap: false, prevUp: false, goalT: 0, snow: [], lines: [] };
+  g.sk = { total: g.quota || 24, plats: [], obs: [], fly: [], spawned: 0, speed: 335, vy: 0, grounded: true, coyote: 0, buffer: 0, prevTap: false, prevUp: false, prevGrounded: true, goalT: 0, snow: [], lines: [], monkey: { on: false, t: 0, x: 0, y: 0, wind: 0, throwT: 1.6, crash: 0, crashX: 0, crashY: 0 } };
   for (var i = 0; i < 36; i++) g.sk.snow.push({ x: Math.random() * g.w, y: Math.random() * g.h, r: 1.4 + Math.random() * 2.2, sp: 0.5 + Math.random() * 0.9 });
   for (var j = 0; j < 26; j++) g.sk.lines.push({ x: Math.random() * g.w, y: CEIL_H + Math.random() * Math.max(40, g.h - GROUND_H - CEIL_H - 60), len: 30 + Math.random() * 80, sp: 0.8 + Math.random() * 0.7 });
   var floorY = skFloorY(g);
@@ -8876,11 +8876,11 @@ function setupSkate(g) {
   g.py = floorY - 18; g.ty = g.py;
   skSpawnPlatform(g, 860);
 }
-function skFloorY(g) { return g.h - GROUND_H; }
+function skFloorY(g) { return g.h - GROUND_H - 84; } // 床は高めに：足場（34px）＋つらら（14px）まで画面内に収め、下のボタンとも重ならない
 function skSpawnPlatform(g, x) {
   var sk = g.sk, n = sk.spawned, floorY = skFloorY(g);
   // 足場は進むほど短く、間隔は広く（ただしジャンプ飛距離の範囲内）。高さも上下する
-  var w = Math.max(185, 330 - n * 8) + Math.random() * 70;
+  var w = Math.max(185, 330 - n * 6) + Math.random() * 70;
   var top = floorY - Math.max(-26, Math.min(52, (Math.random() * 2 - 1) * 46));
   var plat = { x: x, w: w, top: top, judged: false };
   sk.plats.push(plat);
@@ -8901,7 +8901,7 @@ function skDie(g, msg) {
 }
 function stepSkate(g, dt) {
   var sk = g.sk, floorY = skFloorY(g);
-  sk.speed = Math.min(465, 335 + g.kills * 8.5);
+  sk.speed = Math.min(465, 335 + g.kills * 5.6);
   g.scrollX += sk.speed * dt;
   sk.snow.forEach(function (sn) {
     sn.x -= sk.speed * sn.sp * dt; sn.y += 30 * dt;
@@ -8958,6 +8958,7 @@ function stepSkate(g, dt) {
   }
   if (sk.goalT > 0) {
     sk.goalT -= dt;
+    if (sk.monkey.crash > 0) sk.monkey.crash += dt; // 猿が雪山へ突っ込む演出を進める
     if (Math.random() < 0.35) burst(g, g.w * (0.3 + Math.random() * 0.55), g.h * (0.25 + Math.random() * 0.5), 8, ["#ffd76a", "#7be495", "#7dd8f0"][Math.floor(Math.random() * 3)]);
     updateParticles(g, dt);
     if (sk.goalT <= 0) { winGame(); return; }
@@ -8971,7 +8972,7 @@ function stepSkate(g, dt) {
       pl.judged = true;
       g.kills++; g.score += 150;
       gameBeep(880 + g.kills * 14, 0.07, "square", 0.035);
-      if (g.kills >= sk.total) { gameFlash(g, "足場を渡り切った！ ゴール！！"); sk.goalT = 1.3; }
+      if (g.kills >= sk.total) { gameFlash(g, "足場を渡り切った！ ゴール！！"); sk.goalT = 2.1; sk.monkey.on = true; sk.monkey.crash = 0.001; sk.monkey.crashX = sk.monkey.x || Math.min(g.w - 96, g.px + 430); sk.monkey.crashY = sk.monkey.y || floorY; sk.fly.length = 0; }
       else if (g.kills % 5 === 0) gameFlash(g, "あと " + (sk.total - g.kills) + " 足場！ 速くなるぞ！");
       updateGameHUD();
     }
@@ -8997,9 +8998,62 @@ function stepSkate(g, dt) {
     }
     if (ob.x + ob.w < -80) sk.obs.splice(oi, 1);
   }
+  // 後半：猿が前方（右側）を走りながら障害物（氷玉）を投げてくる。予告（振りかぶり）付き・1個ずつ・避けられる程度
+  var mk = sk.monkey;
+  if (!mk.on && g.kills >= Math.floor(sk.total / 2)) {
+    mk.on = true; mk.throwT = 1.2;
+    gameFlash(g, "猿が出た！ 障害物を投げてくるぞ！");
+    gameBeep(520, 0.12, "square", 0.04);
+  }
+  if (mk.on && mk.crash <= 0) {
+    mk.t += dt;
+    mk.x = Math.min(g.w - 96, g.px + 430) + Math.sin(mk.t * 2.1) * 16;
+    mk.y = floorY - Math.abs(Math.sin(mk.t * 9)) * 7; // 足元（走って跳ねる）
+    if (mk.wind > 0) {
+      mk.wind -= dt;
+      if (mk.wind <= 0) {
+        sk.fly.push({ x: mk.x - 26, y: mk.y - 74, vx: -(sk.speed + 25), vy: -280, r: 14, rot: 0, bounced: false });
+        gameBeep(740, 0.07, "square", 0.03);
+        mk.throwT = Math.max(2.4, 3.8 - g.kills * 0.05) + Math.random() * 0.9;
+      }
+    } else {
+      mk.throwT -= dt;
+      if (mk.throwT <= 0) {
+        // 着地直後を狙うと、足場が前方に残っていて避ける余裕がある
+        if (sk.fly.length === 0 && sk.grounded && !sk.prevGrounded && g.kills < sk.total - 1 && skSafeToThrow(g)) mk.wind = 0.5; // 振りかぶり＝予告
+        else if (mk.throwT < -2.2 && sk.fly.length === 0 && sk.grounded && g.kills < sk.total - 1 && skSafeToThrow(g)) mk.wind = 0.5; // 長く投げられなければ通常条件でも投げる
+      }
+    }
+  }
+  for (var fi = sk.fly.length - 1; fi >= 0; fi--) {
+    var fb = sk.fly[fi];
+    fb.vy += 1500 * dt;
+    fb.x += fb.vx * dt; fb.y += fb.vy * dt; fb.rot -= dt * 7;
+    var fbFloor = floorY - fb.r;
+    if (fb.y > fbFloor) { // 床で跳ねて転がってくる（ジャンプで飛び越えられる高さ）
+      fb.y = fbFloor;
+      fb.vy = fb.bounced ? -240 : -340;
+      fb.bounced = true;
+      burst(g, fb.x, fbFloor + 10, 5, "#dff4ff");
+    }
+    var fdx = fb.x - g.px, fdy = fb.y - g.py;
+    if (g.inv <= 0 && fdx * fdx + fdy * fdy < 21 * 21) {
+      sk.fly.splice(fi, 1);
+      g.shakeT = 0.3;
+      burst(g, g.px, g.py, 16, "#a8d8f2");
+      gameFlash(g, "猿の氷玉に当たった！");
+      damagePlayer(g);
+      if (!game || g.ending) return;
+      if (sk.grounded) { sk.vy = -420; sk.grounded = false; }
+      updateGameHUD();
+      continue;
+    }
+    if (fb.x < -50) sk.fly.splice(fi, 1);
+  }
+  sk.prevGrounded = sk.grounded;
   var last = sk.plats[sk.plats.length - 1];
   if (sk.spawned < sk.total && (!last || last.x + last.w < g.w - 20)) {
-    var gap = Math.min(205, 128 + g.kills * 5) + Math.random() * 34;
+    var gap = Math.min(205, 128 + g.kills * 3.3) + Math.random() * 34;
     skSpawnPlatform(g, Math.max(g.w + 60, (last ? last.x + last.w : 0) + gap));
   }
   updateParticles(g, dt);
@@ -9066,6 +9120,25 @@ function drawSkate(g, ctx) {
       ctx.fillStyle = "#ffffff"; ctx.fillRect(ob.x - 2, top - 5, ob.w + 4, 6);
     }
   });
+  // 猿（後半）と投げてくる氷玉
+  if (sk.monkey.on) drawSkateMonkey(g, ctx);
+  sk.fly.forEach(function (fb) {
+    ctx.save();
+    ctx.translate(fb.x, fb.y); ctx.rotate(fb.rot);
+    ctx.fillStyle = "#cfeaff"; ctx.strokeStyle = "#5e96c4"; ctx.lineWidth = 2;
+    for (var spi = 0; spi < 8; spi++) {
+      var sa = spi * Math.PI / 4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(sa - 0.32) * fb.r * 0.72, Math.sin(sa - 0.32) * fb.r * 0.72);
+      ctx.lineTo(Math.cos(sa) * fb.r * 1.28, Math.sin(sa) * fb.r * 1.28);
+      ctx.lineTo(Math.cos(sa + 0.32) * fb.r * 0.72, Math.sin(sa + 0.32) * fb.r * 0.72);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, fb.r * 0.82, 0, 6.29); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(-fb.r * 0.3, -fb.r * 0.34, fb.r * 0.26, 0, 6.29); ctx.fill();
+    ctx.restore();
+  });
   // スケートボード＋あんこ
   var blink = g.inv > 0 && Math.floor(g.t * 14) % 2 === 0;
   ctx.save();
@@ -9088,6 +9161,113 @@ function drawSkate(g, ctx) {
   ctx.fillText("足場 " + g.kills + " / " + sk.total + "　タップでジャンプ！ 落ちるな！", w / 2, CEIL_H + 17);
   ctx.restore();
   drawIntroBanner(g, ctx);
+}
+function skSafeToThrow(g) {
+  // 理不尽回避：今の足場がしばらく続いていて、着地先に障害物がない時だけ投げる
+  var sk = g.sk, remain = 0;
+  sk.plats.forEach(function (pl) { if (g.px >= pl.x - 10 && g.px <= pl.x + pl.w) remain = Math.max(remain, pl.x + pl.w - g.px); });
+  if (remain < 105) return false;
+  for (var i = 0; i < sk.obs.length; i++) { if (sk.obs[i].x > g.px + 30 && sk.obs[i].x < g.px + 240) return false; }
+  return true;
+}
+function drawSkateMonkey(g, ctx) {
+  var sk = g.sk, mk = sk.monkey, floorY = skFloorY(g);
+  // ゴールのオチ：雪山に頭から突っ込んで足だけ出てる
+  if (mk.crash > 0) {
+    var p = Math.min(1, mk.crash / 0.75);
+    var mx = g.w - 118, my = floorY + 4;
+    if (p < 1) {
+      var cx = mk.crashX + (mx - mk.crashX) * p;
+      var cy = mk.crashY + (my - mk.crashY) * p - Math.sin(p * Math.PI) * 90;
+      ctx.save();
+      ctx.translate(cx, cy - 30); ctx.rotate(p * 2.7); // 頭から回転して突っ込む
+      drawMonkeyBody(ctx, 0, 0, mk.t, false);
+      ctx.restore();
+      return;
+    }
+    // 雪山（雪の山）
+    ctx.fillStyle = "#eef7ff"; ctx.strokeStyle = "#a8cdea"; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(mx - 74, my + 26);
+    ctx.quadraticCurveTo(mx - 40, my - 34, mx, my - 40);
+    ctx.quadraticCurveTo(mx + 42, my - 34, mx + 74, my + 26);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.ellipse(mx, my - 38, 30, 9, 0, 0, 6.29); ctx.fill();
+    // 足だけ出てバタバタ
+    var wig = Math.sin(g.t * 16) * 0.5;
+    ctx.strokeStyle = "#7a4a24"; ctx.lineWidth = 9; ctx.lineCap = "round";
+    [-13, 13].forEach(function (lx, li) {
+      var a = -Math.PI / 2 + (li === 0 ? wig : -wig);
+      ctx.beginPath(); ctx.moveTo(mx + lx * 0.5, my - 36);
+      ctx.lineTo(mx + lx * 0.5 + Math.cos(a) * 34, my - 36 + Math.sin(a) * 34); ctx.stroke();
+      ctx.fillStyle = "#e8c39a";
+      ctx.beginPath(); ctx.arc(mx + lx * 0.5 + Math.cos(a) * 38, my - 36 + Math.sin(a) * 38, 7, 0, 6.29); ctx.fill();
+    });
+    // しっぽも出てる
+    ctx.strokeStyle = "#7a4a24"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(mx + 26, my - 30);
+    ctx.quadraticCurveTo(mx + 52, my - 58, mx + 40 + Math.sin(g.t * 10) * 6, my - 76); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 15px 'Zen Maru Gothic', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("猿、雪山にツッコミ！", mx, my - 96);
+    return;
+  }
+  // 影
+  ctx.fillStyle = "rgba(10,30,50,0.3)";
+  ctx.beginPath(); ctx.ellipse(mk.x, floorY + 8, 30, 6, 0, 0, 6.29); ctx.fill();
+  ctx.save();
+  ctx.translate(mk.x, mk.y);
+  drawMonkeyBody(ctx, 0, 0, mk.t, mk.wind > 0);
+  ctx.restore();
+  if (mk.wind > 0) { // 投げる予告
+    ctx.fillStyle = "#ffd76a";
+    ctx.font = "900 22px 'Zen Maru Gothic', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("!", mk.x - 6, mk.y - 104);
+  }
+}
+function drawMonkeyBody(ctx, x, y, t, winding) {
+  // 簡易な猿（左向きに走る）。y は足元
+  var run = Math.sin(t * 13);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.lineCap = "round";
+  // しっぽ
+  ctx.strokeStyle = "#7a4a24"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(16, -34);
+  ctx.quadraticCurveTo(44, -52 + run * 5, 38, -78 + run * 7); ctx.stroke();
+  // 脚（走る）
+  ctx.strokeStyle = "#7a4a24"; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(-4, -26); ctx.lineTo(-4 + run * 17, -2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(6, -26); ctx.lineTo(6 - run * 17, -2); ctx.stroke();
+  // 胴体
+  ctx.fillStyle = "#96602f";
+  ctx.beginPath(); ctx.ellipse(0, -44, 21, 24, 0.18, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#e8c39a";
+  ctx.beginPath(); ctx.ellipse(-6, -40, 12, 16, 0.18, 0, 6.29); ctx.fill();
+  // 腕（振りかぶり時は後ろへ大きく）
+  ctx.strokeStyle = "#7a4a24"; ctx.lineWidth = 8;
+  if (winding) {
+    ctx.beginPath(); ctx.moveTo(-8, -58); ctx.lineTo(20, -84); ctx.stroke();
+    ctx.fillStyle = "#cfeaff"; ctx.strokeStyle = "#5e96c4"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(24, -88, 11, 0, 6.29); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(-8, -58); ctx.lineTo(-22 - run * 10, -34); ctx.stroke();
+  }
+  ctx.strokeStyle = "#7a4a24"; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(4, -56); ctx.lineTo(14 + run * 10, -34); ctx.stroke();
+  // 頭・耳・顔
+  ctx.fillStyle = "#96602f";
+  ctx.beginPath(); ctx.arc(6, -76, 9, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(-14, -82, 17, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#e8c39a";
+  ctx.beginPath(); ctx.arc(6, -76, 5, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-18, -79, 12, 10.5, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#2e2018";
+  ctx.beginPath(); ctx.arc(-23, -84, 2.4, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = "#2e2018"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(-24, -74, 5, 0.4, 2.4); ctx.stroke();
+  ctx.restore();
 }
 
 /* ===== もんだいゲートモード（敵なし：問題と仕切りが出て、正しい方へ進む面。間違った方は行き止まりで死ぬ） =====
