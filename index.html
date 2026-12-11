@@ -4306,8 +4306,8 @@ var GAME_YEN = 10;
 /* プレイ券：5問正解で1枚、上限99枚。システム導入時の初期値は3枚（既存の保存データにも補充される） */
 var TICKET_PER = 5, TICKET_MAX = 99, TICKET_START = 3;
 var gameRec = { days: {}, best: 0, gate: false, clears: 0, stage: 1, clearedMax: 0, tickets: TICKET_START, tProg: 0, ships: { normal: true }, ship: "normal", costumes: { none: true }, costume: "none", weapons: {}, weapon: "", bulletSkins: { normal: true }, bulletSkin: "normal" };
-/* ステージは全19面（STAGE_ORDERの面数）で終わり。最終面の先へは進まない（ループしない） */
-var MAX_STAGE = 19;
+/* ステージは全23面（STAGE_ORDERの面数）で終わり。最終面の先へは進まない（ループしない） */
+var MAX_STAGE = 23;
 function clampStage(n) { n = Math.floor(Number(n) || 1); return n < 1 ? 1 : (n > MAX_STAGE ? MAX_STAGE : n); }
 /* 機体ショップ：お小遣いでは買わない。過去問に正解すると購入でき、選んで乗り換えられる（女王機体は5問、その他は3問） */
 var SHIPS = [
@@ -4480,6 +4480,7 @@ function loadGame() {
     /* クリア済み面の最大番号。ステージはクリアしたときだけ次へ進むので、既存の記録では
        「いまのステージ－1」までがクリア済みとして復元できる */
     gameRec.clearedMax = Math.min(MAX_STAGE, Math.max(d.clearedMax || 0, (gameRec.stage || 1) - 1));
+    if (gameRec.clearedMax >= 19 && gameRec.stage < 20) gameRec.stage = 20; // 旧19面制覇者は新20面から続ける
     if (d.ships) gameRec.ships = d.ships;
     if (!gameRec.ships) gameRec.ships = { normal: true };
     gameRec.ships.normal = true;
@@ -4871,12 +4872,16 @@ var STAGE_THEMES = [
   { name: "漢字の読み書き", top: "#2e1a08", mid: "#5e3a12", bot: "#8a5a1d", ground: "#241503", accent: "#ffd76a" },
   { name: "社会・歴史", top: "#0f2a1e", mid: "#1d5240", bot: "#2a7a5c", ground: "#0c2018", accent: "#8fe0b0" },
   { name: "英単語・理科・計算", top: "#08222e", mid: "#12505e", bot: "#1d7a8a", ground: "#061a24", accent: "#7df0e0" },
-  { name: "計算いん石", top: "#160b2e", mid: "#2c1454", bot: "#472a73", ground: "#120826", accent: "#ffb84d" }
+  { name: "計算いん石", top: "#160b2e", mid: "#2c1454", bot: "#472a73", ground: "#120826", accent: "#ffb84d" },
+  { name: "高速ゲート", top: "#06182e", mid: "#0d3358", bot: "#155a8a", ground: "#081c30", accent: "#7dd8f0" },
+  { name: "もんだいゲート2", top: "#1a1030", mid: "#33205e", bot: "#4a2a8a", ground: "#140b26", accent: "#ffd76a" },
+  { name: "ブロック崩し・鉄", top: "#1c1c26", mid: "#33334a", bot: "#4a4a6e", ground: "#17171f", accent: "#c8d2e0" },
+  { name: "スケート", top: "#0d2a4a", mid: "#1d5a8a", bot: "#3a8ab8", ground: "#cfeaff", accent: "#aee2ff" }
 ];
 /* ステージの並び：通常面（ふつうのシューティング）と特殊面（ゲート／タイピング／ブロック崩し／
-   計算いん石などの専用モード面）を、できるだけ交互に出す。数字は STAGE_THEMES の番号で1周19面。
+   計算いん石などの専用モード面）を、できるだけ交互に出す。数字は STAGE_THEMES の番号で全23面。20面=高速ゲート／21面=もんだいゲート2／22面=ブロック崩し・鉄／23面=スケート。
    通常面＝0,1,2,3,4,5,9,11／特殊面＝それ以外。特殊面の方が多いので、所々で特殊面が2つ続く */
-var STAGE_ORDER = [0, 12, 1, 7, 18, 2, 13, 3, 6, 14, 4, 8, 5, 10, 15, 9, 16, 11, 17];
+var STAGE_ORDER = [0, 12, 1, 7, 18, 2, 13, 3, 6, 14, 4, 8, 5, 10, 15, 9, 16, 11, 17, 19, 20, 21, 22];
 function stageThemeIdx(n) { return STAGE_ORDER[(((n - 1) % STAGE_ORDER.length) + STAGE_ORDER.length) % STAGE_ORDER.length]; }
 function stageTheme(n) { return STAGE_THEMES[stageThemeIdx(n)]; }
 function stageQuota(n) { return 50 + n * 10; }
@@ -4902,6 +4907,10 @@ var THEME_FAVORED = [
   [],
   [],
   [],
+  [],
+  [],
+  [],
+  [],
   []
 ];
 /* テトリスステージは時間耐久：この秒数だけ生き残ればボス戦へ（繰り返すほど少し長くなる） */
@@ -4921,6 +4930,9 @@ function stageQuotaFor(n) {
   if (ti === 14) return 40; // リズム：ノーツを40個ジャストで叩けばクリア（長めの面）
   if (ti === 15 || ti === 16 || ti === 17) return 8; // 勉強ステージ（漢字読み書き／社会・歴史／英単語・理科・計算）：問題8問に正しい方へ進めばゴール
   if (ti === 18) return 8; // 計算いん石：正解のいん石を8個撃ち落とせばクリア
+  if (ti === 19) return 16; // 高速ゲート：ゲート16個を通り抜ければクリア（敵・ボスなし）
+  if (ti === 20) return 8; // もんだいゲート2：問題8問（既存プール）
+  if (ti === 22) return 16; // スケート：途切れた足場16個を渡り切ればクリア（敵・ボスなし・落下死）
   return q;
 }
 function stageWarnText(ti, stage) {
@@ -4943,7 +4955,11 @@ function stageWarnText(ti, stage) {
     "",
     "",
     "",
-    "計算いん石ステージ！ 落ちてくる式の答えの数字のいん石だけを撃ち落とせ！ まちがいのいん石をこわすと減点（2回こわすとその問題は失敗）、正解を落とすとその問題はやり直し！"
+    "計算いん石ステージ！ 落ちてくる式の答えの数字のいん石だけを撃ち落とせ！ まちがいのいん石をこわすと減点（2回こわすとその問題は失敗）、正解を落とすとその問題はやり直し！",
+    "高速ゲートステージ！ 敵はいない。でもめちゃくちゃ速い！ ゲートの隙間を16回通り抜けろ！ 通過するたびに速くなるぞ！",
+    "",
+    "ブロック崩し・鉄ステージ！ 形が変わったぞ。灰色の鉄ブロックは壊せない（キンと弾かれる）から、すき間から狙え！",
+    "スケートステージ！ 足場が途切れてるぞ！ タップでジャンプ（長押しで大ジャンプ）して渡り切れ！ 落ちてもトゲでも即アウト！"
   ][ti] || "";
 }
 /* 環境ハザード（テーマごとの飛来物）。撃ち落とせるが、当たるとダメージ */
@@ -5038,9 +5054,9 @@ function newGameState(w, h) {
     w: w, h: h, t: 0, last: 0, raf: 0, running: false, ending: false, slowT: 0, paused: false,
     stage: stage, theme: stageTheme(stage), quota: stageQuotaFor(stage), bossStage: isBossStage(stage),
     isSurvive: ti === 5 || ti === 8, surviveTotal: ti === 5 ? tetrisSurviveSec(stage) : ti === 8 ? chaseSurviveSec(stage) : 0, surviveLeft: ti === 5 ? tetrisSurviveSec(stage) : ti === 8 ? chaseSurviveSec(stage) : 0, survSecShown: -1,
-    themeIdx: ti, mode: ti === 7 ? "breakout" : ti === 10 ? "robot" : (ti === 12 || ti === 15 || ti === 16 || ti === 17) ? "quizgate" : ti === 13 ? "typing" : ti === 14 ? "rhythm" : ti === 18 ? "calcmeteor" : "shoot",
+    themeIdx: ti, mode: (ti === 7 || ti === 21) ? "breakout" : ti === 10 ? "robot" : (ti === 12 || ti === 15 || ti === 16 || ti === 17 || ti === 20) ? "quizgate" : ti === 13 ? "typing" : ti === 14 ? "rhythm" : ti === 18 ? "calcmeteor" : ti === 19 ? "speedgate" : ti === 22 ? "skate" : "shoot",
     hazards: [], hazardT: 3, blockT: 0, tetraT: 1.4, pillarT: 1.6, wallT: 1.4,
-    chaseX: -200, chaseLungeT: 6, chaseLunge: 0, chaseBeamT: 6.5, chaseBeam: null, chaseMissileT: 3, chaseMissiles: [], chaseStepT: 0, chaseFootT: 11, chaseFoot: null, chaseVanish: 0, bo: null, rb: null, tp: null, cm: null,
+    sg: null, sk: null, chaseX: -200, chaseLungeT: 6, chaseLunge: 0, chaseBeamT: 6.5, chaseBeam: null, chaseMissileT: 3, chaseMissiles: [], chaseStepT: 0, chaseFootT: 11, chaseFoot: null, chaseVanish: 0, bo: null, rb: null, tp: null, cm: null,
     phase: "play", bossSpawned: false, bossRef: null, clearT: 0, introT: 2.2, scrollX: 0,
     px: 92, py: h / 2, tx: 92, ty: h / 2, tilt: 0, pointing: false, keys: {},
     hp: effShip === "wide" ? 3 : 2, inv: 0, kills: 0, score: 0, bombUsed: false, bombT: 0, puT: 0, flashMsg: "", flashT: 0,
@@ -5060,6 +5076,8 @@ function newGameState(w, h) {
   if (st.mode === "typing") setupTyping(st);
   if (st.mode === "rhythm") setupRhythm(st);
   if (st.mode === "calcmeteor") setupCalcMeteor(st);
+  if (st.mode === "speedgate") setupSpeedGate(st);
+  if (st.mode === "skate") setupSkate(st);
   return st;
 }
 function burst(g, x, y, n, color) {
@@ -5856,6 +5874,8 @@ function stepGame(g, dt) {
   if (g.mode === "typing") { stepTyping(g, dt); return; }
   if (g.mode === "rhythm") { stepRhythm(g, dt); return; }
   if (g.mode === "calcmeteor") { stepCalcMeteor(g, dt); return; }
+  if (g.mode === "speedgate") { stepSpeedGate(g, dt); return; }
+  if (g.mode === "skate") { stepSkate(g, dt); return; }
   // ---- 移動（ドラッグ追随＋キー） ----
   var kdx = (g.keys.right ? 1 : 0) - (g.keys.left ? 1 : 0);
   var kdy = (g.keys.down ? 1 : 0) - (g.keys.up ? 1 : 0);
@@ -8419,6 +8439,7 @@ var DRAW_COSTUME = "none"; // drawPlayerが参照する現在の着せ替え（�
 var DRAW_NECK = 0; // drawPlayerが参照する現在の首レベル（頭伸ばすアイテム）
 /* ===== ブロック崩しモード（シューティングではなく、パドルとボールでブロックを全部崩す面） ===== */
 function setupBreakout(g) {
+  if (g.themeIdx === 21) { setupBreakoutIron(g); return; }
   var cols = 9, rows = 5;
   var bw = Math.floor((g.w - 110) / cols), bh = 23;
   var x0 = Math.floor((g.w - bw * cols) / 2), y0 = CEIL_H + 34;
@@ -8428,6 +8449,35 @@ function setupBreakout(g) {
     bricks.push({ x: x0 + c * bw + 3, y: y0 + r * (bh + 6), w: bw - 6, h: bh, hp: r === 0 ? 2 : 1, maxHp: r === 0 ? 2 : 1, color: rowCols[r % 5], alive: true });
   }
   g.bo = { bricks: bricks, total: bricks.length, left: bricks.length, paddleW: 118, balls: [{ x: g.w / 2, y: g.h - GROUND_H - 52, vx: 0, vy: 0, r: 8, stuck: true, ang: 0 }], items: [], wideT: 0, pierceT: 0, formT: 0, form: "", waitT: 0, clearT: 0 };
+  g.px = g.w / 2; g.tx = g.w / 2;
+  g.py = g.h - GROUND_H - 14; g.ty = g.py;
+}
+
+/* 22面ブロック崩し・鉄：城壁みたいな形＋壊せない鉄ブロック入り */
+function setupBreakoutIron(g) {
+  var mask = [
+    "X...XXX...X",
+    "XX..XXX..XX",
+    "XXX.XXX.XXX",
+    ".XXXXXXXXX.",
+    "..XXXXXXX..",
+    "...XXXXX...",
+    "....XXX...."
+  ];
+  var ironAt = { "0,5": 1, "2,1": 1, "2,9": 1, "2,5": 1, "3,5": 1, "4,3": 1, "4,7": 1, "5,5": 1 };
+  var cols = 11, rows = mask.length;
+  var bw = Math.floor((g.w - 90) / cols), bh = 21;
+  var x0 = Math.floor((g.w - bw * cols) / 2), y0 = CEIL_H + 30;
+  var rowCols = ["#e8541b", "#f2c230", "#3ec6e0", "#6fce6a", "#b07fe8", "#e86a8a", "#3ec6b8"];
+  var bricks = [], breakable = 0;
+  for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+    if (mask[r].charAt(c) !== "X") continue;
+    var iron = !!ironAt[r + "," + c];
+    var hpv = iron ? 9999 : (r < 2 ? 2 : 1);
+    if (!iron) breakable++;
+    bricks.push({ x: x0 + c * bw + 3, y: y0 + r * (bh + 5), w: bw - 6, h: bh, hp: hpv, maxHp: hpv, color: iron ? "#8a94a6" : rowCols[r % rowCols.length], alive: true, iron: iron });
+  }
+  g.bo = { bricks: bricks, total: breakable, left: breakable, paddleW: 118, balls: [{ x: g.w / 2, y: g.h - GROUND_H - 52, vx: 0, vy: 0, r: 8, stuck: true, ang: 0 }], items: [], wideT: 0, pierceT: 0, formT: 0, form: "", waitT: 0, clearT: 0 };
   g.px = g.w / 2; g.tx = g.w / 2;
   g.py = g.h - GROUND_H - 14; g.ty = g.py;
 }
@@ -8465,6 +8515,18 @@ function stepBreakout(g, dt) {
         var br = bo.bricks[bi];
         if (!br.alive) continue;
         if (ball.x + ball.r > br.x && ball.x - ball.r < br.x + br.w && ball.y + ball.r > br.y && ball.y - ball.r < br.y + br.h) {
+          if (br.iron) { // 鉄ブロック：壊れない。貫通ボールでもキンと弾かれる
+            if (br.pCd > 0) continue;
+            br.pCd = 0.25;
+            var iPenL = (ball.x + ball.r) - br.x, iPenR = (br.x + br.w) - (ball.x - ball.r);
+            var iPenT = (ball.y + ball.r) - br.y, iPenB = (br.y + br.h) - (ball.y - ball.r);
+            if (Math.min(iPenL, iPenR) < Math.min(iPenT, iPenB)) ball.vx = (iPenL < iPenR ? -Math.abs(ball.vx) : Math.abs(ball.vx));
+            else ball.vy = (iPenT < iPenB ? -Math.abs(ball.vy) : Math.abs(ball.vy));
+            burst(g, ball.x, ball.y, 5, "#c8d2e0");
+            gameBeep(1560, 0.07, "square", 0.04);
+            gameBeep(2093, 0.1, "sine", 0.035, 0.02);
+            break;
+          }
           var pierce = bo.pierceT > 0 || (bo.formT > 0 && bo.form === "card");
           var dmg = bo.formT > 0 && bo.form !== "card" ? 2 : 1;
           if (pierce) {
@@ -8495,7 +8557,7 @@ function stepBreakout(g, dt) {
       bo.balls.forEach(function (b) {
         if (!b.stuck) return;
         b.stuck = false;
-        var sp = 320 + g.stage * 7;
+        var sp = g.themeIdx === 21 ? 395 : 320 + g.stage * 7;
         var ang = -Math.PI / 2 + (Math.random() * 0.7 - 0.35);
         b.vx = Math.cos(ang) * sp; b.vy = Math.sin(ang) * sp;
       });
@@ -8564,6 +8626,19 @@ function drawBreakout(g, ctx) {
   ctx.fillRect(0, gy, w, 2); ctx.fillRect(0, CEIL_H - 2, w, 2);
   bo.bricks.forEach(function (br) {
     if (!br.alive) return;
+    if (br.iron) {
+      var igrad = ctx.createLinearGradient(br.x, br.y, br.x, br.y + br.h);
+      igrad.addColorStop(0, "#aeb9cc"); igrad.addColorStop(0.5, "#7c879c"); igrad.addColorStop(1, "#59647a");
+      ctx.fillStyle = igrad; ctx.strokeStyle = "#39435a"; ctx.lineWidth = 2;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(br.x, br.y, br.w, br.h, 4); else ctx.rect(br.x, br.y, br.w, br.h); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#39435a";
+      [[6, 6], [br.w - 6, 6], [6, br.h - 6], [br.w - 6, br.h - 6]].forEach(function (pt) {
+        ctx.beginPath(); ctx.arc(br.x + pt[0], br.y + pt[1], 2.2, 0, 6.29); ctx.fill();
+      });
+      ctx.fillStyle = "#e8eef7"; ctx.font = "900 11px 'Zen Maru Gothic', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("鉄", br.x + br.w / 2, br.y + br.h / 2 + 0.5);
+      return;
+    }
     ctx.fillStyle = br.color;
     ctx.strokeStyle = "rgba(10,10,25,0.45)"; ctx.lineWidth = 2;
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(br.x, br.y, br.w, br.h, 4); else ctx.rect(br.x, br.y, br.w, br.h); ctx.fill(); ctx.stroke();
@@ -8643,6 +8718,378 @@ function drawBreakout(g, ctx) {
   ctx.fillText("ブロック のこり " + bo.left + " / " + bo.total + (boFx.length ? "　" + boFx.join(" ") : ""), w / 2, CEIL_H + 17);
   drawIntroBanner(g, ctx);
 }
+
+/* ===== 高速ゲートモード（20面：敵なし。高速スクロールでゲートの隙間を通り抜けるだけ） ===== */
+function setupSpeedGate(g) {
+  g.sg = { total: g.quota || 16, gates: [], spawned: 0, speed: 330, boostT: 0, goalT: 0, lastGapY: g.h / 2, lines: [] };
+  for (var i = 0; i < 46; i++) g.sg.lines.push({ x: Math.random() * g.w, y: CEIL_H + Math.random() * Math.max(40, g.h - GROUND_H - CEIL_H), len: 26 + Math.random() * 70, sp: 0.75 + Math.random() * 0.7 });
+  g.px = 92; g.tx = 92; g.py = g.h / 2; g.ty = g.py;
+  sgSpawnGate(g, g.w + 260);
+}
+function sgGapH(g) { return Math.max(96, 132 - g.kills * 2.2); } // 進むほど隙間が少し狭くなる
+function sgSpawnGate(g, x) {
+  var sg = g.sg, gy = g.h - GROUND_H, gapH = sgGapH(g);
+  var lo = CEIL_H + gapH / 2 + 12, hi = gy - gapH / 2 - 12;
+  var cy = sg.lastGapY + (Math.random() * 2 - 1) * Math.min(150, (hi - lo) * 0.55);
+  cy = Math.max(lo, Math.min(hi, cy));
+  sg.lastGapY = cy;
+  sg.gates.push({ x: x, gapY: cy, gapH: gapH, judged: false });
+  sg.spawned++;
+}
+function stepSpeedGate(g, dt) {
+  var sg = g.sg, gy = g.h - GROUND_H;
+  // 移動（ドラッグ追随＋キー）。地面・天井は押し戻すだけ（ダメージなし）
+  var kdx = (g.keys.right ? 1 : 0) - (g.keys.left ? 1 : 0);
+  var kdy = (g.keys.down ? 1 : 0) - (g.keys.up ? 1 : 0);
+  if (kdx || kdy) { g.tx = g.px + kdx * 760 * dt; g.ty = g.py + kdy * 760 * dt; }
+  g.tx = Math.max(34, Math.min(g.w - 48, g.tx));
+  g.ty = Math.max(CEIL_H + 20, Math.min(gy - 2, g.ty));
+  var follow = Math.min(1, dt * 24 * (g.shipSpd || 1));
+  var oldPy = g.py;
+  g.px += (g.tx - g.px) * follow;
+  g.py += (g.ty - g.py) * follow;
+  g.py = Math.max(CEIL_H + 18, Math.min(gy - 1, g.py));
+  g.tilt = Math.max(-0.2, Math.min(0.2, (g.py - oldPy) * 0.014));
+  g.trail.unshift({ x: g.px, y: g.py });
+  if (g.trail.length > 40) g.trail.length = 40;
+  // 速さ：通過するごとに上がる（330→最大540px/s）。通過直後は背景がさらに流れる
+  sg.speed = Math.min(540, 330 + g.kills * 14);
+  if (sg.boostT > 0) sg.boostT -= dt;
+  var effSpeed = sg.speed * (sg.boostT > 0 ? 1.45 : 1);
+  g.scrollX += effSpeed * dt;
+  sg.lines.forEach(function (ln) {
+    ln.x -= effSpeed * ln.sp * dt;
+    if (ln.x + ln.len < 0) { ln.x = g.w + Math.random() * 80; ln.y = CEIL_H + Math.random() * Math.max(40, gy - CEIL_H); }
+  });
+  if (sg.goalT > 0) {
+    sg.goalT -= dt;
+    if (Math.random() < 0.35) burst(g, g.w * (0.3 + Math.random() * 0.55), g.h * (0.25 + Math.random() * 0.5), 8, ["#ffd76a", "#7be495", "#7dd8f0"][Math.floor(Math.random() * 3)]);
+    updateParticles(g, dt);
+    if (sg.goalT <= 0) { winGame(); return; }
+    return;
+  }
+  for (var i = sg.gates.length - 1; i >= 0; i--) {
+    var gate = sg.gates[i];
+    gate.x -= sg.speed * dt;
+    if (!gate.judged && gate.x + 17 < g.px) {
+      gate.judged = true;
+      var inGap = Math.abs(g.py - gate.gapY) <= gate.gapH / 2 - 13;
+      if (inGap) {
+        g.kills++; g.score += 150; sg.boostT = 0.85;
+        gameBeep(880 + g.kills * 18, 0.08, "square", 0.04);
+        burst(g, g.px + 26, g.py, 10, "#7dd8f0");
+        if (g.kills >= sg.total) { gameFlash(g, "全ゲート通過！ ゴール！！"); sg.goalT = 1.3; }
+        else if (g.kills % 4 === 0) gameFlash(g, "あと " + (sg.total - g.kills) + " ゲート！ 速くなるぞ！");
+        updateGameHUD();
+      } else {
+        g.shakeT = 0.35;
+        burst(g, gate.x, g.py, 18, "#f08a7d");
+        gameFlash(g, "ゲートにぶつかった！");
+        damagePlayer(g);
+        if (!game || g.ending) return;
+        updateGameHUD();
+      }
+    }
+    if (gate.x < -70) sg.gates.splice(i, 1);
+  }
+  var last = sg.gates[sg.gates.length - 1];
+  if (sg.spawned < sg.total && (!last || last.x < g.w - 40)) {
+    sgSpawnGate(g, Math.max(g.w + 60, (last ? last.x : 0) + 330));
+  }
+  updateParticles(g, dt);
+}
+function drawSpeedGate(g, ctx) {
+  var w = g.w, h = g.h, th = g.theme, sg = g.sg, gy = h - GROUND_H;
+  ctx.save();
+  if (g.shakeT > 0) ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
+  var grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, th.top); grad.addColorStop(0.62, th.mid); grad.addColorStop(1, th.bot);
+  ctx.fillStyle = grad; ctx.fillRect(-10, -10, w + 20, h + 20);
+  // 速さの表現：流れる線（通過直後は長く濃く＝さらに速く見える）
+  var boost = sg.boostT > 0 ? 1 : 0;
+  ctx.lineCap = "round";
+  sg.lines.forEach(function (ln) {
+    ctx.strokeStyle = "rgba(160,225,255," + (0.16 + boost * 0.3) + ")";
+    ctx.lineWidth = 2 + boost * 1.6;
+    ctx.beginPath(); ctx.moveTo(ln.x, ln.y); ctx.lineTo(ln.x + ln.len * (1 + boost * 1.5), ln.y); ctx.stroke();
+  });
+  // 星も横に伸びて流れる
+  if (g.starsBg) g.starsBg.forEach(function (s) {
+    var sx = s.x - (g.scrollX * (0.5 + s.layer * 0.45)) % w;
+    if (sx < 0) sx += w;
+    ctx.globalAlpha = s.a;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(sx, s.y, s.sz + 7 + boost * 16, 2);
+  });
+  ctx.globalAlpha = 1;
+  // 地面・天井の帯（高速で流れる縞）
+  ctx.fillStyle = th.ground;
+  ctx.fillRect(0, gy, w, GROUND_H); ctx.fillRect(0, 0, w, CEIL_H);
+  var goff = -(g.scrollX % 52);
+  ctx.fillStyle = "rgba(255,255,255,0.2)";
+  for (var gx = goff; gx < w; gx += 52) { ctx.fillRect(gx, gy + 4, 30, 4); ctx.fillRect(gx, CEIL_H - 8, 30, 4); }
+  ctx.fillStyle = th.accent;
+  ctx.fillRect(0, gy, w, 2); ctx.fillRect(0, CEIL_H - 2, w, 2);
+  // ゲート（上下の壁＋隙間の光る縁）
+  sg.gates.forEach(function (gate) {
+    var gw = 34, topH = (gate.gapY - gate.gapH / 2) - CEIL_H, botY = gate.gapY + gate.gapH / 2;
+    ctx.fillStyle = "#2b3a5e"; ctx.strokeStyle = th.accent; ctx.lineWidth = 2.5;
+    ctx.fillRect(gate.x - gw / 2, CEIL_H, gw, topH); ctx.strokeRect(gate.x - gw / 2, CEIL_H, gw, topH);
+    ctx.fillRect(gate.x - gw / 2, botY, gw, gy - botY); ctx.strokeRect(gate.x - gw / 2, botY, gw, gy - botY);
+    ctx.fillStyle = "rgba(125,216,240,0.16)";
+    ctx.fillRect(gate.x - gw / 2 - 26, gate.gapY - gate.gapH / 2, gw + 52, gate.gapH);
+    ctx.fillStyle = "#ffd76a";
+    ctx.beginPath(); ctx.moveTo(gate.x - gw / 2 - 4, gate.gapY - gate.gapH / 2); ctx.lineTo(gate.x + gw / 2 + 4, gate.gapY - gate.gapH / 2); ctx.lineTo(gate.x, gate.gapY - gate.gapH / 2 + 13); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(gate.x - gw / 2 - 4, botY); ctx.lineTo(gate.x + gw / 2 + 4, botY); ctx.lineTo(gate.x, botY - 13); ctx.closePath(); ctx.fill();
+  });
+  // 残像トレイル
+  for (var ti2 = Math.min(g.trail.length - 1, 22); ti2 > 2; ti2 -= 3) {
+    ctx.globalAlpha = 0.16 * (1 - ti2 / 24);
+    ctx.fillStyle = "#7dd8f0";
+    ctx.beginPath(); ctx.arc(g.trail[ti2].x - ti2 * 1.6, g.trail[ti2].y, 11 - ti2 * 0.28, 0, 6.29); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  var blink = g.inv > 0 && Math.floor(g.t * 14) % 2 === 0;
+  drawPlayer(ctx, g.px, g.py, 1, g.tilt, g.t, blink ? 0.35 : 1);
+  g.parts.forEach(function (p) {
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 14px 'Zen Maru Gothic', sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("ゲート " + g.kills + " / " + sg.total, w / 2, CEIL_H + 17);
+  ctx.restore();
+  drawIntroBanner(g, ctx);
+}
+
+
+/* ===== スケートモード（23面：途切れた足場をタップジャンプで渡る。落ちたら死亡。難しめ・スピード感あり） ===== */
+function setupSkate(g) {
+  g.sk = { total: g.quota || 16, plats: [], obs: [], spawned: 0, speed: 335, vy: 0, grounded: true, coyote: 0, buffer: 0, prevTap: false, prevUp: false, goalT: 0, snow: [], lines: [] };
+  for (var i = 0; i < 36; i++) g.sk.snow.push({ x: Math.random() * g.w, y: Math.random() * g.h, r: 1.4 + Math.random() * 2.2, sp: 0.5 + Math.random() * 0.9 });
+  for (var j = 0; j < 26; j++) g.sk.lines.push({ x: Math.random() * g.w, y: CEIL_H + Math.random() * Math.max(40, g.h - GROUND_H - CEIL_H - 60), len: 30 + Math.random() * 80, sp: 0.8 + Math.random() * 0.7 });
+  var floorY = skFloorY(g);
+  g.sk.plats.push({ x: -120, w: 860, top: floorY, start: true, judged: true });
+  g.px = 120; g.tx = 120;
+  g.py = floorY - 18; g.ty = g.py;
+  skSpawnPlatform(g, 860);
+}
+function skFloorY(g) { return g.h - GROUND_H; }
+function skSpawnPlatform(g, x) {
+  var sk = g.sk, n = sk.spawned, floorY = skFloorY(g);
+  // 足場は進むほど短く、間隔は広く（ただしジャンプ飛距離の範囲内）。高さも上下する
+  var w = Math.max(185, 330 - n * 8) + Math.random() * 70;
+  var top = floorY - Math.max(-26, Math.min(52, (Math.random() * 2 - 1) * 46));
+  var plat = { x: x, w: w, top: top, judged: false };
+  sk.plats.push(plat);
+  sk.spawned++;
+  // 足場の上に障害物（着地スペースは必ず残す）
+  if (n >= 3 && w > 370 && Math.random() < 0.7) {
+    var kind = Math.random() < 0.5 ? "spike" : "block"; // 障害物は長い足場だけ。着地スペースと跳んだ後の着地スペースを両方残す
+    var ow = kind === "spike" ? 46 + Math.random() * 26 : 36 + Math.random() * 18;
+    var ox = x + 155 + Math.random() * Math.max(10, w - 155 - ow - 175);
+    sk.obs.push({ kind: kind, x: ox, w: ow, h: kind === "spike" ? 27 : 36 + Math.random() * 18, top: top, plat: plat, hit: false });
+  }
+  return plat;
+}
+function skDie(g, msg) {
+  if (g.trial) { gameFlash(g, msg + "（試しプレイなので助かった）"); g.sk.vy = -720; g.py = Math.min(g.py, skFloorY(g) - 90); g.inv = 1.4; return; }
+  gameFlash(g, msg);
+  qgKillPlayer(g); // 落下・トゲは即死亡
+}
+function stepSkate(g, dt) {
+  var sk = g.sk, floorY = skFloorY(g);
+  sk.speed = Math.min(465, 335 + g.kills * 8.5);
+  g.scrollX += sk.speed * dt;
+  sk.snow.forEach(function (sn) {
+    sn.x -= sk.speed * sn.sp * dt; sn.y += 30 * dt;
+    if (sn.x < -4) { sn.x = g.w + 4; sn.y = Math.random() * g.h * 0.8; }
+    if (sn.y > floorY) sn.y = 0;
+  });
+  sk.lines.forEach(function (ln) {
+    ln.x -= sk.speed * 1.5 * ln.sp * dt;
+    if (ln.x + ln.len < 0) { ln.x = g.w + Math.random() * 80; ln.y = CEIL_H + Math.random() * Math.max(40, floorY - CEIL_H - 60); }
+  });
+  // タップ（押した瞬間）／上キーでジャンプ。先行入力とコヨーテ時間で理不尽をなくす
+  var tap = !!g.pointing, up = !!g.keys.up;
+  if ((tap && !sk.prevTap) || (up && !sk.prevUp)) sk.buffer = 0.13;
+  sk.prevTap = tap; sk.prevUp = up;
+  if (sk.buffer > 0) sk.buffer -= dt;
+  if (sk.coyote > 0) sk.coyote -= dt;
+  if (sk.buffer > 0 && (sk.grounded || sk.coyote > 0)) {
+    sk.vy = -830; sk.grounded = false; sk.coyote = 0; sk.buffer = 0; sk.jumpCut = false;
+    gameBeep(660, 0.08, "square", 0.035);
+    burst(g, g.px - 8, g.py + 16, 7, "#dff4ff");
+  }
+  if (!tap && !up && !sk.grounded && !sk.jumpCut && sk.vy < -340) { sk.vy = -340; sk.jumpCut = true; } // タップを離すと小ジャンプ（長押しで大ジャンプ）
+  var prevBottom = g.py + 16;
+  sk.vy += 1920 * dt;
+  g.py += sk.vy * dt;
+  // 足場（ブロック上も含む）に着地できるか
+  var standY = null;
+  sk.plats.forEach(function (pl) {
+    if (g.px + 12 > pl.x && g.px - 12 < pl.x + pl.w && sk.vy >= 0 && prevBottom <= pl.top + 14 && g.py + 16 >= pl.top - 18) {
+      if (standY === null || pl.top - 18 < standY) standY = pl.top - 18;
+    }
+  });
+  sk.obs.forEach(function (ob) {
+    if (ob.kind === "spike") return;
+    var top = ob.top - ob.h;
+    if (g.px + 12 > ob.x && g.px - 12 < ob.x + ob.w && sk.vy >= 0 && prevBottom <= top + 12 && g.py + 16 >= top - 18) {
+      if (standY === null || top - 18 < standY) standY = top - 18;
+    }
+  });
+  if (standY !== null && g.py >= standY) {
+    if (!sk.grounded && sk.vy > 280) burst(g, g.px, g.py + 16, 6, "#dff4ff");
+    g.py = standY; sk.vy = 0; sk.grounded = true; sk.coyote = 0.09;
+  } else if (sk.grounded) { sk.grounded = false; }
+  g.ty = g.py;
+  g.tilt = Math.max(-0.24, Math.min(0.32, sk.vy * 0.00034));
+  g.trail.unshift({ x: g.px, y: g.py });
+  if (g.trail.length > 40) g.trail.length = 40;
+  // 落下死（ゴール余韻中は落ちない）
+  if (sk.goalT > 0 && g.py > floorY - 18) { g.py = floorY - 18; sk.vy = 0; sk.grounded = true; }
+  if (sk.goalT <= 0 && g.py > floorY + 66) {
+    g.shakeT = 0.35;
+    skDie(g, "落ちた！");
+    if (g.ending) return;
+  }
+  if (sk.goalT > 0) {
+    sk.goalT -= dt;
+    if (Math.random() < 0.35) burst(g, g.w * (0.3 + Math.random() * 0.55), g.h * (0.25 + Math.random() * 0.5), 8, ["#ffd76a", "#7be495", "#7dd8f0"][Math.floor(Math.random() * 3)]);
+    updateParticles(g, dt);
+    if (sk.goalT <= 0) { winGame(); return; }
+    return;
+  }
+  // 足場と障害物を流す
+  for (var i = sk.plats.length - 1; i >= 0; i--) {
+    var pl = sk.plats[i];
+    pl.x -= sk.speed * dt;
+    if (!pl.judged && pl.x + pl.w < g.px - 14) {
+      pl.judged = true;
+      g.kills++; g.score += 150;
+      gameBeep(880 + g.kills * 14, 0.07, "square", 0.035);
+      if (g.kills >= sk.total) { gameFlash(g, "足場を渡り切った！ ゴール！！"); sk.goalT = 1.3; }
+      else if (g.kills % 5 === 0) gameFlash(g, "あと " + (sk.total - g.kills) + " 足場！ 速くなるぞ！");
+      updateGameHUD();
+    }
+    if (pl.x + pl.w < -80) sk.plats.splice(i, 1);
+  }
+  for (var oi = sk.obs.length - 1; oi >= 0; oi--) {
+    var ob = sk.obs[oi];
+    ob.x -= sk.speed * dt;
+    var overlapX = g.px + 13 > ob.x + 4 && g.px - 13 < ob.x + ob.w - 4;
+    if (overlapX && ob.kind === "spike" && g.py + 16 > ob.top - ob.h + 9 && g.py < ob.top + 6) {
+      if (!ob.hit) { ob.hit = true; g.shakeT = 0.35; burst(g, g.px, ob.top - 8, 20, "#f08a7d"); skDie(g, "トゲトゲに落ちた！"); if (g.ending) return; }
+    } else if (overlapX && ob.kind !== "spike") {
+      var obTop = ob.top - ob.h;
+      if (g.py + 16 > obTop + 5 && g.py + 10 > obTop && g.inv <= 0 && !ob.hit) {
+        ob.hit = true; g.shakeT = 0.3;
+        burst(g, ob.x, g.py, 14, "#f08a7d");
+        gameFlash(g, "障害物にぶつかった！");
+        damagePlayer(g);
+        if (!game || g.ending) return;
+        sk.vy = -500;
+        updateGameHUD();
+      }
+    }
+    if (ob.x + ob.w < -80) sk.obs.splice(oi, 1);
+  }
+  var last = sk.plats[sk.plats.length - 1];
+  if (sk.spawned < sk.total && (!last || last.x + last.w < g.w - 20)) {
+    var gap = Math.min(205, 128 + g.kills * 5) + Math.random() * 34;
+    skSpawnPlatform(g, Math.max(g.w + 60, (last ? last.x + last.w : 0) + gap));
+  }
+  updateParticles(g, dt);
+}
+function drawSkate(g, ctx) {
+  var w = g.w, h = g.h, th = g.theme, sk = g.sk, floorY = skFloorY(g);
+  ctx.save();
+  if (g.shakeT > 0) ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
+  var grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, th.top); grad.addColorStop(0.55, th.mid); grad.addColorStop(1, "#0a1c30");
+  ctx.fillStyle = grad; ctx.fillRect(-10, -10, w + 20, h + 20);
+  // 速さの線
+  ctx.lineCap = "round";
+  sk.lines.forEach(function (ln) {
+    ctx.strokeStyle = "rgba(174,226,255,0.28)"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(ln.x, ln.y); ctx.lineTo(ln.x + ln.len, ln.y); ctx.stroke();
+  });
+  // 遠景の雪山
+  ctx.fillStyle = "rgba(220,240,255,0.3)";
+  ctx.beginPath(); ctx.moveTo(0, floorY + 30);
+  for (var mx = 0; mx <= w; mx += 14) {
+    var my = floorY - 40 - Math.abs(Math.sin((mx + g.scrollX * 0.22) * 0.014)) * 80;
+    ctx.lineTo(mx, my);
+  }
+  ctx.lineTo(w, floorY + 30); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  sk.snow.forEach(function (sn) { ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.arc(sn.x, sn.y, sn.r, 0, 6.29); ctx.fill(); });
+  ctx.globalAlpha = 1;
+  // 足場（氷ブロック。途切れている＝下は奈落）
+  sk.plats.forEach(function (pl) {
+    var igrad = ctx.createLinearGradient(0, pl.top, 0, pl.top + 40);
+    igrad.addColorStop(0, "#e6f5ff"); igrad.addColorStop(0.25, "#a8d8f2"); igrad.addColorStop(1, "#5e96c4");
+    ctx.fillStyle = igrad; ctx.strokeStyle = "#3a6a96"; ctx.lineWidth = 2.2;
+    ctx.fillRect(pl.x, pl.top, pl.w, 34); ctx.strokeRect(pl.x, pl.top, pl.w, 34);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(pl.x, pl.top, pl.w, 4);
+    ctx.strokeStyle = "rgba(90,150,200,0.55)"; ctx.lineWidth = 2;
+    for (var lx = pl.x + 18; lx < pl.x + pl.w - 20; lx += 52) { ctx.beginPath(); ctx.moveTo(lx, pl.top + 13); ctx.lineTo(lx + 28, pl.top + 13); ctx.stroke(); }
+    // つらら
+    ctx.fillStyle = "rgba(200,235,255,0.85)";
+    for (var ix = pl.x + 14; ix < pl.x + pl.w - 8; ix += 44) {
+      ctx.beginPath(); ctx.moveTo(ix, pl.top + 34); ctx.lineTo(ix + 7, pl.top + 34); ctx.lineTo(ix + 3.5, pl.top + 48); ctx.closePath(); ctx.fill();
+    }
+  });
+  // 障害物
+  sk.obs.forEach(function (ob) {
+    if (ob.kind === "spike") {
+      ctx.fillStyle = "#5a6478"; ctx.strokeStyle = "#2e3548"; ctx.lineWidth = 1.6;
+      var nSp = Math.max(3, Math.round(ob.w / 15)), sw = ob.w / nSp;
+      for (var si = 0; si < nSp; si++) {
+        ctx.beginPath();
+        ctx.moveTo(ob.x + si * sw, ob.top);
+        ctx.lineTo(ob.x + si * sw + sw / 2, ob.top - ob.h);
+        ctx.lineTo(ob.x + (si + 1) * sw, ob.top);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = "#e0342b";
+      ctx.beginPath(); ctx.arc(ob.x + ob.w / 2, ob.top - ob.h - 7, 3.4, 0, 6.29); ctx.fill();
+    } else {
+      var top = ob.top - ob.h;
+      ctx.fillStyle = "#a8763e"; ctx.strokeStyle = "#5e3a17"; ctx.lineWidth = 2.4;
+      ctx.fillRect(ob.x, top, ob.w, ob.h); ctx.strokeRect(ob.x, top, ob.w, ob.h);
+      ctx.strokeStyle = "rgba(94,58,23,0.65)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ob.x, top); ctx.lineTo(ob.x + ob.w, ob.top); ctx.moveTo(ob.x + ob.w, top); ctx.lineTo(ob.x, ob.top); ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(ob.x - 2, top - 5, ob.w + 4, 6);
+    }
+  });
+  // スケートボード＋あんこ
+  var blink = g.inv > 0 && Math.floor(g.t * 14) % 2 === 0;
+  ctx.save();
+  ctx.translate(g.px, g.py + 17);
+  ctx.rotate(g.tilt * 0.8);
+  ctx.fillStyle = "#e8541b"; ctx.strokeStyle = "#8f2f0d"; ctx.lineWidth = 2;
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-27, -4, 54, 7, 3.5); else ctx.rect(-27, -4, 54, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#2e3548";
+  [-16, 16].forEach(function (wx) { ctx.beginPath(); ctx.arc(wx, 6, 4.6, 0, 6.29); ctx.fill(); });
+  ctx.restore();
+  drawPlayer(ctx, g.px, g.py - 8, 0.92, g.tilt, g.t, blink ? 0.35 : 1);
+  g.parts.forEach(function (p) {
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 14px 'Zen Maru Gothic', sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("足場 " + g.kills + " / " + sk.total + "　タップでジャンプ！ 落ちるな！", w / 2, CEIL_H + 17);
+  ctx.restore();
+  drawIntroBanner(g, ctx);
+}
+
 /* ===== もんだいゲートモード（敵なし：問題と仕切りが出て、正しい方へ進む面。間違った方は行き止まりで死ぬ） =====
    問題は瞬時に判断できるものだけ：漢字の読み（専用バンク＋国語の漢字の読み）と社会の暗記問題（資料読み取り系は除外）。
    ゲートはゆっくり近づいてきて、8問正解でゴール。 */
@@ -10143,6 +10590,8 @@ function introSubText(g) {
   if (g.mode === "typing") return g.theme.name + "　英文" + g.quota + "本 打ちこわせ！";
   if (g.mode === "rhythm") return g.theme.name + "　ノーツ" + g.quota + "個 リズムで叩け！";
   if (g.mode === "calcmeteor") return g.theme.name + "　正解のいん石を" + g.quota + "個 撃ち落とせ！";
+  if (g.mode === "speedgate") return g.theme.name + "　ゲート" + g.quota + "個 通り抜けろ！";
+  if (g.mode === "skate") return g.theme.name + "　足場" + g.quota + "個 渡り切れ！";
   if (g.themeIdx === 8) return g.theme.name + "　" + g.surviveTotal + "秒 逃げきれ！";
   if (g.themeIdx === 6) return g.theme.name + "　ブロックを" + g.quota + "個 崩して進め！";
   if (g.isSurvive) return g.theme.name + "　" + g.surviveTotal + "秒 生き残れ → ボス戦";
@@ -10212,6 +10661,8 @@ function drawGame(g) {
   if (g.mode === "typing") { drawTyping(g, ctx); return; }
   if (g.mode === "rhythm") { drawRhythm(g, ctx); return; }
   if (g.mode === "calcmeteor") { drawCalcMeteor(g, ctx); return; }
+  if (g.mode === "speedgate") { drawSpeedGate(g, ctx); return; }
+  if (g.mode === "skate") { drawSkate(g, ctx); return; }
   DRAW_NECK = g.wpn.neck;
   ctx.save();
   if (g.shakeT > 0) ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
@@ -10686,7 +11137,7 @@ function updateGameHUD() {
   }
   var g = game;
   var isBoss = g.phase === "boss" && g.bossRef;
-  $("g-count").textContent = (isBoss ? ("STAGE " + g.stage + " ・ ボス戦") : (g.mode === "quizgate" || g.mode === "typing" || g.mode === "rhythm" || g.mode === "calcmeteor" ? ("STAGE " + g.stage + " ・ あと" + Math.max(0, g.quota - g.kills) + (g.mode === "typing" ? "本" : g.mode === "rhythm" ? "ノーツ" : "問")) : (g.isSurvive && g.phase === "play" ? ("STAGE " + g.stage + " ・ あと" + Math.max(0, Math.ceil(g.surviveLeft)) + "秒") : ("STAGE " + g.stage)))) + (g.trial ? " ・ 試し" : "");
+  $("g-count").textContent = (isBoss ? ("STAGE " + g.stage + " ・ ボス戦") : (g.mode === "quizgate" || g.mode === "typing" || g.mode === "rhythm" || g.mode === "calcmeteor" || g.mode === "speedgate" || g.mode === "skate" ? ("STAGE " + g.stage + " ・ あと" + Math.max(0, g.quota - g.kills) + (g.mode === "typing" ? "本" : g.mode === "rhythm" ? "ノーツ" : g.mode === "speedgate" ? "ゲート" : g.mode === "skate" ? "個" : "問")) : (g.isSurvive && g.phase === "play" ? ("STAGE " + g.stage + " ・ あと" + Math.max(0, Math.ceil(g.surviveLeft)) + "秒") : ("STAGE " + g.stage)))) + (g.trial ? " ・ 試し" : "");
   renderLives(Math.max(0, g.hp), g.barrierHp);
   renderPowerChips(g);
   if (stageEl) stageEl.classList.toggle("pinch", g.hp === 1 && !isBoss);
