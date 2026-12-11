@@ -5782,6 +5782,7 @@ function powerFx(g, before, msg) {
 function useBomb() {
   var g = game;
   if (!g || !g.running || g.bombUsed || g.ending) return;
+  if (g.mode === "megaboss" && g.mb && g.mb.sayStage > 0) return; // 会話中は戦闘開始前
   g.bombUsed = true;
   g.bombT = 0.5;
   g.shakeT = 0.5;
@@ -5862,7 +5863,7 @@ function optionPositions(g) {
 function corePositions(g) {
   var pts = [];
   var n = g.wpn.core || 0;
-  var R = 58 + g.sizeLv * 8; // あんこ本体に重ならないよう、軌道は機体よりひと回り外側を回る
+  var R = (g.mode === "megaboss" ? 40 : 58) + g.sizeLv * 8; // あんこ本体に重ならないよう、軌道は機体よりひと回り外側を回る（巨大ボス面は自機が小さいので軌道も小さく）
   for (var i = 0; i < n; i++) {
     var a = g.t * 2.6 + (6.283 * i / Math.max(1, n));
     pts.push({ x: g.px + Math.cos(a) * R, y: (g.py - 8) + Math.sin(a) * R * 0.82 });
@@ -9426,13 +9427,13 @@ function setupMegaBoss(g) {
     revenge: revenge,
     part: 0, // 0足 1胴体 2頭
     names: ["足", "胴体", "頭"],
-    coreHp: revenge ? [340, 420, 500] : [40, 50, 60], coreMax: revenge ? [340, 420, 500] : [40, 50, 60],
+    coreHp: revenge ? [425, 525, 625] : [50, 65, 80], coreMax: revenge ? [425, 525, 625] : [50, 65, 80],
     totalH: totalH,
     bossY: g.h - GROUND_H - totalH, // 足が画面下に見える位置（頭は画面の上）
     bossYFrom: 0, bossYTo: 0, moveT: 0, moveDur: 0,
     rainT: 1.2, wave: 0, safeLane: 2,
     laser: { state: "idle", t: 3.2, ang: Math.PI, lockAng: Math.PI },
-    missileT: 2.4, missiles: [], debris: [], breakT: 0, coreHitT: 0,
+    missileT: 2.4, missiles: [], debris: [], breakT: 0, coreHitT: 0, meteorT: revenge ? 5.0 : 7.0, meteors: [],
     sayText: revenge ? "この間は負けたが今日はそうはいかないぞ、そして爽太は勉強しろ" : "", sayT: revenge ? 4.2 : 0,
     ankoSayText: revenge ? "こっちだって準備は万端だ、そして爽太が勉強するべきなことには同意だ" : "", ankoSayT: 0, sayStage: revenge ? 1 : 0
   };
@@ -9468,7 +9469,7 @@ function mbDamageCore(g, dmg) {
   burst(g, cp.x, cp.y, 40, "#ff8a5c");
   gameBeep(196, 0.4, "sawtooth", 0.06);
   gameBeep(98, 0.6, "sawtooth", 0.06, 0.15);
-  g.shots.length = 0; mb.missiles.length = 0;
+  g.shots.length = 0; mb.missiles.length = 0; mb.meteors.length = 0;
   mb.laser.state = "idle"; mb.laser.t = 3.4;
   if (mb.part >= 2) {
     // 頭のコア破壊：バラバラに壊れる
@@ -9506,8 +9507,24 @@ function stepMegaBoss(g, dt) {
   g.trail.unshift({ x: g.px, y: g.py });
   if (g.trail.length > 40) g.trail.length = 40;
   if (mb.coreHitT > 0) mb.coreHitT -= dt;
-  if (mb.sayT > 0) { mb.sayT -= dt; if (mb.sayT <= 0 && mb.sayStage === 1) { mb.sayStage = 2; mb.ankoSayT = 4.2; } }
-  if (mb.ankoSayT > 0) mb.ankoSayT -= dt;
+  if (mb.sayStage > 0) {
+    // スタート会話中は戦闘開始前：弾幕・レーザー・ミサイルも自機の射撃も止め、被弾もしない
+    if (mb.sayStage === 1) { mb.sayT -= dt; if (mb.sayT <= 0) { mb.sayStage = 2; mb.ankoSayT = 4.2; } }
+    else if (mb.sayStage === 2) {
+      mb.ankoSayT -= dt;
+      if (mb.ankoSayT <= 0) {
+        mb.sayStage = 0; // 会話終了→戦闘開始。攻撃タイマーは初期値から（いきなり弾幕にならない）
+        mb.rainT = 1.2; mb.laser.state = "idle"; mb.laser.t = 3.2; mb.missileT = 2.4; mb.meteorT = 5.0; mb.meteors.length = 0;
+        g.shots.length = 0; mb.missiles.length = 0;
+        gameFlash(g, "戦闘開始！");
+      }
+    }
+    if (mb.sayStage > 0) {
+      mb.bossY = mb.bossYTo + Math.sin(g.t * 0.55) * 7;
+      updateParticles(g, dt);
+      return;
+    }
+  }
   // 崩壊演出
   if (mb.breakT > 0) {
     mb.breakT -= dt;
@@ -9587,6 +9604,16 @@ function stepMegaBoss(g, dt) {
         break;
       }
     }
+    if (!dead) for (var ti = mb.meteors.length - 1; ti >= 0; ti--) {
+      var mt = mb.meteors[ti]; if (mt.warnT > 0) continue;
+      var tdx = b.x - mt.x, tdy = b.y - mt.y;
+      if (tdx * tdx + tdy * tdy < 20 * 20) {
+        mt.hp -= b.dmg; dead = true;
+        burst(g, mt.x, mt.y, 6, "#ffb84d");
+        if (mt.hp <= 0) { burst(g, mt.x, mt.y, 22, "#ff8a5c"); mb.meteors.splice(ti, 1); g.score += 150; }
+        break;
+      }
+    }
     if (!dead && mb.moveT <= 0) {
       var cdx = b.x - cp.x, cdy = b.y - cp.y;
       if (cdx * cdx + cdy * cdy < (cp.r + 5) * (cp.r + 5)) { dead = true; mbDamageCore(g, b.dmg); if (!game || g.ending) return; }
@@ -9621,7 +9648,7 @@ function stepMegaBoss(g, dt) {
     var sh = g.shots[si];
     sh.x += sh.vx * dt; sh.y += sh.vy * dt;
     var sdx = sh.x - g.px, sdy = sh.y - (g.py - 8);
-    if (g.inv <= 0 && sdx * sdx + sdy * sdy < 13 * 13) {
+    if (g.inv <= 0 && sdx * sdx + sdy * sdy < 9 * 9) {
       g.shots.splice(si, 1);
       damagePlayer(g);
       if (!game || g.ending) return;
@@ -9649,7 +9676,7 @@ function stepMegaBoss(g, dt) {
       var rx = g.px - cp.x, ry = (g.py - 8) - cp.y;
       var proj = rx * bx + ry * by;
       var perp = Math.abs(rx * by - ry * bx);
-      if (g.inv <= 0 && proj > 0 && perp < 17) {
+      if (g.inv <= 0 && proj > 0 && perp < 12) {
         damagePlayer(g);
         if (!game || g.ending) return;
       }
@@ -9678,7 +9705,7 @@ function stepMegaBoss(g, dt) {
     mm.y += Math.sin(mm.ang) * mm.spd * dt;
     if (Math.random() < 0.6) burst(g, mm.x - Math.cos(mm.ang) * 12, mm.y - Math.sin(mm.ang) * 12, 1, "#c9ccd6");
     var mdx2 = mm.x - g.px, mdy2 = mm.y - (g.py - 8);
-    if (g.inv <= 0 && mdx2 * mdx2 + mdy2 * mdy2 < 16 * 16) {
+    if (g.inv <= 0 && mdx2 * mdx2 + mdy2 * mdy2 < 11 * 11) {
       burst(g, mm.x, mm.y, 18, "#ffb84d");
       mb.missiles.splice(mj, 1);
       damagePlayer(g);
@@ -9686,6 +9713,29 @@ function stepMegaBoss(g, dt) {
       continue;
     }
     if (mm.life <= 0 || mm.x < -40 || mm.y < -40 || mm.y > h + 40) { burst(g, mm.x, mm.y, 8, "#9aa3b2"); mb.missiles.splice(mj, 1); }
+  }
+  // 隕石：影で予告してから落ちてくる。撃ち落とせる。弾幕と重ならない低密度
+  mb.meteorT -= dt;
+  if (mb.meteorT <= 0 && mb.meteors.length < (mb.revenge ? 2 : 1)) {
+    mb.meteorT = mb.revenge ? 3.4 : 4.8;
+    mb.meteors.push({ x: w * (0.10 + Math.random() * 0.48), y: -34, vx: -55 - Math.random() * 40, vy: 320 + Math.random() * 60, r: 16, hp: mb.revenge ? 4 : 3, warnT: 0.9, rot: Math.random() * 6.28 });
+    gameBeep(240, 0.16, "sawtooth", 0.04);
+  }
+  for (var ui = mb.meteors.length - 1; ui >= 0; ui--) {
+    var um = mb.meteors[ui];
+    if (um.warnT > 0) { um.warnT -= dt; continue; }
+    um.x += um.vx * dt; um.y += um.vy * dt; um.rot += dt * 2.2;
+    if (Math.random() < 0.8) burst(g, um.x + 10, um.y - 14, 2, "#ff8a5c");
+    var udx = um.x - g.px, udy = um.y - (g.py - 8);
+    if (g.inv <= 0 && udx * udx + udy * udy < 21 * 21) {
+      burst(g, um.x, um.y, 24, "#ff8a5c");
+      mb.meteors.splice(ui, 1);
+      damagePlayer(g);
+      if (!game || g.ending) return;
+      continue;
+    }
+    if (um.y > h - GROUND_H - 6) { burst(g, um.x, h - GROUND_H - 4, 18, "#c9a87a"); g.shakeT = Math.max(g.shakeT, 0.18); mb.meteors.splice(ui, 1); }
+    else if (um.x < -50) mb.meteors.splice(ui, 1);
   }
   updateParticles(g, dt);
 }
@@ -9829,10 +9879,35 @@ function drawMegaBoss(g, ctx) {
   });
   // 分身・周回コア・バリア（全装備の見た目）
   if (mb.revenge) {
-    optionPositions(g).forEach(function (p) { drawPlayer(ctx, p.x, p.y, 0.45, 0, g.t, 0.75); });
+    optionPositions(g).forEach(function (p) { drawPlayer(ctx, p.x, p.y, 0.32, 0, g.t, 0.75); });
     corePositions(g).forEach(function (p) { ctx.fillStyle = "#7dd8f0"; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, 6.29); ctx.fill(); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(p.x - 3, p.y - 3, 3, 0, 6.29); ctx.fill(); });
-    if (g.barrierHp > 0) { ctx.strokeStyle = "rgba(125,216,240,0.8)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(g.px, g.py - 8, 44, 0, 6.29); ctx.stroke(); }
+    if (g.barrierHp > 0) { ctx.strokeStyle = "rgba(125,216,240,0.8)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(g.px, g.py - 8, 32, 0, 6.29); ctx.stroke(); }
   }
+  // 隕石（予告中は地面に影＋落下位置の目印、落下中は炎を引く岩）
+  mb.meteors.forEach(function (mt) {
+    var groundY2 = h - GROUND_H;
+    var fallT = Math.max(0, (groundY2 - mt.y) / Math.max(1, mt.vy));
+    var landX = mt.x + mt.vx * fallT;
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath(); ctx.ellipse(landX, groundY2 - 3, mt.warnT > 0 ? 26 : 20, 6, 0, 0, 6.29); ctx.fill();
+    if (mt.warnT > 0) {
+      ctx.strokeStyle = "rgba(255,90,60,0.9)"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(landX, groundY2 - 16, 13 + Math.sin(g.t * 18) * 3, 0, 6.29); ctx.stroke();
+      ctx.fillStyle = "#ff5a3c"; ctx.textAlign = "center";
+      ctx.font = "900 18px 'Zen Maru Gothic', sans-serif";
+      ctx.fillText("!", landX, groundY2 - 34);
+      return;
+    }
+    ctx.save(); ctx.translate(mt.x, mt.y); ctx.rotate(mt.rot);
+    ctx.fillStyle = "#6b4a3a"; ctx.strokeStyle = "#3a2618"; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (var vi = 0; vi < 8; vi++) { var va = vi / 8 * 6.283, vr = mt.r * (vi % 2 ? 0.78 : 1); var vx2 = Math.cos(va) * vr, vy2 = Math.sin(va) * vr; if (vi === 0) ctx.moveTo(vx2, vy2); else ctx.lineTo(vx2, vy2); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ff8a5c";
+    ctx.beginPath(); ctx.arc(-4, -3, 5, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(6, 5, 3.5, 0, 6.29); ctx.fill();
+    ctx.restore();
+  });
   // ボスのセリフ（吹き出し）
   if (mb.sayT > 0 && mb.sayText) {
     ctx.font = "900 17px 'Zen Maru Gothic', sans-serif";
@@ -9845,7 +9920,7 @@ function drawMegaBoss(g, ctx) {
     ctx.fillText(mb.sayText, sayX + sayW / 2, sayY + 30);
   }
   // 自機
-  if (!(g.inv > 0 && Math.floor(g.t * 14) % 2 === 0)) drawPlayer(ctx, g.px, g.py, 0.78, g.tilt, g.t, 1);
+  if (!(g.inv > 0 && Math.floor(g.t * 14) % 2 === 0)) drawPlayer(ctx, g.px, g.py, 0.52, g.tilt, g.t, 1);
   g.parts.forEach(function (p) {
     ctx.globalAlpha = Math.max(0, p.life / p.max);
     ctx.fillStyle = p.color;
